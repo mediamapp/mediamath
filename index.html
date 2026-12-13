@@ -144,6 +144,8 @@ main{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:20px 120px;
 .sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet-bg{position:absolute;inset:0;background:rgba(5,10,14,.55)}
 .sheet{position:relative;background:var(--surface);color:var(--ink);width:min(680px,100%);max-height:92%;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet-bg{touch-action:none}
 .sheet:not(:has(.dfoot)){padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (min-width:720px){.sheet-wrap{align-items:center}.sheet{border-radius:18px;max-height:88%}}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:sheetin .22s ease-out}@keyframes sheetin{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
@@ -1359,6 +1361,25 @@ button.tdchip:focus-visible{outline:2px solid var(--accent)}
 .mown{display:block;font-size:.72rem;font-weight:600;color:var(--muted);white-space:nowrap}
 .rvmtotal .mown{font-size:.78rem}
 .chg.swap .chgsign{color:var(--accent)}
+.tdhead{display:flex;align-items:center;gap:8px;min-height:0}
+.tdhead h2{font-size:1.05rem;margin:0;display:flex;align-items:center;gap:6px}
+.tdhead h2:empty{display:none}
+.tdqs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tdq{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:52px}
+.tdq .mico .mlogo{width:28px;height:28px}
+.tdqn{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.tdqn > span{font-size:.82rem}
+.tdgo{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--accent);text-decoration:none;font-weight:800;border:1px solid var(--line)}
+.tdhint{margin:-2px 0 0;font-size:.74rem;color:var(--muted)}
+.tdnext{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);min-height:32px;padding-top:2px}
+.tdnext:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.tdnl{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.68rem}
+.tdnx{display:inline-flex;align-items:center;gap:8px}
+.mico.sm .mlogo{width:20px;height:20px;font-size:.5rem;border-radius:5px}
+.mico.sm i{width:12px;height:12px;font-size:.55rem;right:-4px;top:-4px;border-width:1.5px}
+.tdnmore{font-weight:700}
+.tdnarr{margin-left:auto;font-size:1rem}
+.todo{gap:10px!important;padding:12px 14px!important}
 .tdneeds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .tdneed{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
 .tdneed .rvtxt{flex:1;min-width:0;display:grid;gap:2px}
@@ -2939,14 +2960,27 @@ async function loadPopular(key, reset){
   } catch(e){ pop.busy=false; pop.err = tmdbErrorText(e); rerenderTitleGrid(); }
 }
 let posterTimer=null;
+const posterTried = new Set();   // asked once this session, so a failed lookup never loops
 function queuePosters(list){
-  list.forEach(t=>{ if (!(t.id in TMDB.meta)) posterQueue.add(t); });
+  list.forEach(t=>{ if (!(t.id in TMDB.meta) && !posterTried.has(t.id)) posterQueue.add(t); });
   if (posterTimer || !posterQueue.size) return;
   posterTimer = setTimeout(async ()=>{
-    const batch = [...posterQueue]; posterQueue.clear();
-    for (let i=0;i<batch.length;i+=8){ await Promise.all(batch.slice(i,i+8).map(t=>TMDB.posterFor(t).catch(()=>null))); rerenderTitleGrid(); }
+    const batch = [...posterQueue]; posterQueue.clear(); batch.forEach(t=>posterTried.add(t.id));
+    let got = 0;
+    for (let i=0;i<batch.length;i+=8){ const r = await Promise.all(batch.slice(i,i+8).map(t=>TMDB.posterFor(t).catch(()=>null))); got += r.filter(Boolean).length; rerenderTitleGrid(); }
     posterTimer=null;
+    if (got) refreshArtViews();
   }, 50);
+}
+/* New poster art or ratings arrived: redraw Home / Watch once, keeping page and rail scroll.
+   While a sheet is open the page is locked, so wait until it closes. */
+let artPending = false;
+function refreshArtViews(){
+  if (document.querySelector('[data-rail^="home-"]')){
+    if (scrollLock.on){ artPending = true; return; }
+    keepScrollRender();
+  }
+  if ($("#wgrid") && typeof wtwPaint==="function"){ const g = $("#wgrid"); g._html = null; wtwPaint(); }
 }
 /* ---- ratings on tiles ---- */
 function ratingRef(t){
@@ -2985,6 +3019,7 @@ function queueRatings(list){
       rerenderTitleGrid();
     }
     ratingTimer = null;
+    refreshArtViews();
   }, 60);
 }
 function keepScrollRender(){
@@ -4170,9 +4205,24 @@ async function openDetail(id){
     if (omdbOk && !OMDB.cache[item.id]) OMDB.ratings(ref).then(()=>{ if (detail&&detail.id===id) renderDetail(); rerenderTitleGrid(); }).catch(()=>{});
   } catch(e){ if (detail && detail.id===id){ detail.loading=false; detail.err = tmdbErrorText(e); renderDetail(); } }
 }
+/* iOS-safe page lock for sheets: body overflow:hidden alone doesn't stop touch scrolling on iPhone.
+   Pin the body at the current scroll spot, then put it back exactly on close. */
+const scrollLock = {on:false, y:0};
+function lockPage(){
+  if (scrollLock.on) return;
+  scrollLock.on = true; scrollLock.y = window.scrollY;
+  const b = document.body.style; b.position = "fixed"; b.top = `-${scrollLock.y}px`; b.left = "0"; b.right = "0"; b.overflow = "hidden";
+}
+function unlockPage(){
+  if (!scrollLock.on || $("#sheet") || MOD.el) return;
+  scrollLock.on = false;
+  const b = document.body.style; b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.overflow = "";
+  window.scrollTo(0, scrollLock.y);
+  if (artPending){ artPending = false; setTimeout(refreshArtViews, 0); }
+}
 function closeDetail(){
   detail = null; const el = $("#sheet"); if (el) el.remove();
-  document.body.style.overflow = "";
+  unlockPage();
   if (closeDetail.returnFocus) { try { closeDetail.returnFocus.focus(); } catch(e){} }
 }
 
@@ -4205,11 +4255,11 @@ function scoresHTML(item, ref){
 
 function renderDetail(){
   let el = $("#sheet");
-  if (!detail){ if (el) el.remove(); return; }
+  if (!detail){ if (el) el.remove(); unlockPage(); return; }
   if (!el){
     closeDetail.returnFocus = document.activeElement;
     el = document.createElement("div"); el.id = "sheet"; el.className = "sheet-wrap";
-    document.body.appendChild(el); document.body.style.overflow = "hidden";
+    document.body.appendChild(el); lockPage();
   }
   const it = detail.item, d = detail.data, ref = detail.ref || detailRef(it);
   const on = S.titles.includes(it.id);
@@ -4310,13 +4360,13 @@ function showModal(html){
   if (!MOD.el){
     MOD.returnFocus = document.activeElement;
     MOD.el = document.createElement("div"); MOD.el.id = "modal"; MOD.el.className = "sheet-wrap";
-    document.body.appendChild(MOD.el); document.body.style.overflow = "hidden";
+    document.body.appendChild(MOD.el); lockPage();
   }
   MOD.el.innerHTML = `<div class="sheet-bg" data-act="closemodal"></div><div class="sheet small-sheet" role="dialog" aria-modal="true">${html}</div>`;
   const f = MOD.el.querySelector("[data-focus]") || MOD.el.querySelector("button"); if (f) f.focus();
 }
 function closeModal(){
-  if (!MOD.el) return; MOD.el.remove(); MOD.el = null; document.body.style.overflow = "";
+  if (!MOD.el) return; MOD.el.remove(); MOD.el = null; unlockPage();
   try { MOD.returnFocus && MOD.returnFocus.focus(); } catch(e){}
 }
 
@@ -4653,7 +4703,7 @@ function wtwPaint(){
     if (g._html!==html){ g.innerHTML = html; g._html = html; }
     const f = $("#wfoot"); if (f && f._html!==foot){ f.innerHTML = foot; f._html = foot; }
     const c = $("#wcount"); if (c) c.textContent = count;
-    if (!tmdbOk) queuePosters(items.filter(t=>!t.tmdbId));
+    if (tmdbOk){ queuePosters(items.filter(t=>!t.tmdbId)); }
   }
   const tz = $("#wteaser"); if (tz) tz.innerHTML = teaserInner();
 }
@@ -4920,17 +4970,30 @@ function todoCard(P, now, up){
       <button class="switch" role="switch" aria-checked="false" data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(svc.name)}: turn on once you've signed up"><span class="knob"></span></button></li>`; }).join("");
   const haveChips = now.filter(x=>x.own || isActive(x.svc.id) || flexHave(x.svc.id)).map(x=>x.own ? chip(x.svc, `<small>Already paying</small>`, "own")
     : chip(x.svc, `<small class="ok">✓ Have it</small>`, "on", `data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(x.svc.name)}: subscribed. Tap if you canceled"`)).join("");
-  const monthName = monthLong(P.rot.months[0].m);
-  const rightNow = !now.length ? `<p class="small muted">Nothing to pay for this month.</p>`
-    : need ? `<ul class="tdneeds">${needRows}</ul>${haveChips?`<div class="tdchips tdhave">${haveChips}</div>`:""}<p class="small muted">Flip the switch once you've signed up. We'll track the cancel dates.</p>`
-    : `<details class="tddone"><summary><span class="tdok">✓</span> All set for ${esc(monthName)}<span class="small muted"> · ${now.length} service${now.length>1?"s":""}</span></summary><div class="tdchips">${haveChips}</div></details>`;
+  /* v69 (Chris: "real quick look"): one slim row per thing to do today, then one muted "Next:" line. */
+  const monthName = monthLong(P.rot.months[0].m), today0 = +todayLocal();
+  const ico = (svc, kind, small) => `<span class="mico ${kind} ${small?"sm":""}" aria-hidden="true">${miniLogo(svc)}<i>${kind==="add"?"+":"−"}</i></span>`;
+  const nm = svc => esc((SVC_SHORT[svc.id]||svc.name).replace(/\s*\(with ads\)$/,""));
+  const goLink = svc => { const host = svc.url ? svc.url.replace(/^https?:\/\/(www\.)?/,"").replace(/\/.*$/,"") : ""; return host ? `<a class="tdgo" href="${esc(svc.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(host)}">↗</a>` : ""; };
+  const dueCut = cancels.filter(r=>+r.date - today0 <= 2*864e5);
+  const signRows = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).map(x=>{ const svc = svcById(x.svc.id) || x.svc;
+    return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(svc)}</b><span class="mono muted">${money(x.price)}</span></span>${goLink(svc)}
+      <button class="switch" role="switch" aria-checked="false" data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(svc.name)}: sign up, then turn this on"><span class="knob"></span></button></li>`; });
+  const cutRows = dueCut.map(r=>{ const id = baseId(r.svc), svc = svcById(id) || r.svc;
+    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b><span class="muted">cancel ${days(r.date)==="today"?"today":"by "+fmtDay(r.date)}</span></span>${goLink(svc)}
+      <button class="switch on" role="switch" aria-checked="true" data-subtoggle="${esc(id)}" aria-label="${esc(svc.name)}: still subscribed. Turn off once you've canceled"><span class="knob"></span></button></li>`; });
+  const nDo = signRows.length + cutRows.length;
+  const nextAll = [...subs.map(r=>({r, k:"add"})), ...cancels.filter(r=>!dueCut.includes(r)).map(r=>({r, k:"cut"}))].sort((a,b)=>a.r.date-b.r.date);
+  const nextItems = nextAll.slice(0,3).map(x=>`<span class="tdnx">${ico(x.r.svc,x.k,true)}${fmtDay(x.r.date)}</span>`).join("");
+  const nextAria = nextAll.slice(0,3).map(x=>`${x.k==="add"?"sign up for":"cancel"} ${x.r.svc.name} ${fmtDay(x.r.date)}`).join(", ");
+  const nextLine = `<button class="tdnext" data-nav="plan" aria-label="${esc(nextAll.length?"Next: "+nextAria+". Open the full schedule":"Open the full schedule")}">${nextAll.length?`<span class="tdnl">Next</span>${nextItems}${nextAll.length>3?`<span class="tdnmore">+${nextAll.length-3}</span>`:""}`:`<span class="tdnl">Full schedule</span>`}<span class="tdnarr" aria-hidden="true">›</span></button>`;
+  const firstTime = !Object.keys(S.subs||{}).length;
+  const body = nDo ? `<ul class="tdqs">${signRows.join("")}${cutRows.join("")}</ul>${firstTime && signRows.length?`<p class="tdhint">Turn it on once you've signed up.</p>`:""}`
+    : !now.length ? "" : `<details class="tddone"><summary><span class="tdok">✓</span> All set for ${esc(monthName)}</summary><div class="tdchips">${haveChips}</div></details>`;
   return `<section class="card todo">
-    <div class="dlhead"><h2>To do</h2><button class="linkish small" data-nav="plan">Full schedule</button></div>
-    <div class="tdrow"><p class="tdlab">Right now${need?` <span class="tdbadge">${need} to sign up today</span>`:""}</p>${rightNow}</div>
-    <div class="tdcols">
-      <div class="tdrow"><p class="tdlab cut">Cancel soon</p>${cancels.length?`<ul class="tdlist">${cancels.map(line).join("")}</ul>`:`<p class="small muted">${hidCancels ? "Cancel dates show up once you've signed up." : "Nothing to cancel."}</p>`}</div>
-      <div class="tdrow"><p class="tdlab add">Sign up soon</p>${subs.length?`<ul class="tdlist">${subs.map(line).join("")}</ul>`:`<p class="small muted">Nothing new coming up.</p>`}</div>
-    </div>
+    <div class="tdhead"><h2>${nDo ? "To do" : now.length ? "" : `<span class="tdok">✓</span> Nothing to pay in ${esc(monthName)}`}</h2>${nDo?`<span class="tdbadge">${nDo} today</span>`:""}</div>
+    ${body}
+    ${nextLine}
   </section>`;
 }
 function watchGuide(P, now, up){
@@ -4960,7 +5023,9 @@ function watchGuide(P, now, up){
     return tile(t, tag); }).join("");
   const extraTiles = extra.map(t=>{ const m = plannedFor(t.id);
     return tile(t, m && m!==p0m.m ? `<span class="wtag2 later">For ${MONTH_NAMES[m-1].slice(0,3)}</span>` : ""); }).join("");
-  const more = TITLES.filter(t=>!S.titles.includes(t.id) && !isDone(t.id) && onNow(t).length).slice(0, 16).map(t=>tile(t)).join("");
+  const moreList = TITLES.filter(t=>!S.titles.includes(t.id) && !isDone(t.id) && onNow(t).length).slice(0, 16);
+  const more = moreList.map(t=>tile(t)).join("");
+  if (tmdbOk){ const art = [...mine, ...moreList]; setTimeout(()=>{ queuePosters(art.filter(t=>!t.tmdbId)); queueRatings(art); }, 0); }
   // later in your plan: picks that aren't on anything you have now
   const later = S.titles.map(titleById).filter(t=>t && !isDone(t.id) && !(t.svc||[]).some(x=>toks.has(x))).map(t=>{
     const ci = catchInfo(P.rot, t.id); const n = P.needs.find(x=>x.titleId===t.id);
