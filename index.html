@@ -1636,6 +1636,56 @@ main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--acce
 .pt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.2;max-width:76px}
 .pbadge{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
 .mgpicks,.mgchg{white-space:normal;overflow:visible;text-overflow:clip}
+/* v71 rewatch screen + All year card */
+.rwgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rwtile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--surface);display:flex;flex-direction:column}
+.rwtile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rwtile.on{border-color:var(--accent)}
+.rwimg{display:block;height:58px;overflow:hidden;position:relative}
+.rwimg > *{width:100%;height:100%;object-fit:cover;display:block}
+.rwimg .poster{aspect-ratio:auto;height:100%;font-size:0}
+.rwsvc{top:4px;left:4px}
+.rwrep{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.rwrep .qsvg{width:15px;height:15px;stroke:var(--accent-ink);stroke-width:2.4}
+.rwname{font-size:.72rem;font-weight:700;padding:4px 6px 5px;line-height:1.2;overflow-wrap:break-word}
+.rwband{background:var(--accent);color:var(--accent-ink);font-size:.7rem;font-weight:800;text-align:center;padding:2px 0}
+.rwbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;background:var(--surface)}
+.rwh,.rwr{display:grid;grid-template-columns:28px 1fr 74px 84px;align-items:center;gap:8px}
+.rwh{grid-template-columns:28px 1fr 74px 84px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rwh span:first-child{grid-column:1 / 3}
+.rwh .ay{color:var(--accent)}
+.rwh span:nth-child(2),.rwh span:nth-child(3){text-align:center}
+.rwr{padding:4px 0;border-bottom:1px solid var(--line)}
+.rwr .logo{width:26px;height:26px;font-size:.58rem}
+.rwr > b{font-size:.9rem;line-height:1.2}
+.rwr > span{text-align:center;display:grid;line-height:1.15}.rwr > span small{font-size:.68rem;color:var(--muted)}
+.rwr > span.ay{background:var(--accent-soft);border-radius:9px;padding:3px 0}.rwr > span.ay small{color:var(--accent)}
+.rwr.tot{border-bottom:0}.rwr.tot > b{grid-column:1 / 3}
+.rwadd{margin:6px 0 0;text-align:center;font-size:.85rem;color:var(--muted)}.rwadd b{color:var(--save)}
+/* Plan: All year card */
+.ppalways .tdhead .qsvg{width:20px;height:20px;stroke:var(--accent);stroke-width:2}
+.ppalways .tdq{cursor:pointer}
+.ppalways .tdqn{flex-direction:column;align-items:flex-start;gap:0}
+.ppalways .tdqn > span{font-size:.8rem}
+.mico.rep i{background:var(--accent);color:var(--accent-ink)}
+.mico.rep i svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:3}
+.ybar .ybase{width:100%;background:#2c4050;border-radius:0 0 2px 2px}
+.ybar .yfill.rot{border-radius:5px 5px 0 0}
+.yleg{display:flex;gap:14px;margin-top:8px;font-size:.76rem;color:var(--muted)}
+.yleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* v71 question transitions */
+@keyframes qOutL{to{opacity:0;transform:translateX(-24px)}} @keyframes qOutR{to{opacity:0;transform:translateX(24px)}}
+@keyframes qInR{from{opacity:0;transform:translateX(24px)}} @keyframes qInL{from{opacity:0;transform:translateX(-24px)}}
+.qscreen{overflow-x:clip}
+body.qstep main{padding-bottom:12px}
+.qbody.qout-l{animation:qOutL .14s ease-in forwards} .qbody.qout-r{animation:qOutR .14s ease-in forwards}
+.qbody.qin-r{animation:qInR .18s ease-out} .qbody.qin-l{animation:qInL .18s ease-out}
+.qdots i{transition:background-color .25s ease,opacity .25s ease}
+@media (prefers-reduced-motion: reduce){ .qbody.qout-l,.qbody.qout-r,.qbody.qin-r,.qbody.qin-l{animation:none} }
+/* v71 real logos (testing mode only) */
+.logo.rlogo,.mlogo.rlogo{background-color:#fff !important;background-size:cover;background-position:center;color:transparent}
+.pptm{position:relative;overflow:hidden}
+.pptm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
 </style>
 
 <div class="top">
@@ -2018,7 +2068,10 @@ function buildNeeds(S){
   const needs = [];
   for (const id of S.titles){
     const t = titleById(id); if(!t) continue;
-    if (((S.watched||{})[id]||{}).status==="finished") continue;   // done watching: no longer needs a service
+    const always = t.type==="show" && (S.watch||{})[id]==="always";   // v71: rewatch anytime = its service all 12 months
+    if (!always && ((S.watched||{})[id]||{}).status==="finished") continue;   // done watching: no longer needs a service
+    if (always){ needs.push({key:"title:"+id, group:"title:"+id, groupLabel:t.title, label:"Series", tokens:t.svc||[], other:t.other||[], rentBuy:!!t.rentBuy,
+      months:ALL, dated:true, mode:"always", air:null, kind:"title", titleId:id}); continue; }
     const air = (t.type==="show" && typeof airFor==="function") ? airFor(id) : null;
     const mode = t.type==="show" ? ((S.watch||{})[id] || (air ? "live" : "anytime")) : "anytime";
     const win = (air && mode!=="anytime") ? windowMonths(air, mode) : [];
@@ -2248,7 +2301,7 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
   });
   // hours already taken each month by shows you watch as they air (or binge at the finale)
   const usedH = months.map(()=>0);
-  fixed.filter(n=>n.kind==="title" && n.dated).forEach(n=>{ const h = titleHours(n.titleId), ms = n.months.filter(m=>months.includes(m));
+  fixed.filter(n=>n.kind==="title" && n.dated && n.mode!=="always").forEach(n=>{ const h = titleHours(n.titleId), ms = n.months.filter(m=>months.includes(m));
     ms.forEach(m=>{ usedH[months.indexOf(m)] += n.mode==="finale" ? h : h/ms.length; }); });
   const hrs = t => titleHours(t.titleId);
   const fits = (i,t) => usedH[i] + hrs(t) <= budget + 0.01 || usedH[i]===0;
@@ -3334,6 +3387,7 @@ const qIcon = (k, cls) => `<svg class="${cls||"qsvg"}" viewBox="0 0 24 24" aria-
 const WATCH_WORDS = {5:"About an episode a night", 10:"One or two episodes a night", 20:"Movies and binges most nights"};
 function qList(){
   const l = [];
+  if (S.titles.some(id=>{ const t = titleById(id); return t && t.type==="show"; })) l.push("rewatch");   // v71
   if (S.leagues.length){ l.push("zip"); l.push("antenna"); }
   l.push("ads", "hours", "own");
   if ((S.own||[]).length) l.push("ownmode");
@@ -3362,10 +3416,11 @@ function viewQuestions(){
   const head = `<div class="qhead"><button class="qback" data-qback aria-label="Back">‹</button><div class="qdots" role="progressbar" aria-label="Question ${S.qi+1} of ${n}" aria-valuenow="${S.qi+1}" aria-valuemin="1" aria-valuemax="${n}">${dots}</div><span class="qcnt">${S.qi+1} of ${n}</span></div>`;
   const pillG = t => `<span class="qpill g">${t}</span>`, pillY = t => `<span class="qpill y">${t}</span>`;
   let ic = "", q = "", why = "", body = "", tip = "", foot = "Tap an answer to keep going";
+  if (k==="rewatch"){ const r = viewRewatch(); ic = ""; q = "Any shows you rewatch?"; why = r.why; body = r.body; foot = r.foot; }
   if (k==="zip"){
     const zs = zipStatus(), ok = zipOk(), st = ok ? zipToState(S.zip) : "";
     ic = "pin"; q = "What's your ZIP code?";
-    why = "Which of your team's games are local depends on where you live. It stays on this phone.";
+    why = "Where you live decides which apps carry your team's games and which games are blacked out. It stays on this phone.";
     body = `<div class="qzip ${ok?"ok":S.zip.length===5?"bad":""}">${qIcon("pin","qzico")}<input id="qzip" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="60614" value="${esc(S.zip)}" autocomplete="postal-code" aria-label="ZIP code" aria-describedby="qzipnote"></div>
       <p class="qzipnote ${ok?"ok":S.zip.length===5?"bad":""}" id="qzipnote" aria-live="polite">${ok ? `✓ ${esc(STATE_NAMES[st]||st)}. Is that right?` : S.zip.length===5 ? "We can't find that ZIP. Check the numbers." : "5 digits"}</p>
       <button class="btn primary qnextbtn" data-qnext ${ok?"":"disabled"}>Next</button>`;
@@ -3374,10 +3429,10 @@ function viewQuestions(){
   if (k==="antenna"){
     const no = totalWith({antenna:false}), yes = totalWith({antenna:true}), sv = no!=null && yes!=null ? no - yes : 0;
     ic = "antenna"; q = "Have a TV antenna?";
-    why = "Local CBS, FOX, NBC and ABC games are free with one, so we won't pay for a service just to get them.";
+    why = "Games on CBS, FOX, NBC and ABC are free with one, so we won't pay for a service just to get them.";
     const a = qa.antenna;
     body = `<div class="qopts">
-      ${qOpt(`data-qans="antenna" data-v="yes"`, "antenna", "Yes, I have one", "Local games are free", sv>=1 ? pillG(`Saves ${money0(sv)}/yr`) : "", a==="yes")}
+      ${qOpt(`data-qans="antenna" data-v="yes"`, "antenna", "Yes, I have one", "Those games are free", sv>=1 ? pillG(`Saves ${money0(sv)}/yr`) : "", a==="yes")}
       ${qOpt(`data-qans="antenna" data-v="no"`, "x", "No", "We'll stream local games", "", a==="no")}
       ${qOpt(`data-qans="antenna" data-v="unsure"`, "q", "Not sure", "We'll plan as if you don't. Change it anytime in Settings.", "", a==="unsure")}</div>`;
     tip = "A basic indoor antenna is about $30, once.";
@@ -3427,7 +3482,7 @@ function viewQuestions(){
   const logos = k==="ownmode" ? `<div class="qlogos">${S.own.map(svcById).filter(Boolean).slice(0,6).map(s=>logo(s)).join("")}</div>` : "";
   return `<section class="qscreen fade" aria-live="polite">
     ${head}
-    <div class="qbody">
+    <div class="qbody ${qDir>0?"qin-r":qDir<0?"qin-l":""}">
       ${ic ? `<div class="qic">${qIcon(ic)}</div>` : logos}
       <h1 class="qtitle">${q}</h1>
       <p class="qwhy">${why}</p>
@@ -3437,12 +3492,17 @@ function viewQuestions(){
     ${foot ? (foot.startsWith("<") ? foot : `<p class="qfoot">${foot}</p>`) : ""}
   </section>`;
 }
+let qDir = 0;
 function qGo(delta){
   const list = qList();
   S.qi = (S.qi||0) + delta;
-  if (S.qi < 0){ S.qi = 0; save(); go(1); return; }
-  if (S.qi >= list.length){ S.qi = list.length-1; save(); go(3); return; }
-  save(); render(); window.scrollTo({top:0});
+  const body = document.querySelector(".qbody"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const next = () => {
+    if (S.qi < 0){ S.qi = 0; save(); go(1); return; }
+    if (S.qi >= list.length){ S.qi = list.length-1; save(); go(3); return; }
+    qDir = delta; save(); render(); qDir = 0; window.scrollTo({top:0});
+  };
+  if (body && !calm){ body.classList.add(delta>0 ? "qout-l" : "qout-r"); setTimeout(next, 140); } else next();
 }
 document.addEventListener("click", e=>{
   const t = e.target.closest && e.target.closest("[data-qans],[data-qback],[data-qnext],[data-qown]"); if (!t) return;
@@ -3548,11 +3608,27 @@ function thisMonthCard(P){
     ${next}
   </section>`;
 }
+function allYearCard(P){
+  const K = keptServices(P); if (!K.length) return "";
+  const sum = K.reduce((a,k)=>a+k.price,0);
+  const ids = keptShows();
+  return `<section class="card ppalways">
+    <div class="tdhead"><h2>${qIcon("repeat")} All year</h2><span class="ppmtot mono">${money(sum)}<small class="muted">/mo</small></span></div>
+    <ul class="tdqs">${K.map(k=>{ const first = ids.find(id=>titleById(id).title===k.shows[0]);
+      return `<li class="tdq" data-timing="${esc(first||"")}" role="button" tabindex="0" aria-label="${svcLabel(k.svc)}, kept all year. Open the show">${`<span class="mico rep" aria-hidden="true">${miniLogo(k.svc)}<i><svg viewBox="0 0 24 24">${QI.repeat}</svg></i></span>`}<span class="tdqn"><b>${svcLabel(k.svc)}</b><span class="muted">For ${k.shows.length} rewatch${k.shows.length===1?"":"es"}${k.ride?` · ${k.ride} more pick${k.ride===1?" rides":"s ride"} along`:""}</span></span><span class="mono ppprice">${money(k.price)}</span></li>`; }).join("")}</ul>
+  </section>`;
+}
 function yearCard(P){
   const rot = P.rot, max = Math.max(1, ...rot.months.map(p=>p.total)), cmbI = new Set(combosFor(P).list.map(c=>c.i));
+  const K = keptServices(P), keptIds = K.map(k=>baseId(k.svc));
+  const keptNeeds = P.needs.filter(n=>n.kind==="title" && n.mode==="always");
+  const baseOf = p => { const paid = [...p.chosen,...p.binge].filter(s=>s.price>0 && !s.own), used = new Set();
+    keptNeeds.forEach(n=>{ const s = paid.find(x=>n.tokens.some(t=>x.tokens.includes(t))); if (s) used.add(s); });
+    return [...used].reduce((a,s)=>a+s.price,0); };
   const bars = rot.months.map((p,i)=>{ const h = p.total>0 ? Math.max(8, Math.round(p.total/max*100)) : 0;
-    return `<button class="ybar ${i===0?"now":""} ${p.total>0?"":"zero"}" data-msheet="${i}" aria-label="${esc(`${monthLong(p.m)}: ${money(p.total)}${cmbI.has(i)?", combo month":""}. Open month`)}">
-      <span class="ystar">${cmbI.has(i)?"★":""}</span><span class="ytrack"><span class="yfill" style="height:${h}%"></span></span><span class="ymon">${MONTH_NAMES[p.m-1][0]}</span></button>`; }).join("");
+    const b = keptIds.length ? Math.min(p.total, baseOf(p)) : 0, bh = p.total>0 ? Math.round(h*b/p.total) : 0;
+    return `<button class="ybar ${i===0?"now":""} ${p.total>0?"":"zero"}" data-msheet="${i}" aria-label="${esc(`${monthLong(p.m)}: ${money(p.total)}${b?`, ${money(b)} of it all year`:""}${cmbI.has(i)?", combo month":""}. Open month`)}">
+      <span class="ystar">${cmbI.has(i)?"★":""}</span><span class="ytrack" style="flex-direction:column;justify-content:flex-end">${h-bh>0?`<span class="yfill ${bh?"rot":""}" style="height:${h-bh}%"></span>`:""}${bh?`<span class="ybase" style="height:${bh}%"></span>`:""}</span><span class="ymon">${MONTH_NAMES[p.m-1][0]}</span></button>`; }).join("");
   const peakI = rot.months.reduce((a,p,i)=>p.total>rot.months[a].total?i:a, 0), peak = rot.months[peakI];
   // free runs, e.g. "May–Aug"
   const runs = []; let st = null;
@@ -3562,6 +3638,7 @@ function yearCard(P){
   return `<section class="card ppyear">
     <div class="tdhead"><h2>Your year</h2>${cmbI.size?`<span class="ppleg">★ combo month</span>`:""}</div>
     <div class="ybars" role="group" aria-label="Cost by month. Tap a month to open it">${bars}</div>
+    ${K.length ? `<p class="yleg"><span><i style="background:#2c4050"></i>All year</span><span><i style="background:#2b5a52"></i>Rotating</span></p>` : ""}
     <p class="ppfoot">Most <b>${MONTH_NAMES[peak.m-1]} <span class="mono">${money(peak.total)}</span></b>${runTxt?` · Free <b>${esc(runTxt)}</b>`:""}</p>
   </section>`;
 }
@@ -3570,7 +3647,7 @@ function combosCard(P){
   const C = combosFor(P); if (!C.list.length) return "";
   const rows = C.list.map((c,k)=>{ const id = c.i+"|"+baseId(c.svc), open = openCombos.has(id);
     return `<li class="ppcb ${open?"open":""}"><button class="ppcbrow" data-cbopen="${esc(id)}" aria-expanded="${open}">${logo(c.svc)}<span class="ppcbt"><b>${c.picks.length} picks</b> · ${esc(monthLong(c.m))}</span><span class="cbsave">${money0(c.saves)}</span><span class="tchev" aria-hidden="true"></span></button>
-      ${open ? `<div class="ppcbbody">${comboPosters(c)}<p class="small">${esc(c.picks.map(x=>x.label).join(", "))}</p><p class="small muted">One ${esc(svcLabel(c.svc))} month at ${money(c.price)} covers all ${c.picks.length}.</p></div>` : ""}</li>`; }).join("");
+      ${open ? `<div class="ppcbbody">${comboPosters(c)}<p class="small">${esc(c.picks.map(x=>x.label).join(", "))}</p><p class="small muted">One ${svcLabel(c.svc)} month at ${money(c.price)} covers all ${c.picks.length}.</p></div>` : ""}</li>`; }).join("");
   return `<section class="card ppcombos">
     <div class="tdhead"><h2>Combos</h2><span class="cbsave">saves ~${money0(C.saves)}</span></div>
     <ul class="ppcbs">${rows}</ul>
@@ -3639,7 +3716,7 @@ function gamesTeamRows(P){
     const inP = info.filter(g=>g.picked).length, free = info.filter(g=>!g.picked && !g.extra);
     const col = (LEAGUE_LOOK[tm.league]||[])[1] || "#556";
     const right = free.length ? `<button class="btn small primary" data-gaddset="${esc(free.map(g=>g.n.key).join(","))}">+ Add ${free.length===1?"1 game":free.length+" games"}</button>` : `<span class="ppok">✓</span>`;
-    return `<li class="tdq"><span class="pptm" style="background:${col}">${esc(tm.code)}</span><span class="tdqn"><b>${esc(shortTeam(tm)||tm.name||"Team")}</b><span class="muted">${inP} of ${list.length} in your plan</span></span>${right}</li>`; }).join("")}</ul></section>`;
+    return `<li class="tdq"><span class="pptm" style="background:${col}">${esc(tm.code)}${teamLogoImg(tm)}</span><span class="tdqn"><b>${esc(shortTeam(tm)||tm.name||"Team")}</b><span class="muted">${inP} of ${list.length} in your plan</span></span>${right}</li>`; }).join("")}</ul></section>`;
 }
 function planDetail(P, tab){
   const rot = P.rot, needs = P.needs;
@@ -3669,7 +3746,7 @@ function planPage(P){
   const tab = ["months","shows","games"].includes(S.tab) ? S.tab : "plan";
   if (tab!=="plan") return `<div class="ppdetail fade">${planDetail(P, tab)}</div>`;
   return `<div class="ppage fade">
-    <div class="ppcol">${planHeader(P)}${thisMonthCard(P)}</div>
+    <div class="ppcol">${planHeader(P)}${allYearCard(P)}${thisMonthCard(P)}</div>
     <div class="ppcol">${yearCard(P)}${combosCard(P)}</div>
     <div class="ppwide">${planRows(P)}${skippedNote(P)}${priceNote()}</div>
   </div>`;
@@ -3681,6 +3758,116 @@ document.addEventListener("click", e=>{
   if (cb){ const id = cb.dataset.cbopen; openCombos.has(id) ? openCombos.delete(id) : openCombos.add(id); keepScrollRender(); return; }
   const a = e.target.closest && e.target.closest('[data-act="aboutprices"]');
   if (a){ aboutPrices(); return; }
+});
+
+/* ============================================================
+   v71 REWATCH SHOWS ("Keep all year", Chris Dec 13): shows you rewatch anytime keep
+   their service all 12 months (S.watch[id]="always"). Other picks on that service ride
+   along for free. They skip the watch-time limit and never leave the plan when finished.
+   ============================================================ */
+QI.repeat = `<path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/>`;
+const isAlways = id => (S.watch||{})[id]==="always";
+const keptShows = () => S.titles.filter(id=>{ const t = titleById(id); return t && t.type==="show" && isAlways(id); });
+/* a whole plan for a changed copy of the state (memoized), so we can compare with and without kept shows */
+const altPlanMemo = new Map();
+function planWith(patch){
+  const memoKey = planCache.key + "|" + JSON.stringify(patch);
+  if (altPlanMemo.has(memoKey)) return altPlanMemo.get(memoKey);
+  const keep = S; let out = null;
+  try { S = {...JSON.parse(JSON.stringify(keep)), ...patch}; planCache.key = null; out = curPlan(); }
+  catch(e){ out = null; } finally { S = keep; planCache.key = null; }
+  if (altPlanMemo.size > 60) altPlanMemo.clear();
+  altPlanMemo.set(memoKey, out); return out;
+}
+const watchWithout = ids => { const w = {...(S.watch||{})}; ids.forEach(id=>{ if (w[id]==="always") delete w[id]; }); return w; };
+/* kept services: [{svc, price, shows:[titles], ride:n}] from a plan */
+function keptServices(P){
+  const ids = keptShows(); if (!ids.length || !P) return [];
+  const by = new Map();
+  ids.forEach(id=>{ const s = svcForTitle(P.rot, P.needs, id); if (!s || s.own || !(s.price>0)) return; const k = baseId(s);   // already paying = already all year
+    if (!by.has(k)) by.set(k, {svc: svcById(k)||s, price: s.price||0, shows:[], ride:0}); by.get(k).shows.push(titleById(id).title); });
+  // other picks on a kept service ride along
+  for (const [k, b] of by){
+    const s = P.svcs.find(x=>baseId(x)===k) || b.svc;
+    b.ride = P.needs.filter(n=>n.kind==="title" && !isAlways(n.titleId) && n.tokens.some(t=>(s.tokens||[]).includes(t))).length;
+  }
+  return [...by.values()];
+}
+/* cost of each kept service: months the plan pays without the kept shows vs 12 months */
+function rewatchCompare(){
+  const ids = keptShows(); if (!ids.length) return null;
+  const now = curPlan(), base = planWith({watch: watchWithout(ids)}); if (!base) return null;
+  const rows = keptServices(now).map(k=>{
+    const id = baseId(k.svc), months = base.rot.months.filter(p=>[...p.chosen,...p.binge].some(s=>s.price>0 && baseId(s)===id)).length;
+    return {svc:k.svc, once: months*k.price, months, year: 12*k.price};
+  });
+  return {rows, once: base.rot.total, year: now.rot.total};
+}
+function viewRewatch(){
+  const shows = S.titles.map(titleById).filter(t=>t && t.type==="show");
+  const P = curPlan(), cmp = rewatchCompare(), n = keptShows().length;
+  const tiles = shows.map(t=>{ const on = isAlways(t.id), sv = svcForTitle(P.rot, P.needs, t.id);
+    return `<button class="rwtile ${on?"on":""}" data-rwpick="${esc(t.id)}" aria-pressed="${on}" aria-label="${esc(t.title)}${on?": kept all year":""}">
+      <span class="rwimg">${posterHTML(t)}</span>${sv?`<span class="pbadge rwsvc" style="background:${sv.color}">${esc(SVC_SHORT[sv.id]||sv.name.replace(/\s*\(with ads\)$/,""))}</span>`:""}
+      ${on?`<span class="rwrep">${qIcon("repeat")}</span>`:""}<span class="rwname">${esc(t.title)}</span>${on?`<span class="rwband">All year</span>`:""}</button>`; }).join("");
+  const box = cmp && cmp.rows.length ? `<div class="rwbox" role="table" aria-label="Cost: watch once compared with all year">
+      <div class="rwh" role="row"><span></span><span>Watch once</span><span class="ay">All year</span></div>
+      ${cmp.rows.map(r=>`<div class="rwr" role="row">${logo(r.svc)}<b>${svcLabel(r.svc)}</b><span><b class="mono">${money0(r.once)}</b><small>${r.months} month${r.months===1?"":"s"}</small></span><span class="ay"><b class="mono">${money0(r.year)}</b><small>12 months</small></span></div>`).join("")}
+      <div class="rwr tot" role="row"><b>Your year</b><span><b class="mono">${money0(cmp.once)}</b></span><span class="ay"><b class="mono">${money0(cmp.year)}</b></span></div>
+      <p class="rwadd">Rewatching anytime adds <b>${money0(Math.max(0, cmp.year-cmp.once))} a year</b></p></div>` : "";
+  return { why:"Tap the shows you rewatch. The rest get watched once, in their cheapest month.",
+    body:`<div class="rwgrid">${tiles}</div>${box}`,
+    foot:`<div class="qbtns"><button class="btn ghost" data-rwdone="none">None</button><button class="btn primary" data-rwdone="next">Next${n?` · ${n} all year`:""}</button></div>` };
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-rwpick],[data-rwdone]"); if (!t) return;
+  if (t.dataset.rwpick){ const id = t.dataset.rwpick, w = {...(S.watch||{})};
+    if (w[id]==="always") delete w[id]; else w[id] = "always";
+    S.watch = w; save(); keepScrollRender(); return; }
+  if (t.dataset.rwdone==="none"){ S.watch = watchWithout(keptShows()); }
+  S.qa = {...(S.qa||{}), rewatch:true}; save(); qGo(1);
+});
+
+/* ============================================================
+   v71 REAL LOGOS, testing mode only (Chris, Dec 13). The public site keeps the letter icons.
+   Turned on in Settings > Testing tools. Nothing is stored in the repo: service logos come
+   from TMDB's watch-provider list (needs the testing TMDB key), team logos from ESPN's image
+   CDN, both at runtime. Any logo that fails falls back to today's icon.
+   ============================================================ */
+const realLogosOn = () => { try { return localStorage.getItem("channelmath_reallogos")==="1"; } catch(e){ return false; } };
+const RL_NAMES = {netflix:/^Netflix$/i, hulu:/^Hulu$/i, disney:/^Disney Plus$/i, hbomax:/^(HBO )?Max$/i, peacock:/^Peacock Premium$/i,
+  paramount:/^Paramount (Plus|\+)( Essential)?$/i, appletv:/^Apple TV( Plus|\+)?$/i, prime:/^Amazon Prime Video$/i, crunchyroll:/^Crunchyroll$/i,
+  yttv:/^YouTube TV$/i, sling_o:/^Sling TV$/i, sling_b:/^Sling TV$/i, fubo:/^fubo ?TV$/i, dtv:/^DIRECTV( STREAM)?$/i, espn:/^ESPN( Plus|\+)?$/i, espnselect:/^ESPN( Plus|\+)?$/i, foxone:/^Fox One$/i};
+let RL = (()=>{ try { return JSON.parse(localStorage.getItem("channelmath_reallogos_map")||"{}"); } catch(e){ return {}; } })();
+let rlBusy = false;
+async function loadRealLogos(force){
+  if (!realLogosOn() || rlBusy || !tmdbOk) return;
+  if (!force && Object.keys(RL).length) return;
+  rlBusy = true;
+  try {
+    const lists = await Promise.all(["/watch/providers/tv","/watch/providers/movie"].map(p=>TMDB.get(p,{watch_region:"US"}).catch(()=>({results:[]}))));
+    const all = lists.flatMap(l=>l.results||[]).sort((a,b)=>(a.display_priority||99)-(b.display_priority||99));
+    const map = {};
+    for (const [id, re] of Object.entries(RL_NAMES)){ const hit = all.find(p=>re.test(p.provider_name||"") && p.logo_path); if (hit) map[id] = hit.logo_path; }
+    RL = map; localStorage.setItem("channelmath_reallogos_map", JSON.stringify(map)); keepScrollRender();
+  } catch(e){} finally { rlBusy = false; }
+}
+function realLogoUrl(s){
+  if (!s || !realLogosOn()) return null;
+  const id = typeof baseId==="function" ? baseId(s) : s.id, p = RL[id] || RL[s.id];
+  return p ? `https://image.tmdb.org/t/p/w92${p}` : null;
+}
+const ESPN_FIX = {"nba:GSW":"gs","nba:NYK":"ny","nba:SAS":"sa","nba:NOP":"no","nba:UTA":"utah","nba:WAS":"wsh","nfl:WAS":"wsh","nhl:NJD":"nj","nhl:SJS":"sj","nhl:TBL":"tb","nhl:LAK":"la","nhl:UTA":"utah","mlb:CWS":"chw","mlb:WSH":"wsh","wnba:WAS":"wsh"};
+function teamLogoImg(tm){
+  if (!tm || !realLogosOn() || !["nfl","nba","mlb","nhl","wnba"].includes(tm.league)) return "";
+  const code = ESPN_FIX[tm.id] || String(tm.code||"").toLowerCase();
+  return `<img src="https://a.espncdn.com/i/teamlogos/${tm.league}/500/${esc(code)}.png" alt="" loading="lazy" onerror="this.remove()">`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest('[data-act="reallogos"]'); if (!b) return;
+  const on = !realLogosOn(); localStorage.setItem("channelmath_reallogos", on?"1":"0");
+  if (on){ if (!tmdbOk) toast("Add a TMDB key under Data connections to load service logos. Team logos work without it."); loadRealLogos(true); }
+  keepScrollRender();
 });
 
 document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-ownmode]"); if (!b) return; set({ownMode:b.dataset.ownmode}); });
@@ -3702,7 +3889,8 @@ function curPlan(){
   return planCache.val;
 }
 /* ---------- Step: results ---------- */
-function logo(s){ return `<span class="logo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>`; }
+function logo(s){ const rl = realLogoUrl(s); if (rl) return `<span class="logo rlogo" style="background-image:url('${rl}')" aria-hidden="true"></span>`;
+  return `<span class="logo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>`; }
 function viewResults(){
   const P = curPlan(), {needsAll, needs, svcs, rot} = P;
   if (!needsAll.length) return `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`;
@@ -3795,7 +3983,7 @@ function showTiming(t, needs){
   const today = new Date().toISOString().slice(0,10);
   const a = TMDB.air[t.id], air = airFor(t.id);
   const n = needs.find(x=>x.titleId===t.id);
-  const mode = (S.soon||[]).includes(t.id) ? "soon" : n ? n.mode : "anytime";
+  const mode = (S.soon||[]).includes(t.id) ? "soon" : n ? n.mode : isAlways(t.id) ? "always" : "anytime";
   const can = !!air && air.end >= today;
   const mon = m => MONTH_NAMES[m-1];
   let liveSpan = "", finSpan = "", info;
@@ -3828,7 +4016,7 @@ function svcForTitle(rot, needs, id){
 function svcChip(s){ return s ? `<span class="svcchip"><i style="background:${s.color}"></i>${esc(SVC_SHORT[s.id]||s.name)}</span>` : ""; }
 function showsPanel(needs, rot){
   const done = id => ((S.watched||{})[id]||{}).status==="finished";
-  const shows = S.titles.map(titleById).filter(t=>t && t.type==="show" && !done(t.id));   // finished shows leave the plan
+  const shows = S.titles.map(titleById).filter(t=>t && t.type==="show" && (!done(t.id) || isAlways(t.id)));   // finished shows leave the plan (kept ones stay)
   const nDone = S.titles.filter(done).length;
   if (!shows.length) return nDone ? `<p class="small muted">${nDone} finished title${nDone>1?"s are":" is"} out of your plan. They're in <button class="linkish" data-nav="history">History</button>.</p>` : "";
   const info = shows.map(t=>({t, ...showTiming(t, needs)}));
@@ -3836,7 +4024,7 @@ function showsPanel(needs, rot){
   const lane = (key, label, sub) => {
     const items = info.filter(x=>x.mode===key);
     const tiles = items.map(x=>{
-      const when = key==="live" ? x.liveSpan : key==="finale" ? x.finSpan : catchMonth(x.t.id);
+      const when = key==="live" ? x.liveSpan : key==="finale" ? x.finSpan : key==="always" ? "All year" : catchMonth(x.t.id);
       return `<div class="lposter ${(x.t.poster||TMDB.posters[x.t.id])?"":"noimg"}" role="button" tabindex="0" draggable="true" data-dragshow="${esc(x.t.id)}" data-timing="${esc(x.t.id)}" title="${esc(x.t.title)}: tap to change" aria-label="${esc(x.t.title)}, ${label}. Change how you'll watch it">
         <span class="pimg">${posterHTML(x.t)}${(()=>{ const sv = svcForTitle(rot, needs, x.t.id); return sv ? `<span class="pbadge" style="background:${sv.color}">${esc(SVC_SHORT[sv.id]||sv.name)}</span>` : ""; })()}</span><span class="pt">${esc(x.t.title)}</span>${when?`<span class="pw">${esc(when)}</span>`:""}</div>`;
     }).join("");
@@ -3848,14 +4036,18 @@ function showsPanel(needs, rot){
     ${lane("soon","Watch soon","Planned first")}
     ${lane("live","As it airs","Pay while new episodes come out")}
     ${lane("finale","After finale","Binge the season in one month")}
-    ${lane("anytime","Anytime","Fit into a cheap month")}
+    ${lane("always","Keep all year","Ready to rewatch anytime")}
+    ${lane("anytime","Any month","Watch once, in a cheap month")}
   </div>`;
 }
 function openTiming(id){
   const t = titleById(id); if (!t) return;
   const needs = curPlan().needs;
   const x = showTiming(t, needs);
-  const opt = (m, label, sub, ok) => `<button class="tchoice ${x.mode===m?"on":""}" data-setwatch="${m}" data-for="${esc(id)}" ${ok?"":"disabled"} aria-pressed="${x.mode===m}"><b>${label}</b><span>${sub}</span></button>`;
+  const opt = (m, label, sub, ok, pill) => `<button class="tchoice ${x.mode===m?"on":""}" data-setwatch="${m}" data-for="${esc(id)}" ${ok?"":"disabled"} aria-pressed="${x.mode===m}"><b>${label}${pill||""}</b><span>${sub}</span></button>`;
+  const w0 = {...(S.watch||{})}; delete w0[id];
+  const tOnce = totalWith({watch:{...w0, [id]:"anytime"}, soon:(S.soon||[]).filter(z=>z!==id)}), tAll = totalWith({watch:{...w0, [id]:"always"}});
+  const addAll = tOnce!=null && tAll!=null ? Math.max(0, tAll - tOnce) : 0;
   showModal(`<div class="mbody"><div class="row" style="gap:14px;align-items:flex-start;flex-wrap:nowrap">
       <span class="tposter">${posterHTML(t)}</span>
       <div style="min-width:0"><h2 style="font-size:1.3rem">${esc(t.title)}</h2><p class="small muted">${esc(x.info)}</p></div></div>
@@ -3863,19 +4055,20 @@ function openTiming(id){
       ${opt("soon","Watch soon","A favorite. Plan it for this month, before everything else", true)}
       ${opt("live","As it airs", x.can ? `Pay ${x.liveSpan} while new episodes come out` : "Needs a scheduled new season", x.can)}
       ${opt("finale","After finale", x.can ? `Wait, then binge the season in ${x.finSpan}` : "Needs a scheduled new season", x.can)}
-      ${opt("anytime","Anytime","Watch whenever. It goes into a cheap month", true)}
+      ${opt("anytime","Any month","Watch it once. It goes into a cheap month", true, ` <span class="qpill g">Lowest price</span>`)}
+      ${opt("always","Keep all year","A show you rewatch. Its service stays on every month", true, addAll>=1 ? ` <span class="qpill y">+${money0(addAll)}/yr</span>` : "")}
     </div></div>
     <div class="dfoot"><button class="btn ghost" data-act="closemodal">Cancel</button></div>`);
 }
 function setTiming(id, mode){
   const t = titleById(id);
   const needs = curPlan().needs;
-  if (mode!=="anytime" && mode!=="soon" && t && !showTiming(t, needs).can){ toast(`${t.title} has no new season dates yet, so it stays in Anytime.`); return; }
+  if (mode!=="anytime" && mode!=="soon" && mode!=="always" && t && !showTiming(t, needs).can){ toast(`${t.title} has no new season dates yet, so it stays in Any month.`); return; }
   const soon = (S.soon||[]).filter(x=>x!==id), wm = {...(S.watchMonth||{})};
   if (mode==="soon"){ soon.push(id); wm[id] = NOW_MONTH; set({soon, watch:{...S.watch,[id]:"anytime"}, watchMonth:wm}, false); }
   else { if ((S.soon||[]).includes(id) && wm[id]===NOW_MONTH) delete wm[id]; set({soon, watch:{...S.watch,[id]:mode}, watchMonth:wm}, false); }
   keepScrollRender();
-  toast(`${t?t.title:"Show"}: ${mode==="soon"?"Watch soon, planned for "+MONTH_NAMES[NOW_MONTH-1]:mode==="live"?"As it airs":mode==="finale"?"After finale":"Anytime"}.`);
+  toast(`${t?t.title:"Show"}: ${mode==="soon"?"Watch soon, planned for "+MONTH_NAMES[NOW_MONTH-1]:mode==="live"?"As it airs":mode==="finale"?"After finale":mode==="always"?"Keep all year":"Any month"}.`);
 }
 document.addEventListener("click", e=>{
   const sw = e.target.closest("[data-setwatch]"); if (sw){ const id = sw.dataset.for, m = sw.dataset.setwatch; closeModal(); setTiming(id, m); return; }
@@ -3979,7 +4172,7 @@ const KIND_SVG = {
 };
 const KIND_NAME = {show:"Show", movie:"Movie", sport:"Sports"};
 const kindIcon = k => `<span class="kic kic-${k}" title="${KIND_NAME[k]}"><span class="sr">${KIND_NAME[k]}: </span>${KIND_SVG[k]}</span>`;
-const miniLogo = s => s ? `<span class="mlogo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>` : `<span class="mlogo" style="background:#556" aria-hidden="true">?</span>`;
+const miniLogo = s => s && realLogoUrl(s) ? `<span class="mlogo rlogo" style="background-image:url('${realLogoUrl(s)}')" aria-hidden="true"></span>` : s ? `<span class="mlogo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>` : `<span class="mlogo" style="background:#556" aria-hidden="true">?</span>`;
 const paidIds = p => p ? [...new Set([...p.chosen, ...p.binge].filter(s=>s.price>0 && !s.own).map(s=>s.id))] : [];
 const svcName = id => { const s = SERVICES.find(x=>x.id===String(id).replace(/@live$/,"")); return s ? s.name : id; };
 const andList = a => a.length<=1 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
@@ -4064,7 +4257,7 @@ function monthList(rot, dated, noGrid){
     };
     const item = (kind, name, sub, tag) => `<span class="mit">${kindIcon(kind)}<span class="tname${sub?" stack":""}"><b>${name}</b>${sub?`<span class="tsub">${sub}</span>`:""}</span></span>${tag||""}`;
     dated.filter(n=>n.months.includes(p.m)).forEach(n=>add(svcFor(n.tokens), "1"+n.groupLabel,
-      `<li>${item((titleById(n.titleId)||{}).type==="movie"?"movie":"show", esc(n.groupLabel), "", `<span class="wtag ${n.mode==="finale"?"binge":"new"}">${n.mode==="finale"?"Binge the season":"New episodes"}</span>`)}</li>`));
+      `<li>${item((titleById(n.titleId)||{}).type==="movie"?"movie":"show", esc(n.groupLabel), "", `<span class="wtag ${n.mode==="finale"?"binge":"new"}">${n.mode==="always"?"All year":n.mode==="finale"?"Binge the season":"New episodes"}</span>`)}</li>`));
     p.catch.forEach(c=>add(paid.find(s=>s.id===c.svcId) || SERVICES.find(s=>s.id===c.svcId), "2"+c.label,
       `<li class="mcatch" draggable="true" data-drag="${esc(c.titleId)}">${item((titleById(c.titleId)||{}).type==="movie"?"movie":"show", esc(c.label), "", `<button class="wtag binge wmove" data-pickmonth="${esc(c.titleId)}" aria-label="Change the month for ${esc(c.label)}">Catch up · move</button>`)}</li>`));
     const teamRows = new Map();
@@ -4492,6 +4685,7 @@ function altsTab(main, alts, needs){
 /* ---------- Render + events ---------- */
 function render(){
   planCache.key = null;
+  if (realLogosOn() && !Object.keys(RL).length && !rlBusy) setTimeout(()=>loadRealLogos(false), 0);
   { const kb = document.getElementById("keysbtn"); if (kb) kb.hidden = !isDev(); }
   // browsing and results use the full screen on desktop; welcome and setup stay a readable column
   const shell = !!(ME && S.onboarded);
@@ -5605,6 +5799,7 @@ function viewSettings(){
     `<div class="card stack devcard"><span class="label">Testing tools · team only</span>
       <p class="small muted">For testing while we build. Users never see this. Keys are saved only in this browser.</p>
       <div class="row" style="gap:8px"><button class="btn small" data-act="keys">Data connections (TMDB, OMDb)</button>
+        <button class="btn small ${realLogosOn()?"primary":"ghost"}" data-act="reallogos" aria-pressed="${realLogosOn()}">Real logos: ${realLogosOn()?"on":"off"}</button>
         <button class="btn small ghost" data-act="devtoggle">${isDev() ? "Hide the key button in the top bar" : "Show the key button in the top bar"}</button></div>
       <p class="small muted">Signed out? Add <span class="mono">#dev</span> to the end of the page address to show the key button.</p>
     </div>
@@ -5821,7 +6016,9 @@ function setWatched(id, v){
 }
 document.addEventListener("click", e=>{
   const w = e.target.closest("[data-wprog]"); if (w){ openWatchProgress(w.dataset.wprog); return; }
-  const s = e.target.closest("[data-setwatched]"); if (s){ const id = s.dataset.for, v = s.dataset.setwatched; setWatched(id, v); save(); closeModal(); keepScrollRender();
+  const s = e.target.closest("[data-setwatched]"); if (s){ const id = s.dataset.for, v = s.dataset.setwatched;
+    if (v==="finished" && isAlways(id)){ closeModal(); toast(`${(titleById(id)||{}).title||"This show"} stays on your plan all year. Switch it to Any month when you're done rewatching.`); return; }
+    setWatched(id, v); save(); closeModal(); keepScrollRender();
     if (v==="finished") openHistory(id); }   // straight to rating it
 });
 
@@ -6411,7 +6608,7 @@ function combosFor(P){
     const put = (s, key, label, kind, titleId) => { if (!s) return; const id = baseId(s);
       if (!by.has(id)) by.set(id, {svc:svcById(id)||s, price:s.price, picks:new Map()});
       const b = by.get(id); if (!b.picks.has(key)) b.picks.set(key, {label, kind, titleId}); b.price = Math.max(b.price, s.price); };
-    needs.filter(n=>n.kind==="title" && n.dated && n.months.includes(p.m)).forEach(n=>{ const t = titleById(n.titleId)||{}; put(svcFor(n.tokens), "t:"+n.titleId, n.groupLabel, t.type==="movie"?"movie":"show", n.titleId); });
+    needs.filter(n=>n.kind==="title" && n.dated && n.mode!=="always" && n.months.includes(p.m)).forEach(n=>{ const t = titleById(n.titleId)||{}; put(svcFor(n.tokens), "t:"+n.titleId, n.groupLabel, t.type==="movie"?"movie":"show", n.titleId); });
     (p.catch||[]).forEach(c=>{ const s = paid.find(x=>x.id===c.svcId); const t = titleById(c.titleId)||{}; put(s, "t:"+c.titleId, c.label, t.type==="movie"?"movie":"show", c.titleId); });
     needs.filter(n=>n.kind==="sport" && n.months.includes(p.m)).forEach(n=>{
       const s = n.game ? (((p.windows||[]).find(w=>w.games.includes(n))||{}).svc || svcFor(n.tokens)) : svcFor(n.tokens);
