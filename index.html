@@ -1704,6 +1704,9 @@ body.qstep main{padding-bottom:12px}
 
 /* ---- v74: Your games (Sports tab) ---- */
 .gamespage .gsub{margin:-4px 0 10px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gedit{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px}
+.gedit svg{width:16px;height:16px}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .gchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font:600 .85rem var(--f-body);cursor:pointer;min-height:36px}
 .gchip:first-child{padding:4px 14px}
@@ -1833,14 +1836,14 @@ const SERVICES = [
   {id:"b_espnfox",name:"ESPN Unlimited + Fox One",       kind:"bundle", ads:39.99, noads:39.99, color:"#5a1530", tokens:["espn","espnselect","fox","fs1"], url:"https://www.espn.com"},
 
   // --- Live TV (replaces cable). Prices are base plans before taxes / regional sports fees.
-  {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
-  {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
-  {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espnselect","fs1","tnt","usa","nflnet","hulu","disney"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
+  {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
+  {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket","nflhome"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
+  {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espn","espnselect","fs1","tnt","usa","nflnet","hulu","disney","nflhome"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
   {id:"sling_o", name:"Sling Orange",         kind:"live", ads:45.99, noads:45.99, color:"#e8701a", tokens:["espn","tnt"], note:"ESPN, TNT, TBS. No local channels", url:"https://www.sling.com"},
   {id:"sling_b", name:"Sling Blue",           kind:"live", ads:45.99, noads:45.99, color:"#1a6fe8", tokens:["fs1","usa","nflnet"], note:"FS1, USA, NFL Network", url:"https://www.sling.com"},
   {id:"sling_ob",name:"Sling Orange + Blue",  kind:"live", ads:60.99, noads:60.99, color:"#e8701a", tokens:["espn","tnt","fs1","usa","nflnet"], url:"https://www.sling.com"},
-  {id:"fubo",    name:"Fubo Pro",             kind:"live", ads:88.99, noads:88.99, color:"#e0503a", tokens:["cbs","fox","nbc","abc","espn","fs1","usa","nflnet","disney","hulu","espnselect"], note:"Includes Disney+, Hulu, ESPN Unlimited and Fox One. No TNT/TBS", url:"https://www.fubo.tv"},
-  {id:"dtv",     name:"DirecTV Stream Choice",kind:"live", ads:99.99, noads:99.99, color:"#0b5aa6", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet"], note:"Carries the most regional sports networks (RSNs). Plus a regional sports fee in most areas (about $16)", url:"https://streamtv.directv.com"},
+  {id:"fubo",    name:"Fubo Pro",             kind:"live", ads:88.99, noads:88.99, color:"#e0503a", tokens:["cbs","fox","nbc","abc","espn","fs1","usa","nflnet","disney","hulu","espnselect","nflhome"], note:"Includes Disney+, Hulu, ESPN Unlimited and Fox One. No TNT/TBS", url:"https://www.fubo.tv"},
+  {id:"dtv",     name:"DirecTV Stream Choice",kind:"live", ads:99.99, noads:99.99, color:"#0b5aa6", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], note:"Carries the most regional sports networks (RSNs). Plus a regional sports fee in most areas (about $16)", url:"https://streamtv.directv.com"},
 
   // --- League passes & local sports
   {id:"sundayticket",name:"NFL Sunday Ticket (standalone)", kind:"pass", ads:60, noads:60, color:"#013369", tokens:["sundayticket"], plan:{ads:"$480/season, 8 payments"}, note:"Out-of-market Sunday games. Big discounts for new users & students", url:"https://tv.youtube.com/learn/nflsundayticket/"},
@@ -1850,8 +1853,8 @@ const SERVICES = [
   {id:"mlbboth", name:"MLB.TV + local team",  kind:"pass", ads:40, noads:40, color:"#0a2a66", tokens:["mlbtv","mlblocal"], url:"https://www.mlb.com/live-stream-games"},
 
   // --- Free
-  {id:"antenna", name:"TV antenna (free over-the-air)", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["cbs","fox","nbc","abc"], onlyIf:"antenna", note:"One-time ~$30. Local CBS, FOX, NBC, ABC", url:"https://www.fcc.gov/media/engineering/dtvmaps"},
-  {id:"freelocal",name:"Free local TV / team app", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["freelocal"], always:true, note:"Some teams air games free on local TV or their own app"},
+  {id:"antenna", name:"TV antenna (free over-the-air)", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["cbs","fox","nbc","abc","nflhome"], onlyIf:"antenna", note:"One-time ~$30. Local CBS, FOX, NBC, ABC", url:"https://www.fcc.gov/media/engineering/dtvmaps"},
+  {id:"freelocal",name:"Free local TV / team app", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["freelocal","freeapp"], always:true, note:"Some teams air games free on local TV or their own app"},
 ];
 
 /* Genres. TMDB genre ids differ for movies and TV, so each friendly genre maps to both ("|" = OR). */
@@ -1974,6 +1977,28 @@ const ZIP3 = [[5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50
  [630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,714,"LA"],[716,729,"AR"],[730,749,"OK"],[750,799,"TX"],[800,816,"CO"],[820,831,"WY"],
  [832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[885,885,"TX"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],
  [980,994,"WA"],[995,999,"AK"]];
+/* v76 (sports audit, Dec 13): a whole state is too coarse where it holds several teams' markets
+   (a Los Angeles ZIP was "in market" for the Warriors, a Dallas ZIP for the Rockets, Pittsburgh for the Eagles).
+   ZIP3 -> region code for those states. Team "states" lists may use these codes. Approximate: the
+   "I live in their area" switch in Settings still overrides it. A ZIP -> DMA table is the long-term fix. */
+const ZIP_REGION = [
+ [900,918,"CA-S"],[919,921,"CA-SD"],[922,935,"CA-S"],[936,961,"CA-N"],
+ [750,769,"TX-DFW"],[770,779,"TX-HOU"],[780,785,"TX-SA"],[788,788,"TX-SA"],[733,733,"TX-AUS"],[786,787,"TX-AUS"],[789,789,"TX-AUS"],[790,799,"TX-W"],[885,885,"TX-W"],
+ [320,326,"FL-N"],[327,329,"FL-C"],[347,347,"FL-C"],[330,334,"FL-S"],[349,349,"FL-S"],[335,339,"FL-T"],[341,342,"FL-T"],[344,344,"FL-T"],[346,346,"FL-T"],
+ [150,168,"PA-W"],[169,196,"PA-E"],
+ [440,449,"OH-NE"],[434,436,"OH-NW"],[458,458,"OH-NW"],[430,433,"OH-C"],[437,438,"OH-C"],[456,457,"OH-C"],[450,455,"OH-SW"],
+ [140,149,"NY-W"],[130,139,"NY-C"],[5,5,"NY-E"],[100,129,"NY-E"],
+ [80,86,"NJ-S"],[70,79,"NJ-N"],[87,89,"NJ-N"],
+ [206,209,"MD-DC"],[210,219,"MD-B"],
+ [630,639,"MO-STL"],[640,649,"MO-KC"],[650,658,"MO-C"],
+ [620,629,"IL-S"],
+];
+function zipRegion(zip){
+  if(!/^\d{5}$/.test(zip||"")) return null;
+  const p = parseInt(zip.slice(0,3),10);
+  for (const [a,b,r] of ZIP_REGION) if (p>=a && p<=b) return r;
+  return null;
+}
 function zipToState(zip){
   if(!/^\d{5}$/.test(zip||"")) return null;
   const p = parseInt(zip.slice(0,3),10);
@@ -2008,16 +2033,18 @@ const LOCAL_NETS = {
   chsn:      {name:"Chicago Sports Network", app:"CHSN", mo:19.99, multi:29.99, season:349.99, per:"yr", carriers:LIVE_RSN, url:"https://www.chsn.com", verified:"Sep 2026", note:"$19.99 for one team, $29.99 for Bulls + Blackhawks + White Sox"},
   altitude:  {name:"Altitude Sports", app:"Altitude+", mo:19.95, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.altitudesports.com", verified:"Sep 2026"},
   monumental:{name:"Monumental Sports Network", app:"Monumental+ (in the DAZN app)", mo:19.99, season:179.99, per:"yr", carriers:["dtv","fubo"], url:"https://www.monumentalsportsnetwork.com", verified:"Sep 2026"},
-  msg:       {name:"MSG Networks", app:"MSG on DAZN", mo:29.99, season:null, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Sep 2026", unsure:true, note:"Moving from the Gotham app to DAZN this season; DAZN price not announced yet ($29.99/mo was the Gotham price)"},
-  yes:       {name:"YES Network", app:"YES on DAZN", mo:24.99, season:null, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Sep 2026", unsure:true, note:"Moving from the Gotham app to DAZN after the 2026 MLB season; DAZN price not announced yet"},
+  msg:       {name:"MSG Networks", app:"MSG+ on DAZN", mo:29.99, season:null, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Dec 2026", note:"Streams on DAZN. MSG + YES bundle $34.99/mo"},
+  yes:       {name:"YES Network", app:"YES on DAZN", mo:19.99, season:119.99, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Dec 2026", note:"Streams on DAZN (Gotham app closed). YES + MSG bundle $34.99/mo"},
   sny:       {name:"SNY", app:"SNY (in MLB.TV)", mo:24.99, season:124.99, carriers:["dtv","fubo"], url:"https://www.mlb.com/live-stream-games", verified:"Feb 2026"},
   masn:      {name:"MASN", app:"MASN+", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://www.masnsports.com", verified:"Feb 2026"},
   snla:      {name:"Spectrum SportsNet LA", app:"SNLA+", mo:29.99, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.spectrumsportsnetla.com", verified:"Feb 2026"},
   spectrum:  {name:"Spectrum SportsNet", app:"Spectrum SportsNet+", mo:19.99, season:null, carriers:LIVE_RSN, url:"https://www.spectrumsportsnet.com", verified:"Sep 2026", unsure:true, note:"Price not published"},
   marquee:   {name:"Marquee Sports Network", app:"Marquee (in MLB.TV)", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://www.marqueesportsnetwork.com", verified:"Feb 2026"},
   dsn:       {name:"Detroit SportsNet", app:"Detroit SportsNet (MLB app)", mo:19.99, season:189.99, per:"yr", carriers:LIVE_RSN, url:"https://www.mlb.com/live-stream-games", verified:"Sep 2026"},
-  rsn_tex:   {name:"Rangers Sports Network", app:"Rangers on Victory+", mo:19.99, season:99.99, carriers:[], url:"https://www.victoryplus.com", verified:"Feb 2026", unsure:true, note:"Season price has ranged $100–$150"},
+  rsn_tex:   {name:"Rangers Sports Network", app:"Rangers on Victory+", mo:19.99, season:149.99, carriers:[], url:"https://www.victoryplus.com", verified:"Dec 2026", unsure:true, note:"$149.99 for the 2026 season; monthly price not published"},
   kings:     {name:"Angels Broadcast Television", app:"LA Kings on DAZN", mo:19.99, season:129.99, carriers:[], url:"https://www.dazn.com", verified:"Sep 2026"},
+  clipper:   {name:"ClipperVision", app:"ClipperVision", mo:14.95, season:89.95, carriers:["dtv","fubo"], url:"https://www.nba.com/clippers/clippervision", verified:"Dec 2026", note:"Only 10 games also free on KTLA 5"},
+  thunder:   {name:"Thunder (KSBI / KQCW)", app:"Thunder+", mo:19.99, season:108.99, carriers:["dtv"], url:"https://www.nba.com/thunder/watch", verified:"Dec 2026", note:"Only 10 games free over the air"},
   // NBC Sports regionals: streamed in-market as a Peacock add-on (needs Peacock Premium)
   nbcs_bos:  {name:"NBC Sports Boston", peacock:14.95, carriers:NBC_RSN, url:"https://www.peacocktv.com", verified:"Sep 2026"},
   nbcs_phi:  {name:"NBC Sports Philadelphia", peacock:24.95, season:169.99, carriers:NBC_RSN, url:"https://www.peacocktv.com", verified:"Sep 2026"},
@@ -2034,19 +2061,18 @@ const PRIME_CH_PRICE = {mo:19.99, season:99.99, per:"yr", url:"https://www.amazo
 const MLB_LOCAL_NAME = {"mlb:ATL":"BravesVision","mlb:ARI":"D-backs.TV"};
 /* Free over-the-air teams: station + optional paid streaming app */
 const OTA = {
-  "nba:ATL":{station:"Gray Media stations (Peachtree TV)", unsure:true},
+  "nba:ATL":{station:"Atlanta News First (WANF) & Peachtree Sports Network", alt:{app:"Prime Video", prime:true}},
+  "nba:CHA":{station:"WSOC 9 & TV64"},
+  "nba:ORL":{station:"MagicTV 27 & WFTV 9 (Orlando, Jacksonville)"},
   "nba:DAL":{station:"KFAA & North Texas stations", alt:{app:"MavsTV", mo:14.99, season:99.99}},
   "nba:DET":{station:"TV20 Detroit"},
-  "nba:LAC":{station:"KTLA (limited package)", unsure:true, note:"Full local deal not finalized after FanDuel Sports Network closed"},
-  "nba:MIA":{station:"WPLG Local 10"},
-  "nba:MIL":{station:"Bucks statewide TV network", alt:{app:"Bucks+", mo:19.99, season:99.99}},
-  "nba:NOP":{station:"Gulf Coast Sports & Entertainment Network", alt:{app:"Pelicans+", mo:14.99, season:99.99}},
-  "nba:OKC":{station:"Griffin Media stations", alt:{app:"Thunder+", mo:19.99, season:108.99}},
+  "nba:MIA":{station:"WPLG Local 10", alt:{app:"Local 10+ Platinum", free:true}},
+  "nba:MIL":{station:"MY24 & the Bucks statewide network", alt:{app:"Bucks+", mo:19.99, season:99.99}},
+  "nba:NOP":{station:"Gulf Coast Sports & Entertainment Network", alt:{app:"Pelicans+", mo:14.99, season:104.99}},
   "nba:PHX":{station:"Arizona's Family (KTVK/KPHE)", alt:{app:"Suns+", mo:14.99, season:109.99}},
-  "nba:POR":{station:"Rip City TV Network", alt:{app:"BlazerVision", season:120}},
+  "nba:POR":{station:"KATU & KUNP (Rip City Television Network)", alt:{app:"BlazerVision", mo:19.99, season:119.99}},
   "nba:UTA":{station:"KJZZ", alt:{app:"Jazz+", mo:19.99, season:125.50}},
-  "nhl:ANA":{station:"FOX 11 (KTTV)", alt:{app:"Prime Video", prime:true}},
-  "nhl:DAL":{station:"FOX 4", alt:{app:"Prime Video", prime:true}},
+  "nhl:ANA":{station:"FOX 11 (KTTV), 65 of 77 games", alt:{app:"Prime Video", prime:true}},
   "nhl:SEA":{station:"KONG (Kraken Hockey Network)", alt:{app:"Prime Video", prime:true}},
   "nhl:FLA":{station:"The Spot – South Florida 39", alt:{app:"Panthers+", season:69.99}},
   "nhl:NSH":{station:"The Spot – Nashville 28", alt:{app:"Predators app", season:74}},
@@ -2056,10 +2082,10 @@ const OTA = {
 };
 
 const TEAMS = {
- nfl:`ARI|Arizona Cardinals|AZ;ATL|Atlanta Falcons|GA;BAL|Baltimore Ravens|MD;BUF|Buffalo Bills|NY;CAR|Carolina Panthers|NC,SC;CHI|Chicago Bears|IL;CIN|Cincinnati Bengals|OH;CLE|Cleveland Browns|OH;DAL|Dallas Cowboys|TX;DEN|Denver Broncos|CO;DET|Detroit Lions|MI;GB|Green Bay Packers|WI;HOU|Houston Texans|TX;IND|Indianapolis Colts|IN;JAX|Jacksonville Jaguars|FL;KC|Kansas City Chiefs|MO,KS;LV|Las Vegas Raiders|NV;LAC|Los Angeles Chargers|CA;LAR|Los Angeles Rams|CA;MIA|Miami Dolphins|FL;MIN|Minnesota Vikings|MN;NE|New England Patriots|MA,RI,NH,ME,VT,CT;NO|New Orleans Saints|LA;NYG|New York Giants|NY,NJ;NYJ|New York Jets|NY,NJ;PHI|Philadelphia Eagles|PA,DE;PIT|Pittsburgh Steelers|PA;SF|San Francisco 49ers|CA;SEA|Seattle Seahawks|WA;TB|Tampa Bay Buccaneers|FL;TEN|Tennessee Titans|TN;WAS|Washington Commanders|DC,MD,VA`,
- nba:`ATL|Atlanta Hawks|GA|ota;BOS|Boston Celtics|MA,RI,NH,ME,VT|nbcs_bos;BKN|Brooklyn Nets|NY,NJ|yes;CHA|Charlotte Hornets|NC,SC|dazn;CHI|Chicago Bulls|IL|chsn;CLE|Cleveland Cavaliers|OH|dazn;DAL|Dallas Mavericks|TX|ota;DEN|Denver Nuggets|CO|altitude;DET|Detroit Pistons|MI|ota+dazn;GSW|Golden State Warriors|CA|nbcs_ba;HOU|Houston Rockets|TX|schn;IND|Indiana Pacers|IN|dazn;LAC|LA Clippers|CA|ota;LAL|Los Angeles Lakers|CA|spectrum;MEM|Memphis Grizzlies|TN|dazn;MIA|Miami Heat|FL|ota;MIL|Milwaukee Bucks|WI|ota;MIN|Minnesota Timberwolves|MN|dazn;NOP|New Orleans Pelicans|LA|ota;NYK|New York Knicks|NY,NJ|msg;OKC|Oklahoma City Thunder|OK|ota;ORL|Orlando Magic|FL|dazn;PHI|Philadelphia 76ers|PA,DE|nbcs_phi;PHX|Phoenix Suns|AZ|ota;POR|Portland Trail Blazers|OR|ota;SAC|Sacramento Kings|CA|nbcs_ca;SAS|San Antonio Spurs|TX|dazn;TOR|Toronto Raptors|ON|canada;UTA|Utah Jazz|UT|ota;WAS|Washington Wizards|DC,MD,VA|monumental`,
- mlb:`ARI|Arizona Diamondbacks|AZ|mlb;ATL|Atlanta Braves|GA,AL,SC,TN|mlb;BAL|Baltimore Orioles|MD|masn;BOS|Boston Red Sox|MA,RI,NH,ME,VT|nesn;CHC|Chicago Cubs|IL|marquee+mlb;CWS|Chicago White Sox|IL|chsn;CIN|Cincinnati Reds|OH,KY|mlb;CLE|Cleveland Guardians|OH|mlb;COL|Colorado Rockies|CO|mlb;DET|Detroit Tigers|MI|dsn;HOU|Houston Astros|TX|schn+mlb;KC|Kansas City Royals|MO,KS|mlb;LAA|Los Angeles Angels|CA|mlb;LAD|Los Angeles Dodgers|CA|snla;MIA|Miami Marlins|FL|mlb;MIL|Milwaukee Brewers|WI|mlb;MIN|Minnesota Twins|MN|mlb;NYM|New York Mets|NY,NJ|sny;NYY|New York Yankees|NY,NJ|yes;ATH|Athletics|CA|nbcs_ca;PHI|Philadelphia Phillies|PA,DE|nbcs_phi;PIT|Pittsburgh Pirates|PA|snp+mlb;SD|San Diego Padres|CA|mlb;SF|San Francisco Giants|CA|nbcs_ba;SEA|Seattle Mariners|WA|mlb;STL|St. Louis Cardinals|MO|mlb;TB|Tampa Bay Rays|FL|mlb;TEX|Texas Rangers|TX|rsn_tex;TOR|Toronto Blue Jays|ON|canada;WSH|Washington Nationals|DC,MD,VA|mlb`,
- nhl:`ANA|Anaheim Ducks|CA|ota;BOS|Boston Bruins|MA,RI,NH,ME,VT|nesn;BUF|Buffalo Sabres|NY|msg;CGY|Calgary Flames|AB|canada;CAR|Carolina Hurricanes|NC|primech;CHI|Chicago Blackhawks|IL|chsn;COL|Colorado Avalanche|CO|altitude;CBJ|Columbus Blue Jackets|OH|primech;DAL|Dallas Stars|TX|ota;DET|Detroit Red Wings|MI|dsn;EDM|Edmonton Oilers|AB|canada;FLA|Florida Panthers|FL|ota;LAK|Los Angeles Kings|CA|kings;MIN|Minnesota Wild|MN|primech;MTL|Montréal Canadiens|QC|canada;NSH|Nashville Predators|TN|ota;NJD|New Jersey Devils|NJ|msg;NYI|New York Islanders|NY|msg;NYR|New York Rangers|NY|msg;OTT|Ottawa Senators|ON|canada;PHI|Philadelphia Flyers|PA,DE|nbcs_phi;PIT|Pittsburgh Penguins|PA|snp;SJS|San Jose Sharks|CA|nbcs_ca;SEA|Seattle Kraken|WA|ota;STL|St. Louis Blues|MO|primech;TBL|Tampa Bay Lightning|FL|ota;TOR|Toronto Maple Leafs|ON|canada;UTA|Utah Mammoth|UT|ota;VAN|Vancouver Canucks|BC|canada;VGK|Vegas Golden Knights|NV|ota;WPG|Winnipeg Jets|MB|canada;WSH|Washington Capitals|DC,MD,VA|monumental`,
+ nfl:`ARI|Arizona Cardinals|AZ;ATL|Atlanta Falcons|GA;BAL|Baltimore Ravens|MD-B;BUF|Buffalo Bills|NY-W,NY-C;CAR|Carolina Panthers|NC,SC;CHI|Chicago Bears|IL;CIN|Cincinnati Bengals|OH-SW,OH-C;CLE|Cleveland Browns|OH-NE,OH-NW,OH-C;DAL|Dallas Cowboys|TX-DFW,TX-W,TX-AUS,TX-SA;DEN|Denver Broncos|CO;DET|Detroit Lions|MI;GB|Green Bay Packers|WI;HOU|Houston Texans|TX-HOU,TX-AUS,TX-SA;IND|Indianapolis Colts|IN;JAX|Jacksonville Jaguars|FL-N;KC|Kansas City Chiefs|MO-KC,MO-C,KS;LV|Las Vegas Raiders|NV;LAC|Los Angeles Chargers|CA-S,CA-SD;LAR|Los Angeles Rams|CA-S,CA-SD;MIA|Miami Dolphins|FL-S;MIN|Minnesota Vikings|MN;NE|New England Patriots|MA,RI,NH,ME,VT,CT;NO|New Orleans Saints|LA;NYG|New York Giants|NY-E,NJ-N;NYJ|New York Jets|NY-E,NJ-N;PHI|Philadelphia Eagles|PA-E,NJ-S,DE;PIT|Pittsburgh Steelers|PA-W;SF|San Francisco 49ers|CA-N;SEA|Seattle Seahawks|WA;TB|Tampa Bay Buccaneers|FL-T,FL-C;TEN|Tennessee Titans|TN;WAS|Washington Commanders|DC,VA,MD-DC`,
+ nba:`ATL|Atlanta Hawks|GA|ota;BOS|Boston Celtics|MA,RI,NH,ME,VT,CT|nbcs_bos;BKN|Brooklyn Nets|NY,NJ|yes;CHA|Charlotte Hornets|NC,SC|ota+dazn;CHI|Chicago Bulls|IL|chsn;CLE|Cleveland Cavaliers|OH|dazn;DAL|Dallas Mavericks|TX-DFW,TX-W,TX-AUS|ota;DEN|Denver Nuggets|CO|altitude;DET|Detroit Pistons|MI|ota+dazn;GSW|Golden State Warriors|CA-N|nbcs_ba;HOU|Houston Rockets|TX-HOU,TX-AUS|schn;IND|Indiana Pacers|IN|dazn;LAC|LA Clippers|CA-S,CA-SD|clipper;LAL|Los Angeles Lakers|CA-S,CA-SD|spectrum;MEM|Memphis Grizzlies|TN|dazn;MIA|Miami Heat|FL-S|ota;MIL|Milwaukee Bucks|WI|ota;MIN|Minnesota Timberwolves|MN|dazn;NOP|New Orleans Pelicans|LA|ota;NYK|New York Knicks|NY,NJ|msg;OKC|Oklahoma City Thunder|OK|thunder;ORL|Orlando Magic|FL-C,FL-N,FL-T|ota+dazn;PHI|Philadelphia 76ers|PA,DE,NJ-S|nbcs_phi;PHX|Phoenix Suns|AZ|ota;POR|Portland Trail Blazers|OR|ota;SAC|Sacramento Kings|CA-N|nbcs_ca;SAS|San Antonio Spurs|TX-SA,TX-AUS|dazn;TOR|Toronto Raptors|ON|canada;UTA|Utah Jazz|UT|ota;WAS|Washington Wizards|DC,MD,VA|monumental`,
+ mlb:`ARI|Arizona Diamondbacks|AZ,NM|mlb;ATL|Atlanta Braves|GA,AL,SC,TN,NC,MS|mlb;BAL|Baltimore Orioles|MD,DC,VA,DE,WV,NC|masn;BOS|Boston Red Sox|MA,RI,NH,ME,VT,CT|nesn;CHC|Chicago Cubs|IL,IA|marquee+mlb;CWS|Chicago White Sox|IL,IA|chsn;CIN|Cincinnati Reds|OH-SW,OH-C,KY,IN,WV|mlb;CLE|Cleveland Guardians|OH-NE,OH-NW,OH-C|mlb;COL|Colorado Rockies|CO,UT,WY,MT,NM|mlb;DET|Detroit Tigers|MI,OH-NW|dsn;HOU|Houston Astros|TX-HOU,TX-SA,TX-AUS,TX-W,LA|schn+mlb;KC|Kansas City Royals|MO,KS,IA,NE,OK|mlb;LAA|Los Angeles Angels|CA-S,CA-SD,NV,HI|mlb;LAD|Los Angeles Dodgers|CA-S,CA-SD,NV,HI|snla;MIA|Miami Marlins|FL|mlb;MIL|Milwaukee Brewers|WI,IA|mlb;MIN|Minnesota Twins|MN,ND,SD,IA|mlb;NYM|New York Mets|NY,NJ|sny;NYY|New York Yankees|NY,NJ|yes;ATH|Athletics|CA-N|nbcs_ca+mlb;PHI|Philadelphia Phillies|PA-E,DE,NJ-S|nbcs_phi;PIT|Pittsburgh Pirates|PA-W,WV|snp+mlb;SD|San Diego Padres|CA-SD|mlb;SF|San Francisco Giants|CA-N|nbcs_ba+mlb;SEA|Seattle Mariners|WA,OR,ID,MT,AK|mlb;STL|St. Louis Cardinals|MO,IL-S,IA,AR,OK|mlb;TB|Tampa Bay Rays|FL|mlb;TEX|Texas Rangers|TX-DFW,TX-SA,TX-AUS,TX-W,OK,AR,LA,NM|rsn_tex;TOR|Toronto Blue Jays|ON|canada;WSH|Washington Nationals|DC,MD,VA,DE,WV,NC|mlb`,
+ nhl:`ANA|Anaheim Ducks|CA-S,CA-SD|ota;BOS|Boston Bruins|MA,RI,NH,ME,VT,CT|nesn;BUF|Buffalo Sabres|NY-W,NY-C|msg;CGY|Calgary Flames|AB|canada;CAR|Carolina Hurricanes|NC|primech;CHI|Chicago Blackhawks|IL|chsn;COL|Colorado Avalanche|CO|altitude;CBJ|Columbus Blue Jackets|OH|primech;DAL|Dallas Stars|TX|prime;DET|Detroit Red Wings|MI|dsn;EDM|Edmonton Oilers|AB|canada;FLA|Florida Panthers|FL-S|ota;LAK|Los Angeles Kings|CA-S,CA-SD|kings;MIN|Minnesota Wild|MN|primech;MTL|Montréal Canadiens|QC|canada;NSH|Nashville Predators|TN|ota;NJD|New Jersey Devils|NJ|msg;NYI|New York Islanders|NY-E|msg;NYR|New York Rangers|NY-E|msg;OTT|Ottawa Senators|ON|canada;PHI|Philadelphia Flyers|PA-E,DE,NJ-S|nbcs_phi;PIT|Pittsburgh Penguins|PA-W,WV|snp;SJS|San Jose Sharks|CA-N|nbcs_ca;SEA|Seattle Kraken|WA|ota;STL|St. Louis Blues|MO,IL-S|primech;TBL|Tampa Bay Lightning|FL-T,FL-C,FL-N|ota;TOR|Toronto Maple Leafs|ON|canada;UTA|Utah Mammoth|UT|ota;VAN|Vancouver Canucks|BC|canada;VGK|Vegas Golden Knights|NV|ota;WPG|Winnipeg Jets|MB|canada;WSH|Washington Capitals|DC,MD,VA|monumental`,
 };
 const TEAM_LIST = {};
 for (const [lg,str] of Object.entries(TEAMS)){
@@ -2069,6 +2095,7 @@ const nick = name => name.split(" ").slice(-1)[0];
 
 /* ---- Turn the table into services the engine can pick ---- */
 const LOCAL_SERVICES = [];
+const PEACOCK_SELECT = 8.99;   // Peacock Select, Aug 2026 price; NBC Sports regional add-ons work on Select, Premium or Premium Plus
 (function buildLocalServices(){
   const pk = SERVICES.find(s=>s.id==="peacock");
   const add = s=>{ LOCAL_SERVICES.push(s); SERVICES.push(s); };
@@ -2079,6 +2106,10 @@ const LOCAL_SERVICES = [];
       add({id:"pk_"+k, name:`Peacock + ${n.name}`, kind:"local", base:"peacock", addon:n.peacock, ads:+(pk.ads+n.peacock).toFixed(2), noads:+(pk.noads+n.peacock).toFixed(2),
         color:"#20222a", tokens:["peacock","nbc",tok], net:k, teams, season:n.season, verified:n.verified,
         plan:{ads:`Peacock Premium + ${n.name} add-on ($${n.peacock}/mo)`, noads:`Peacock Premium Plus + ${n.name} add-on ($${n.peacock}/mo)`}, note:"In-market only. Also covers everything on Peacock", url:n.url});
+      /* v76: the add-on also works on the cheaper Peacock Select ($8.99), which has no live national sports */
+      add({id:"pk_"+k+"_sel", name:`Peacock Select + ${n.name}`, kind:"local", base:"peacock", addon:n.peacock, ads:+(PEACOCK_SELECT+n.peacock).toFixed(2), noads:+(PEACOCK_SELECT+n.peacock).toFixed(2),
+        color:"#20222a", tokens:[tok], net:k, teams, season:n.season, verified:"Dec 2026",
+        plan:{ads:`Peacock Select + ${n.name} add-on ($${n.peacock}/mo)`}, note:"In-market only. Select has no live NBC or Peacock national games", url:n.url});
     } else {
       add({id:"loc_"+k, name:n.app, kind:"local", ads:n.mo, noads:n.mo, multi:n.multi, color:"#2f5d50", tokens:[tok], net:k, teams, season:n.season, per:n.per, verified:n.verified, unsure:n.unsure,
         plan:{ads:n.name}, note:n.note, url:n.url});
@@ -2089,6 +2120,9 @@ const LOCAL_SERVICES = [];
     const keys = (t.local||"").split("+");
     if (keys.includes("dazn")) add({id:"loc_dazn_"+t.code.toLowerCase()+"_"+t.league, name:`${t.name} on DAZN`, kind:"local", ads:DAZN_TEAM.mo, noads:DAZN_TEAM.mo, color:"#1a1a1a",
       tokens:["loc_dazn:"+t.id], teams:[t.name], season:DAZN_TEAM.season, verified:DAZN_TEAM.verified, plan:{ads:"DAZN team pass"}, note:DAZN_TEAM.note, url:DAZN_TEAM.url});
+    const oa = keys.includes("ota") && OTA[t.id] && OTA[t.id].alt;
+    if (oa && !oa.prime && !oa.free) add({id:"loc_ota_"+t.league+"_"+t.code.toLowerCase(), name:oa.app, kind:"local", ads:oa.mo || +(oa.season/7).toFixed(2), noads:oa.mo || +(oa.season/7).toFixed(2),
+      color:"#2f5d50", tokens:["loc_ota:"+t.id], teams:[t.name], season:oa.season, verified:LOCAL_VERIFIED, plan:{ads:oa.mo?"Monthly":"Season pass"}, note:`For people without an antenna. ${t.name} games are free on ${OTA[t.id].station}`});
     if (keys.includes("primech")) add({id:"loc_prime_"+t.code.toLowerCase(), name:`${PRIME_CH[t.id]} (Prime Video)`, kind:"local", ads:PRIME_CH_PRICE.mo, noads:PRIME_CH_PRICE.mo, color:"#0f79af",
       tokens:["loc_prime:"+t.id], teams:[t.name], season:PRIME_CH_PRICE.season, per:"yr", verified:PRIME_CH_PRICE.verified, plan:{ads:"Prime Video channel"}, note:PRIME_CH_PRICE.note, url:PRIME_CH_PRICE.url});
   }
@@ -2104,7 +2138,13 @@ function localInfo(team){
     else if (k==="dazn"){ tokens.push("loc_dazn:"+team.id); ways.push("DAZN"); }
     else if (k==="primech"){ tokens.push("loc_prime:"+team.id); ways.push(PRIME_CH[team.id]+" on Prime Video"); }
     else if (k==="mlb"){ tokens.push("mlblocal"); ways.push((MLB_LOCAL_NAME[team.id] || nick(team.name)+".TV")+" in MLB.TV"); }
-    else if (k==="ota"){ tokens.push("freelocal"); ways.push((OTA[team.id]||{}).station || "local TV"); }
+    else if (k==="ota"){ tokens.push("freelocal"); ways.push((OTA[team.id]||{}).station || "local TV");
+      /* v76: free over the air needs an antenna; without one, the team's own app (or Prime Video) */
+      const a = (OTA[team.id]||{}).alt;
+      if (a && a.prime) tokens.push("prime");
+      else if (a && a.free) tokens.push("freeapp");
+      else if (a) tokens.push("loc_ota:"+team.id); }
+    else if (k==="prime"){ tokens.push("prime"); ways.push("Prime Video (included with Prime)"); }
   }
   return {label:ways[0], tokens, ways, ota:keys.includes("ota") ? OTA[team.id] : null};
 }
@@ -2120,8 +2160,9 @@ function localSummary(team){
     else if (k==="dazn") parts.push(`stream on DAZN $${DAZN_TEAM.mo}/mo or $${DAZN_TEAM.season}/season`);
     else if (k==="primech") parts.push(`${PRIME_CH[team.id]} on Prime Video $${PRIME_CH_PRICE.mo}/mo or $${PRIME_CH_PRICE.season}/yr`);
     else if (k==="mlb") parts.push(`${MLB_LOCAL_NAME[team.id] || nick(team.name)+".TV"} in MLB.TV $19.99/mo or $99.99/season`);
+    else if (k==="prime") parts.push("stream on Prime Video, included with Prime (a few games also free on FOX 4)");
     else if (k==="ota"){ const o = OTA[team.id]||{}; const a = o.alt;
-      parts.push(`Free on ${o.station||"local TV"} with an antenna${a?` · stream on ${a.app}${a.prime?" (included with Prime)":a.mo?` $${a.mo}/mo${a.season?` or $${a.season}/season`:""}`:` $${a.season}/season`}`:""}`); }
+      parts.push(`Free on ${o.station||"local TV"} with an antenna${a?` · stream on ${a.app}${a.prime?" (included with Prime)":a.free?" (free)":a.mo?` $${a.mo}/mo${a.season?` or $${a.season}/season`:""}`:` $${a.season}/season`}`:""}`); }
   }
   return parts.join(" · or ");
 }
@@ -2154,8 +2195,8 @@ function titleById(id){ return TITLES.find(t=>t.id===id) || (typeof S!=="undefin
 
 function isInMarket(team, S){
   if (S.market && team.id in S.market) return S.market[team.id];
-  const st = zipToState(S.zip);
-  return !!st && team.states.includes(st);
+  const st = zipToState(S.zip), rg = zipRegion(S.zip);
+  return (!!st && team.states.includes(st)) || (!!rg && team.states.includes(rg));
 }
 
 /* Every need: {key, group, groupLabel, label, tokens, months, kind} */
@@ -2255,7 +2296,10 @@ function teamGameNeeds(lid, mine, S){
   const lg = leagueById(lid), codes = mine.map(t=>t.code);
   return teamGames(lid, codes).map(g=>{
     const L = gameLabel(lid, g), tm = mine.find(t=>t.code===g[1]||t.code===g[2]);
-    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:NET_TOKENS[g[3]]||[g[3]],
+    /* v76: NFL rule: ESPN, Prime Video, Netflix, Peacock and NFL Network games are also shown on a local
+       broadcast station in both teams' home markets. In-market, an antenna or live TV service covers them. */
+    const homeTv = lid==="nfl" && mine.some(t=>(t.code===g[1]||t.code===g[2]) && isInMarket(t,S)) && !["cbs","fox","nbc","abc"].includes(g[3]);
+    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:[...(NET_TOKENS[g[3]]||[g[3]]), ...(homeTv?["nflhome"]:[])],
       months:[+g[0].slice(5,7)], kind:"sport", game:{lid, date:g[0], away:g[1], home:g[2], net:g[3], match:L.match, day:L.date, netName:L.net}, team:tm.id};
   });
 }
@@ -2281,6 +2325,7 @@ function pricedServices(S){
   const out = [];
   for (const s of SERVICES){
     if (s.onlyIf==="antenna" && !S.antenna) continue;
+    if (s.id==="freelocal" && !S.antenna){ out.push({...s, tokens:["freeapp"], price:0, listPrice:0, own:false}); continue; }   // v76: over-the-air needs an antenna
     let price = S.ads==="noads" ? s.noads : s.ads;
     if (price==null) continue;
     // one network, several of your teams (e.g. CHSN all-access)
@@ -3425,12 +3470,18 @@ function teamGameRows(P, days){
         const t = +new Date(e.d); if (t < now - 3*36e5 || t > until) continue;
         const n = nat.find(x=>x.game.date===etDate(e.d) && !used.has(x.key));
         if (n){ used.add(n.key); rows.push({tm, t, tbd:e.tbd, n, match:natMatch(tm, n), net:(e.nets.find(b=>b.n)||{}).n || n.game.netName}); continue; }
-        const natNet = e.nets.map(b=>b.mk==="National"?espnNet(b.n):null).find(Boolean);
+        /* v75 fix (Chris: Bruins games showed "ESPN" instead of NESN 360). The feed tags out-of-market
+           streams (ESPN+, League Pass, MLB.TV) as "National". Our national-game table is the real list of
+           national exclusives, so any other NBA/NHL/MLB game is a local game: your team's local network. */
         const anyNet = e.nets.map(b=>espnNet(b.n)).find(Boolean);
         const match = e.home ? `${shortTeam(tm)} vs ${e.opp}` : `${shortTeam(tm)} at ${e.opp}`;
-        let tokens = natNet ? (NET_TOKENS[natNet]||[natNet]) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
-        if (tm.league==="nfl" && !natNet && anyNet) tokens = NET_TOKENS[anyNet] || [anyNet];
-        const netName = (e.nets.find(b=>b.n)||{}).n || (teamNeed && teamNeed.local ? (localInfo(tm)||{}).label || "" : "");
+        const nfl = tm.league==="nfl";
+        let tokens = nfl ? (anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : teamNeed ? teamNeed.tokens : []) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
+        const localNet = (LOCAL_NETS[(tm.local||"").split("+")[0]]||{}).name;
+        /* v76: the feed lists National, then Away, then Home. Take my side's network, never the opponent's
+           (Bruins home games vs Utah showed "Utah 16"). */
+        const feedLocal = (e.nets.find(b=>b.n && String(b.mk||"").toLowerCase()===(e.home?"home":"away"))||{}).n;
+        const netName = nfl ? ((e.nets.find(b=>b.n)||{}).n || "") : (feedLocal || localNet || (teamNeed && teamNeed.local ? (localInfo(tm)||{}).label || "" : (e.nets.find(b=>b.n)||{}).n || ""));
         rows.push({tm, t, tbd:e.tbd, tokens, match, net:netName});
       }
     }
@@ -3498,8 +3549,9 @@ function viewGames(){
   const list = byDay.length ? byDay.map(g=>`${dayHead(g.k)}<ul class="glist2">${g.list.map(gameRowHTML).join("")}</ul>`).join("")
     : `<p class="gempty">${busy ? "Loading your games." : "No games in the next 30 days."}</p>`;
   return `<section class="stack fade gamespage">
-    <h1 class="pagetitle">Your games</h1>
-    <p class="muted gsub">Next 30 days · ${teams.length} team${teams.length===1?"":"s"} · <button class="linkish" data-sportsedit="1">Edit teams</button></p>
+    <div class="ghead"><h1 class="pagetitle">Your games</h1>
+      <button class="btn small gedit" data-sportsedit="1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.5 5.5l3 3" stroke="currentColor" stroke-width="1.7"/></svg>Edit teams</button></div>
+    <p class="muted gsub">Next 30 days · ${teams.length} team${teams.length===1?"":"s"}</p>
     ${chips}
     ${list}
     ${failed.length ? `<p class="small muted gfail">Only national TV games are listed for ${esc(failed.map(shortTeam).join(", "))} right now. Their local games and start times couldn't load. Try again later.</p>` : ""}
@@ -3508,7 +3560,7 @@ function viewGames(){
 function viewSports(){
   const shell = !!(ME && S.onboarded);
   if (shell && myTeams().length && !sportsEdit) return viewGames();
-  const back = shell && myTeams().length ? `<p class="gback"><button class="linkish" data-sportsedit="0">‹ Your games</button></p>` : "";
+  const back = shell && myTeams().length ? `<p class="gback"><button class="btn small gedit" data-sportsedit="0"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to your games</button></p>` : "";
   return back + viewSportsPicker();
 }
 /* Home: one slim row per game today (Chris: alerts stay in the app; push needs a server later) */
@@ -4219,7 +4271,7 @@ function realLogoUrls(s){
   if (!s || !realLogosOn()) return null;
   const id = String((typeof baseId==="function" ? baseId(s) : s.id) || s.id || "").replace(/_ads$|@live$/,"");
   let parts = BUNDLE_PARTS[id];
-  if (!parts && /^pk_/.test(id)) parts = ["peacock", "net:"+id.slice(3)];      // Peacock + NBC Sports regional add-on
+  if (!parts && /^pk_/.test(id)){ const sv = SERVICES.find(x=>x.id===id); parts = ["peacock", "net:"+((sv&&sv.net) || id.slice(3))]; }      // Peacock + NBC Sports regional add-on
   if (!parts) parts = [id];
   const urls = [...new Set(parts.map(k=>partLogoUrl(k) || letterLogoUrl(k)).filter(Boolean))];
   return urls.length ? urls : null;
@@ -4342,7 +4394,7 @@ function localLine(s){
 /* Teams whose local games are free over the air: say so, and name the paid app for people without an antenna */
 function otaNote(needs){
   const teams = needs.filter(n=>n.local && n.tokens.includes("freelocal")).map(n=>teamById(n.team)).filter(Boolean);
-  if (!teams.length) return "";
+  if (!teams.length || !S.antenna) return "";   // v76: only free with an antenna
   return `<div class="svc ota"><span class="logo" style="background:#5e6e78" aria-hidden="true">TV</span><div style="min-width:0"><h3>Free local TV</h3>
     ${teams.map(t=>`<p class="small muted"><b style="color:var(--text)">${esc(t.name)}</b>: ${esc(localSummary(t))}</p>`).join("")}</div><div class="price"><b>Free</b></div></div>`;
 }
