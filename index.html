@@ -143,7 +143,8 @@ main{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:20px 120px;
 /* Details sheet */
 .sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet-bg{position:absolute;inset:0;background:rgba(5,10,14,.55)}
-.sheet{position:relative;background:var(--surface);color:var(--ink);width:min(680px,100%);max-height:92%;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet{position:relative;background:var(--surface);color:var(--ink);width:min(680px,100%);max-height:92%;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.sheet:not(:has(.dfoot)){padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (min-width:720px){.sheet-wrap{align-items:center}.sheet{border-radius:18px;max-height:88%}}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:sheetin .22s ease-out}@keyframes sheetin{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 .dhero{height:150px;background:var(--surface-2) center/cover no-repeat;position:relative}
@@ -169,7 +170,7 @@ html,body{overflow-x:clip}
 .wrow{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:6px 0}
 .wrow .logo{width:32px;height:32px;font-size:.75rem;border-radius:8px}
 .dlinks a{color:var(--accent)}
-.dfoot{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.dfoot{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .ratings{gap:10px}
 .filter.genre{font-size:.8rem;padding:5px 11px}
 @media (min-width:600px){ .filters.genres{flex-wrap:wrap;overflow:visible} }
