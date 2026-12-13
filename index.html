@@ -83,9 +83,9 @@ main{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:20px 120px;
 .between{justify-content:space-between}
 
 .btn{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px}
-.btn:hover{border-color:var(--accent)}
+
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.primary:hover{filter:brightness(1.07)}
+
 .btn.ghost{border-color:transparent;background:none;padding-inline:10px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -116,12 +116,12 @@ main{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:20px 120px;
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tile{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
-.tile:hover{border-color:var(--accent)}
+
 .tile{cursor:default}
 .tile-open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0;border-radius:8px}
 .tile-open:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .tile .check{cursor:pointer;z-index:1;padding:0}
-.tile .check:hover{transform:scale(1.08)}
+
 .tile .poster{aspect-ratio:16/9;max-width:100%;border-radius:8px;display:flex;align-items:flex-end;padding:8px;font-family:var(--f-display);font-weight:800;font-size:1.25rem;line-height:1;color:#fff;overflow:hidden;letter-spacing:-0.01em}
 .tile .t{font-weight:600;font-size:.92rem;line-height:1.25}
 .tile .m{font-size:.75rem;color:var(--muted)}
@@ -182,12 +182,12 @@ html,body{overflow-x:clip}
 .gridfoot{display:flex;justify-content:center}
 .sortnote{margin-top:-6px}
 .bell{position:relative;border:0;background:none;color:var(--ink);cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
-.bell:hover{background:var(--chip)}
+
 .bell .count{position:absolute;top:3px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--warn);color:#fff;font-size:.68rem;font-weight:700;display:grid;place-items:center;padding:0 4px}
 .small-sheet{width:min(520px,100%)}
 .keysec{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .qclear{border:0;background:var(--chip);color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font-size:13px;flex:none}
-.qclear:hover{color:var(--ink);background:var(--line)}
+
 .mbody{padding:22px 20px 10px;display:flex;flex-direction:column;gap:12px}
 .mposter{width:72px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none;background:var(--surface-2)}
 .arow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -202,13 +202,13 @@ html,body{overflow-x:clip}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:5px 6px 5px 12px;font-size:.85rem;font-weight:500;max-width:100%}
 .chip button{border:0;background:none;cursor:pointer;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
-.chip button:hover{background:var(--line);color:var(--ink)}
+
 .chip.plain{padding:5px 12px}
 
 /* Sports */
 .leagues{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .league{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:76px;position:relative}
-.league:hover{border-color:var(--accent)}
+
 .league b{font-weight:700;font-size:1.1rem}
 .league span{font-size:.78rem;color:var(--muted)}
 .league.sel{border-color:var(--accent);background:var(--accent-soft)}
@@ -224,7 +224,7 @@ html,body{overflow-x:clip}
 .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;max-width:100%}
 .seg.full{display:grid;width:100%}
 .seg button{border:0;background:none;border-radius:9px;padding:8px 10px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted);min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg button:hover:not(:disabled):not(.on){color:var(--ink);background:var(--chip)}
+
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
 .optcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:420px){.optcards{grid-template-columns:1fr}}
@@ -256,7 +256,7 @@ html,body{overflow-x:clip}
 .cstrip{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .cbar{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px;padding:4px 0}
 .cbar:focus-visible{outline:3px solid var(--accent)}
-.cbar:hover .cfill{filter:brightness(1.15)}
+
 .cval{font-size:.68rem;color:var(--muted)}
 .ctrack{position:relative;width:70%;height:72px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
 .cfill{width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
@@ -388,7 +388,7 @@ html,body{overflow-x:clip}
 .brand{margin-right:auto}
 .acctchip{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 3px;color:var(--ink);cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
 .acctchip:disabled{cursor:default;border-color:transparent}
-.acctchip:not(:disabled):hover{border-color:var(--accent)}
+
 .avatar{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--bar2),var(--bar3));color:#0b1014;font-weight:800;font-size:.78rem;flex:none}
 .avatar.big{width:44px;height:44px;font-size:1rem}
 body.shell .steps{display:none}
@@ -396,7 +396,7 @@ body.shell .topbar .brand{flex:1}
 .shellgrid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
 .side{position:sticky;top:12px;display:flex;flex-direction:column;gap:4px}
 .side button{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;text-align:left}
-.side button:hover{color:var(--ink);background:var(--surface)}
+
 .side button.on{background:var(--accent-soft);color:var(--accent)}
 .side button:focus-visible,.tabbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sidefoot{margin-top:18px;padding:12px;border-top:1px solid var(--line);display:grid;gap:4px;overflow-wrap:anywhere}
@@ -440,7 +440,7 @@ body.shell .topbar .brand{flex:1}
 .dposter{background:none;border:0;padding:0;cursor:pointer;border-radius:8px;display:block;width:100%;min-width:0}
 .dposters .pimg{width:100%!important}
 .dposter .pimg{width:100%}
-.dposter:hover .pimg,.dposter:focus-visible .pimg{box-shadow:0 0 0 2px var(--accent)}
+.dposter:focus-visible .pimg{box-shadow:0 0 0 2px var(--accent)}
 .dposter .pfall{font-size:.62rem}
 .dposter.more .pfall{font-size:1rem;display:grid;place-items:center;height:100%}
 .dsports{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -484,7 +484,7 @@ body.shell .topbar .brand{flex:1}
 .subsched .sdot{color:var(--muted)}
 .subdate{display:inline-flex;align-items:center;gap:6px}
 .subdate input{color-scheme:dark;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:7px;padding:2px 6px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
-.subdate input:hover,.subdate input:focus{border-color:var(--accent);outline:none}
+.subdate input:focus{border-color:var(--accent);outline:none}
 .subwhy{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .subrow.due.sub{background:var(--accent-soft)}
 .subrow.due.cancel{background:var(--save-soft)}
@@ -517,7 +517,7 @@ body.shell .topbar .brand{flex:1}
 .hposter{position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:10px;display:block;width:100%}
 .hposter .pimg{width:100%!important;border-radius:10px}
 .hposter .pfall{font-size:.85rem;padding:8px}
-.hposter:hover .pimg,.hposter:focus-visible .pimg{box-shadow:0 0 0 2px var(--accent)}
+.hposter:focus-visible .pimg{box-shadow:0 0 0 2px var(--accent)}
 .hnote{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;font-size:.72rem}
 .hmeta{display:grid;gap:3px;min-width:0}
 .hmeta b{font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -557,7 +557,7 @@ body.shell .topbar .brand{flex:1}
 .hlog{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin-top:12px;max-height:55vh;overflow:auto}
 .hlogitem{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-size:.75rem;display:grid;gap:4px;cursor:pointer;text-align:left}
 .hlogitem .pimg{width:100%!important}
-.hlogitem:hover .pimg{box-shadow:0 0 0 2px var(--accent)}
+
 /* game picker */
 .gpick{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-2);display:grid;gap:10px}
 .gphead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
@@ -572,7 +572,7 @@ body.shell .topbar .brand{flex:1}
 .gquick{margin-left:auto;display:flex;gap:12px}
 .gmonth{font-size:.75rem;font-weight:700;color:var(--month);margin:10px 0 2px}
 .grow{display:grid;grid-template-columns:auto 58px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:9px;cursor:pointer}
-.grow:hover{background:var(--surface)}
+
 .grow input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
 .grow .gdate b{font-size:.85rem}
 .gmain{display:grid;min-width:0}
@@ -630,7 +630,7 @@ body.dragging-show .lane{border-style:dashed}
 .pimg{width:64px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;background:linear-gradient(150deg,#2b3a44,#0b0f14);display:block;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .pimg img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .pfall{display:flex;align-items:flex-end;height:100%;padding:5px;font-family:var(--f-display);font-weight:800;font-size:.68rem;line-height:1.05;color:#fff}
-.lposter:hover .pimg{box-shadow:0 0 0 2px var(--accent)}
+
 .pt{font-size:.68rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
 .lposter.noimg .pt{display:none}
 .lposter{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -668,10 +668,10 @@ body.dragging-show .lane{border-style:dashed}
 .sl-pick select{border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:8px 10px;font-weight:600;font-size:.85rem;max-width:46vw;cursor:pointer}
 .sl-pick select:focus{border-color:var(--accent);outline:none}
 .linkish{border:0;background:none;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-align:left}
-.linkish:hover{text-decoration:underline}
+
 .whenbtn{font-size:.78rem;margin-top:2px}
 .wmove{border:0;cursor:pointer;font:inherit;font-size:.72rem;font-weight:600}
-.wmove:hover{filter:brightness(1.15)}
+
 .cbox{display:block;height:18px;border-radius:5px;background:var(--save);cursor:grab;color:var(--bg);font-size:12px;line-height:18px;font-weight:800}
 .cbox.pinned{outline:2px solid var(--ink);outline-offset:-2px}
 .cbox:active{cursor:grabbing}
@@ -707,7 +707,7 @@ body.dragging .drop{background:rgba(242,178,76,.06)}
 .mcell.free span{color:var(--accent);font-weight:700}
 .mcell.cur{border-color:var(--save);background:var(--save-soft)}
 .mcell.cur span{color:var(--save);font-weight:700}
-.mcell:hover{border-color:var(--accent)}
+
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* reminders */
 .remtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -783,13 +783,13 @@ body.dragging .drop{background:rgba(242,178,76,.06)}
 .filter.on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .wsvcs{display:flex;flex-wrap:wrap;gap:8px}
 .filter.ghostchip{background:none;border-style:dashed;color:var(--muted)}
-.filter.ghostchip:hover{color:var(--ink)}
+
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-top:4px}
 @media (max-width:520px){.wgrid{grid-template-columns:repeat(3,1fr);gap:14px 10px}}
 @media (max-width:360px){.wgrid{grid-template-columns:repeat(2,1fr)}}
 .wtile{display:grid;gap:3px;align-content:start;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0}
 .wtile .pimg{width:100%!important;border-radius:10px;position:relative;transition:transform .12s ease-out, box-shadow .12s}
-.wtile:hover .pimg,.wtile:focus-visible .pimg{box-shadow:0 0 0 2px var(--accent);transform:translateY(-2px)}
+.wtile:focus-visible .pimg{box-shadow:0 0 0 2px var(--accent);transform:translateY(-2px)}
 .wtile:focus-visible{outline:none}
 .wtile .pfall{font-size:.8rem;padding:8px 8px 30px}
 .wtile .wt{font-weight:700;font-size:.88rem;line-height:1.2;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -831,7 +831,7 @@ body.dragging .drop{background:rgba(242,178,76,.06)}
 .rsteps{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .rsteps button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:.88rem;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:36px}
 .rsteps button.on{background:var(--accent-soft);color:var(--accent)}
-.rsteps button:hover:not(.on){color:var(--ink)}
+
 @media (max-width:520px){ .progress3{max-width:none;flex-basis:100%;order:3} .progress3 > span{text-align:left} .rsteps{flex-basis:100%;order:3;justify-content:flex-start} }
 #fcount{display:grid;gap:2px;min-width:0} #fcount b{color:var(--ink);font-size:.95rem}
 #fcount .fnames{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -877,12 +877,12 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .lgteam{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
 .lgrow .localsum,.lgrow .gsports{padding:0 14px 12px}
 .iconbtn{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:1.1rem;cursor:pointer;margin:-8px -10px 0 0}
-.iconbtn:hover{color:var(--ink);background:var(--chip)}
+
 .tsheet{display:grid;gap:12px}
 .tslist{display:grid;gap:0;max-height:min(46vh,420px);overflow-y:auto;margin:0 -4px;padding:0 4px}
 .tslist .label{padding:8px 0 4px}
 .tsrow{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.tsrow:hover .tsname{color:var(--accent)}
+
 .tsbadge{width:34px;height:34px;flex:none;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:.68rem;font-weight:700;color:var(--muted)}
 .tsname{flex:1;font-weight:600}
 .tscheck{width:24px;height:24px;flex:none;border-radius:7px;border:1.5px solid var(--muted);display:grid;place-items:center;font-weight:800;font-size:.8rem;color:var(--accent-ink)}
@@ -924,7 +924,7 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .rvprice{display:grid;justify-items:end;gap:2px}
 .rvtoday{color:var(--accent);font-weight:700}
 .rvnext{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border-radius:12px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.rvnext > span:first-child{display:grid;gap:2px} .rvnext:hover{border-color:var(--accent)}
+.rvnext > span:first-child{display:grid;gap:2px} 
 .rvnextcta{color:var(--accent);font-weight:700;white-space:nowrap}
 /* save your plan */
 .savesheet{display:grid;gap:14px}
@@ -1023,7 +1023,7 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .sgrid{display:grid;grid-template-columns:minmax(150px,auto) repeat(12,minmax(34px,1fr));row-gap:6px;align-items:center;min-width:620px}
 .sgm{all:unset;box-sizing:border-box;min-height:44px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;text-align:center;font-size:.72rem;font-weight:700;color:var(--month);padding:2px 0;border-radius:6px}
 .sgm small{display:block;font-size:.6rem;color:var(--muted);font-weight:600}
-.sgm:hover{background:var(--chip)}
+
 .sgm:focus-visible{outline:2px solid var(--accent)}
 .sgm.zero{color:var(--muted);cursor:default;background:none}
 .sgname{display:flex;align-items:center;gap:8px;font-size:.84rem;padding-right:10px;min-width:0}
@@ -1136,7 +1136,7 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .railwrap.at-start::before,.railwrap.at-end::after{opacity:0}
 .railbtn{all:unset;display:none;position:absolute;top:calc(50% - 40px);z-index:2;width:40px;height:40px;border-radius:50%;place-items:center;cursor:pointer;background:rgba(13,20,24,.86);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.45);color:var(--ink);transition:opacity .15s,transform .15s,background .15s}
 .railbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.railbtn:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
 .railbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .railbtn.prev{left:-12px}.railbtn.next{right:-12px}
 .railwrap.at-start .railbtn.prev,.railwrap.at-end .railbtn.next{opacity:0;pointer-events:none}
@@ -1157,7 +1157,7 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .lgrow .lgcard{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:8px;align-items:start;min-height:150px;padding:14px;border-radius:16px;overflow:hidden;
   background:radial-gradient(120% 90% at 100% 0%, color-mix(in srgb,var(--lc) 34%,transparent), transparent 62%), linear-gradient(160deg, color-mix(in srgb,var(--lc) 14%,var(--surface)), var(--surface));
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lc) 30%,var(--line));transition:transform .12s, box-shadow .15s;-webkit-tap-highlight-color:transparent}
-.lgrow .lgcard:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lc) 70%,var(--line))}
+
 .lgrow .lgcard:active{transform:scale(.98)}
 .lgrow .lgcard.sel{background:radial-gradient(120% 90% at 100% 0%, color-mix(in srgb,var(--lc) 55%,transparent), transparent 65%), linear-gradient(160deg, color-mix(in srgb,var(--lc) 28%,var(--surface)), var(--surface));box-shadow:inset 0 0 0 2.5px var(--accent)}
 .lgart{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 26%,transparent);color:color-mix(in srgb,var(--lc) 55%,#fff)}
@@ -1207,13 +1207,13 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .lgpickname span{font-size:.72rem;color:color-mix(in srgb,var(--ink) 65%,transparent)}
 .lgpick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 10px 14px;
   background:color-mix(in srgb,var(--lc) 22%,var(--surface));border-radius:0 0 16px 16px;box-shadow:inset 2.5px -2.5px 0 0 var(--accent),inset -2.5px 0 0 0 var(--accent)}
-.lgpick:hover{background:color-mix(in srgb,var(--lc) 34%,var(--surface))}
+
 .lgpick:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lgpickname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgchev{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .lgchev svg{width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lgchange{all:unset;flex:none;cursor:pointer;font-size:.78rem;font-weight:700;color:var(--ink);border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-.lgchange:hover{background:var(--accent);color:var(--accent-ink)}
+
 .lgchange:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lgextras{display:grid;gap:10px}
 .lgextras .lghead{margin:8px 0 0}
@@ -1244,7 +1244,7 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .ptg li{display:flex;align-items:center;gap:8px;font-size:.88rem;min-height:30px}
 .ptt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptx{all:unset;flex:none;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:.8rem}
-.ptx:hover{background:var(--warn-soft);color:var(--warn)}
+
 .ptx:focus-visible{outline:2px solid var(--accent)}
 @media (max-width:560px){.ptgroups{grid-template-columns:minmax(0,1fr)}.ptlogos{display:none}}
 /* ---- last details v54 ---- */
@@ -1287,7 +1287,7 @@ ol.how li b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-h
 .tdchips{display:flex;flex-wrap:wrap;gap:6px}
 .tdchip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:.84rem;font-weight:600;cursor:default}
 button.tdchip{cursor:pointer}
-button.tdchip:hover{border-color:var(--accent)}
+
 button.tdchip:focus-visible{outline:2px solid var(--accent)}
 .tdchip small{font-size:.7rem;font-weight:700;color:var(--muted)}
 .tdchip small.ok{color:var(--accent)}
@@ -1390,7 +1390,7 @@ button.tdchip:focus-visible{outline:2px solid var(--accent)}
 .tddone[open] > summary{margin-bottom:8px}
 .tdok{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.75rem;font-weight:900}
 main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);font-weight:600}
-main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--accent)}
+
 .subflag.own{background:var(--chip);color:var(--muted)}
 /* v58 desktop: welcome and Last details use the width */
 @media (min-width:1000px){
@@ -1683,12 +1683,12 @@ body.qstep main{padding-bottom:12px}
 .qdots i{transition:background-color .25s ease,opacity .25s ease}
 @media (prefers-reduced-motion: reduce){ .qbody.qout-l,.qbody.qout-r,.qbody.qin-r,.qbody.qin-l{animation:none} }
 /* v71 real logos (testing mode only) */
-.logo.rlogo,.mlogo.rlogo{background-color:#fff !important;background-size:cover;background-position:center;color:transparent}
+.logo.rlogo,.mlogo.rlogo{background-color:transparent !important;box-shadow:none;background-size:cover;background-position:center;color:transparent}
 .pptm{position:relative;overflow:hidden}
-.pptm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
+.pptm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface, #16202a);padding:1px}
 /* v72 real logos everywhere + bundles */
 .rtiny{display:inline-flex;flex:none;vertical-align:-3px}
-.rtiny b,.rdotlogo b{display:block;width:14px;height:14px;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.rtiny b,.rdotlogo b{display:block;width:14px;height:14px;border-radius:3px;background:transparent center/contain no-repeat}
 .rtiny b+b,.rdotlogo b+b{margin-left:-4px;box-shadow:0 0 0 1.5px rgba(10,14,18,.9)}
 .rdotlogo{display:inline-flex !important;flex:none;width:auto !important;height:auto !important;background:none !important;border-radius:0 !important;box-shadow:none !important;vertical-align:-3px}
 .filter .rdotlogo,.wsvcs .rdotlogo{margin-right:7px}
@@ -1699,8 +1699,90 @@ body.qstep main{padding-bottom:12px}
 .pbadge.pbonly{padding:2px}
 .wbadge2 .rtiny{margin-left:-2px}
 .tsbadge{position:relative;overflow:hidden}
-.tsbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
-.lgpickname b img{width:18px;height:18px;object-fit:contain;background:#fff;border-radius:4px;padding:1px;vertical-align:-4px;margin-right:5px}
+.tsbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface, #16202a);padding:1px}
+.lgpickname b img{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:5px}
+
+/* ---- v74: Your games (Sports tab) ---- */
+.gamespage .gsub{margin:-4px 0 10px}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.gchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font:600 .85rem var(--f-body);cursor:pointer;min-height:36px}
+.gchip:first-child{padding:4px 14px}
+.gchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gdayh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px;font:700 .72rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gwhen{color:var(--accent)}
+.glist2{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gday{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-height:56px}
+.gday.miss,.tdgame.miss{border-color:color-mix(in srgb,var(--warn) 35%,var(--line));background:linear-gradient(90deg,var(--warn-soft),var(--surface) 65%)}
+.gwho{flex:1;min-width:0;display:grid;gap:1px}
+.gwho b{font-weight:600;font-size:.95rem;line-height:1.25}
+.gwho span{font-size:.8rem;color:var(--muted)}
+.gst{display:flex;align-items:center;gap:7px;flex:none}
+.gst .mlogo{width:22px;height:22px;font-size:.55rem;border-radius:6px}
+.gok{width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.gok svg{width:13px;height:13px}
+.gant{color:var(--muted);display:grid;place-items:center}
+.gant svg{width:20px;height:20px}
+.gadd{font:700 .8rem var(--f-body);color:var(--warn);border:1.5px solid var(--warn);background:none;border-radius:999px;padding:4px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.gadd{cursor:pointer;min-height:30px}
+.gnone{font-size:.78rem;color:var(--muted)}
+.tmark{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 .6rem var(--f-display);letter-spacing:.02em;color:var(--ink);background:color-mix(in srgb,var(--lc) 22%,var(--surface));border:2px solid var(--lc);overflow:hidden}
+.tmark.sm{width:24px;height:24px;font-size:.5rem;border-width:1.5px}
+.tmark.img{background:none;border:0}
+.tmark img{width:100%;height:100%;object-fit:contain}
+.gempty{color:var(--muted);margin:18px 0}
+.gfail{margin-top:14px}
+.gback{margin:0 0 8px}
+.tdgame .tmark{width:30px;height:30px}
+.tdkeep{margin-top:4px}
+.tddeal{flex-basis:100%;font-size:.76rem;color:var(--save)}
+/* ---- v74 trial: perks question ---- */
+.qperk .qtile{min-height:64px;justify-content:center}
+.qperkh{margin:14px 0 6px;font:700 .72rem var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.qperkl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qperkl li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.qperkl li > span:nth-child(2){flex:1;min-width:0;display:grid}
+.qperkl small{color:var(--muted);font-size:.76rem;line-height:1.3}
+.qperkp{font-size:.8rem;color:var(--muted)}
+
+/* v74 (Batch 6): hover looks only on devices that really hover. On iPhone a finger that starts a scroll
+   on a poster used to leave it highlighted (iOS keeps :hover until the next tap). */
+@media (hover:hover){
+.btn:hover{border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.tile:hover{border-color:var(--accent)}
+.tile .check:hover{transform:scale(1.08)}
+.bell:hover{background:var(--chip)}
+.qclear:hover{color:var(--ink);background:var(--line)}
+.chip button:hover{background:var(--line);color:var(--ink)}
+.league:hover{border-color:var(--accent)}
+.seg button:hover:not(:disabled):not(.on){color:var(--ink);background:var(--chip)}
+.cbar:hover .cfill{filter:brightness(1.15)}
+.acctchip:not(:disabled):hover{border-color:var(--accent)}
+.side button:hover{color:var(--ink);background:var(--surface)}
+.dposter:hover .pimg{box-shadow:0 0 0 2px var(--accent)}
+.subdate input:hover{border-color:var(--accent);outline:none}
+.hposter:hover .pimg{box-shadow:0 0 0 2px var(--accent)}
+.hlogitem:hover .pimg{box-shadow:0 0 0 2px var(--accent)}
+.grow:hover{background:var(--surface)}
+.lposter:hover .pimg{box-shadow:0 0 0 2px var(--accent)}
+.linkish:hover{text-decoration:underline}
+.wmove:hover{filter:brightness(1.15)}
+.mcell:hover{border-color:var(--accent)}
+.filter.ghostchip:hover{color:var(--ink)}
+.wtile:hover .pimg{box-shadow:0 0 0 2px var(--accent);transform:translateY(-2px)}
+.rsteps button:hover:not(.on){color:var(--ink)}
+.iconbtn:hover{color:var(--ink);background:var(--chip)}
+.tsrow:hover .tsname{color:var(--accent)}
+.rvnext:hover{border-color:var(--accent)}
+.sgm:hover{background:var(--chip)}
+.railbtn:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lgrow .lgcard:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lc) 70%,var(--line))}
+.lgpick:hover{background:color-mix(in srgb,var(--lc) 34%,var(--surface))}
+.lgchange:hover{background:var(--accent);color:var(--accent-ink)}
+.ptx:hover{background:var(--warn-soft);color:var(--warn)}
+button.tdchip:hover{border-color:var(--accent)}
+main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--accent)}
+}
 </style>
 
 <div class="top">
@@ -2210,6 +2292,8 @@ function pricedServices(S){
     const OWN = S.ownMode==="flex" ? [] : S.own;
     if (s.base && OWN.includes(s.base)) price = s.addon;
     const own = OWN.includes(s.id);
+    const pk = perkServices(S)[s.id];     // v74 trial: comes with a bill (never "free": labelled "With T-Mobile")
+    if (pk){ out.push({...s, price:0, listPrice:pk.share, own:true, perk:pk.who}); continue; }
     out.push({...s, price: own?0:price, listPrice:price, own});
     if (S.ads==="noads" && !own && s.ads!=null && s.noads!=null && s.ads < s.noads && !(s.base && OWN.includes(s.base))){
       const planName = s.plan ? s.plan.ads : "";
@@ -2922,7 +3006,7 @@ function go(step){
   }
   save(); render(); window.scrollTo({top:0});
 }
-function nav(v){ if (v!=="home") S.firstRun = false; setView(v); save(); render(); window.scrollTo({top:0}); }
+function nav(v){ if (v!=="home") S.firstRun = false; if (v==="sports") sportsEdit = false; setView(v); save(); render(); window.scrollTo({top:0}); }
 
 /* ---------- Top progress ---------- */
 function renderSteps(){
@@ -3251,7 +3335,7 @@ function leagueCard(l, on){
     <span class="lgseason">${live?`<i class="lglive">In season</i>`:""}<span>${seasonText(l)}</span></span>
     <span class="lgcheck" aria-hidden="true">${on?"✓":""}</span></button>`;
 }
-function viewSports(){
+function viewSportsPicker(){
   const shell = !!(ME && S.onboarded);
   const row = l=>{
     const on = S.leagues.includes(l.id), hasTeams = !!TEAM_LIST[l.id];
@@ -3281,6 +3365,169 @@ function viewSports(){
   ${list}
   ${extras.length ? `<section class="lgextras"><h2 class="lghead">How you'll watch your teams</h2>${extras.join("")}</section>` : ""}`;
 }
+
+/* ============================================================
+   v74 (Batch 8, Chris Dec 13): the Sports tab is now "Your games", a day-by-day list of
+   your teams' upcoming games. Each row: team, matchup, time, then where it's on and a mark
+   (check = your plan covers it, antenna = free on local TV). Games the plan doesn't cover
+   get a reddish row with the service and what adding it costs ("+$10.99"). Tapping the price
+   adds that game. "Edit teams" opens the old sports + team picker.
+   Full schedules (every game, start times) load at runtime from ESPN's public schedule feed,
+   cached per team for 12 hours. If it can't load, the list falls back to the national TV
+   games already in the file (dates only) and says so.
+   ============================================================ */
+let sportsEdit = false, gamesTeam = "all";
+const ESPN_SPORT = {nfl:"football/nfl", nba:"basketball/nba", nhl:"hockey/nhl", mlb:"baseball/mlb", wnba:"basketball/wnba"};
+const SCHED = {};        // team id -> {events:[...]} | {busy:true} | {err:true}
+const SCHED_TTL = 12*36e5;
+const ESPN_NET = [["prime","prime"],["peacock","peacock"],["netflix","netflix"],["nba tv","nbatv"],["nfl net","nflnet"],["espn+","espnselect"],["espn","espn"],["abc","abc"],["nbc","nbc"],["tnt","tnt"],["trutv","tnt"],["hbo","hbomax"],["max","hbomax"],["cbs","cbs"],["fox","fox"],["youtube","youtube"]];
+function espnNet(name){ const s = String(name||"").toLowerCase(); const m = ESPN_NET.find(([k])=>s.includes(k)); return m ? m[1] : null; }
+function schedCode(tm){ return ESPN_FIX[tm.id] || String(tm.code||"").toLowerCase(); }
+function loadSchedule(tm){
+  if (!tm || !ESPN_SPORT[tm.league] || SCHED[tm.id]) return;
+  try { const c = JSON.parse(localStorage.getItem("channelmath_sched_"+tm.id)||"null"); if (c && Date.now()-c.at < SCHED_TTL){ SCHED[tm.id] = c; return; } } catch(e){}
+  SCHED[tm.id] = {busy:true};
+  fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SPORT[tm.league]}/teams/${schedCode(tm)}/schedule`)
+    .then(r=>{ if (!r.ok) throw new Error("http"+r.status); return r.json(); })
+    .then(j=>{
+      const events = (j.events||[]).map(ev=>{
+        const c = (ev.competitions||[])[0] || {}, cs = c.competitors || [];
+        const me = cs.find(x=>x.team && String(x.team.abbreviation||"").toLowerCase()===schedCode(tm)) || cs.find(x=>x.team && String(x.team.id)===String((j.team||{}).id));
+        const opp = cs.find(x=>x!==me) || {};
+        const st = ((c.status||ev.status||{}).type)||{};
+        return {d:ev.date, tbd: c.timeValid===false, done: !!st.completed, home: (me||{}).homeAway==="home",
+          opp: ((opp.team||{}).shortDisplayName || (opp.team||{}).name || (opp.team||{}).displayName || ""), oppCode: (opp.team||{}).abbreviation || "",
+          nets: (c.broadcasts||[]).map(b=>({n:((b.media||{}).shortName)||b.names&&b.names[0]||"", mk:((b.market||{}).type)||""}))};
+      }).filter(e=>e.d && !e.done);
+      SCHED[tm.id] = {at:Date.now(), events};
+      try { localStorage.setItem("channelmath_sched_"+tm.id, JSON.stringify(SCHED[tm.id])); } catch(e){}
+    })
+    .catch(()=>{ SCHED[tm.id] = {err:true, at:Date.now()}; })
+    .finally(()=>{ if (ME && S.onboarded && (S.view==="sports" || S.view==="home")) keepScrollRender(); });
+}
+function myTeams(){ return S.teams.map(teamById).filter(t=>t && S.leagues.includes(t.league)); }
+function loadAllSchedules(){ myTeams().forEach(loadSchedule); }
+// "YYYY-MM-DD" as the national-game tables write it (US Eastern date)
+function etDate(iso){ try { return new Date(iso).toLocaleDateString("en-CA",{timeZone:"America/New_York"}); } catch(e){ return String(iso).slice(0,10); } }
+function localISO(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function monthPaid(P, m){ const q = P.rot.months.find(x=>x.m===m); return q ? [...q.chosen, ...q.binge] : []; }
+function coverSvc(list, tokens){ return list.filter(s=>tokens.some(t=>(s.tokens||[]).includes(t))).sort((a,b)=>(a.id==="antenna"?-1:0)-(b.id==="antenna"?-1:0) || a.price-b.price)[0] || null; }
+/* every upcoming game for your teams in the next `days` days, with what covers it */
+function teamGameRows(P, days){
+  const now = Date.now(), until = now + (days||30)*864e5, rows = [];
+  for (const tm of myTeams()){
+    const nat = P.games.filter(n=>n.team===tm.id);
+    const sc = SCHED[tm.id], evs = sc && sc.events;
+    const teamNeed = P.needsAll.find(n=>n.key==="team:"+tm.id);
+    const used = new Set();
+    if (evs && evs.length){
+      for (const e of evs){
+        const t = +new Date(e.d); if (t < now - 3*36e5 || t > until) continue;
+        const n = nat.find(x=>x.game.date===etDate(e.d) && !used.has(x.key));
+        if (n){ used.add(n.key); rows.push({tm, t, tbd:e.tbd, n, match:natMatch(tm, n), net:(e.nets.find(b=>b.n)||{}).n || n.game.netName}); continue; }
+        const natNet = e.nets.map(b=>b.mk==="National"?espnNet(b.n):null).find(Boolean);
+        const anyNet = e.nets.map(b=>espnNet(b.n)).find(Boolean);
+        const match = e.home ? `${shortTeam(tm)} vs ${e.opp}` : `${shortTeam(tm)} at ${e.opp}`;
+        let tokens = natNet ? (NET_TOKENS[natNet]||[natNet]) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
+        if (tm.league==="nfl" && !natNet && anyNet) tokens = NET_TOKENS[anyNet] || [anyNet];
+        const netName = (e.nets.find(b=>b.n)||{}).n || (teamNeed && teamNeed.local ? (localInfo(tm)||{}).label || "" : "");
+        rows.push({tm, t, tbd:e.tbd, tokens, match, net:netName});
+      }
+    }
+    // national games the feed didn't list (or no feed at all): dates only
+    nat.filter(n=>!used.has(n.key)).forEach(n=>{ const t = +new Date(n.game.date+"T12:00:00"); if (t < +todayLocal() || t > until) return;
+      rows.push({tm, t, tbd:true, n, match:natMatch(tm, n), net:n.game.netName}); });
+  }
+  rows.sort((a,b)=>a.t-b.t);
+  return rows.map(r=>gameStatus(P, r));
+}
+// your team first: "Eagles vs Texans", "Nuggets at Lakers"
+function natMatch(tm, n){ const home = n.game.home===tm.code, oc = home ? n.game.away : n.game.home;
+  const opp = (TEAM_LIST[tm.league]||[]).find(t=>t.code===oc); return `${shortTeam(tm)} ${home?"vs":"at"} ${opp ? shortTeam(opp) : oc}`; }
+function gameStatus(P, r){
+  const m = new Date(r.t).getMonth()+1, paid = monthPaid(P, m);
+  if (r.n){
+    const picked = P.isPicked(r.n);
+    if (picked){ const s = coverSvc(paid, r.n.tokens); return {...r, ok:true, svc:s}; }
+    const cheapest = coverSvc(P.svcs.filter(s=>!s.liveOnly && s.id!=="antenna"), r.n.tokens);
+    const delta = gameCostChange([r.n.key], true);
+    // adding it costs nothing: a service you'll already have that month (or your antenna) shows it
+    if (delta!=null && delta<0.5){ const s = coverSvc(paid, r.n.tokens) || coverSvc(P.svcs.filter(x=>x.price===0), r.n.tokens) || cheapest; return {...r, ok:true, svc:s}; }
+    return {...r, ok:false, svc:cheapest, cost:delta, key:r.n.key};
+  }
+  const toks = [...r.tokens, ...r.tokens.map(t=>"live:"+t)];
+  const s = coverSvc(paid, toks);
+  if (s) return {...r, ok:true, svc:s};
+  const cheapest = coverSvc(P.svcs.filter(x=>!x.liveOnly && x.id!=="antenna"), toks);
+  return {...r, ok:false, svc:cheapest, cost: cheapest ? cheapest.price : null};
+}
+const ICON_ANTENNA = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7.5" r="1.6" fill="currentColor"/><path d="M10 9v9M6.5 4.5a4.5 4.5 0 0 0 0 6M13.5 4.5a4.5 4.5 0 0 1 0 6M4 2.5a8 8 0 0 0 0 10M16 2.5a8 8 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+const ICON_CHECK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function teamMark(tm, small){
+  const img = teamLogoImg(tm), c = (LEAGUE_LOOK[tm.league]||[,"#5e6e78"])[1];
+  return `<span class="tmark ${small?"sm":""} ${img?"img":""}" style="--lc:${c}" aria-hidden="true">${img || esc(tm.code||"")}</span>`;
+}
+function gameTime(r){ return r.tbd ? "Time not set" : new Date(r.t).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit"}); }
+function gameRight(r){
+  const lg = r.svc ? (r.svc.id==="antenna" ? `<span class="gant" title="Free with an antenna">${ICON_ANTENNA}</span>` : miniLogo(svcById(baseId(r.svc))||r.svc)) : "";
+  if (r.ok) return `${lg}<span class="gok" title="Your plan covers it">${ICON_CHECK}</span>`;
+  const price = r.cost==null ? "" : r.cost<0.5 ? "Add" : `+${money(r.cost)}`;
+  if (!price) return `${lg}<span class="gnone">Not in plan</span>`;
+  return `${lg}${r.key ? `<button class="gadd" data-gaddset="${esc(r.key)}" aria-label="Add this game to your plan, ${esc(price)} to your yearly total">${esc(price)}</button>` : `<span class="gadd">${esc(price)}</span>`}`;
+}
+function gameRowHTML(r){
+  const where = r.ok && r.svc ? (r.svc.id==="antenna" ? "free with your antenna" : "on " + (r.svc.name||"").replace(/\s*\(with ads\)$/,"")) : r.svc ? "not covered, needs " + r.svc.name.replace(/\s*\(with ads\)$/,"") : "not covered";
+  return `<li class="gday ${r.ok?"":"miss"}" aria-label="${esc(r.match)}, ${esc(gameTime(r))}, ${esc(where)}">${teamMark(r.tm)}
+    <span class="gwho"><b>${esc(r.match)}</b><span>${esc(gameTime(r))}${r.net?` · ${esc(r.net)}`:""}</span></span>
+    <span class="gst">${gameRight(r)}</span></li>`;
+}
+function viewGames(){
+  loadAllSchedules();
+  const P = curPlan(), teams = myTeams();
+  if (gamesTeam!=="all" && !teams.some(t=>t.id===gamesTeam)) gamesTeam = "all";
+  const all = teamGameRows(P, 30), rows = all.filter(r=>gamesTeam==="all" || r.tm.id===gamesTeam);
+  const busy = teams.some(t=>SCHED[t.id] && SCHED[t.id].busy);
+  const failed = teams.filter(t=>ESPN_SPORT[t.league] && SCHED[t.id] && SCHED[t.id].err);
+  const today = isoToday(), tmr = localISO(new Date(Date.now()+864e5));
+  const byDay = []; rows.forEach(r=>{ const k = localISO(new Date(r.t)); let g = byDay.find(x=>x.k===k); if (!g){ g = {k, list:[]}; byDay.push(g); } g.list.push(r); });
+  const dayHead = k => { const d = new Date(k+"T12:00:00"), lab = d.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"});
+    return `<h3 class="gdayh"><span>${esc(lab)}</span>${k===today?`<span class="gwhen">Today</span>`:k===tmr?`<span class="gwhen">Tomorrow</span>`:""}</h3>`; };
+  const chips = teams.length>1 ? `<div class="gchips" role="group" aria-label="Show games for">
+    <button class="gchip ${gamesTeam==="all"?"on":""}" data-gteam="all" aria-pressed="${gamesTeam==="all"}">All</button>
+    ${teams.map(t=>`<button class="gchip ${gamesTeam===t.id?"on":""}" data-gteam="${esc(t.id)}" aria-pressed="${gamesTeam===t.id}">${teamMark(t,true)}${esc(shortTeam(t))}</button>`).join("")}</div>` : "";
+  const list = byDay.length ? byDay.map(g=>`${dayHead(g.k)}<ul class="glist2">${g.list.map(gameRowHTML).join("")}</ul>`).join("")
+    : `<p class="gempty">${busy ? "Loading your games." : "No games in the next 30 days."}</p>`;
+  return `<section class="stack fade gamespage">
+    <h1 class="pagetitle">Your games</h1>
+    <p class="muted gsub">Next 30 days · ${teams.length} team${teams.length===1?"":"s"} · <button class="linkish" data-sportsedit="1">Edit teams</button></p>
+    ${chips}
+    ${list}
+    ${failed.length ? `<p class="small muted gfail">Only national TV games are listed for ${esc(failed.map(shortTeam).join(", "))} right now. Their local games and start times couldn't load. Try again later.</p>` : ""}
+  </section>`;
+}
+function viewSports(){
+  const shell = !!(ME && S.onboarded);
+  if (shell && myTeams().length && !sportsEdit) return viewGames();
+  const back = shell && myTeams().length ? `<p class="gback"><button class="linkish" data-sportsedit="0">‹ Your games</button></p>` : "";
+  return back + viewSportsPicker();
+}
+/* Home: one slim row per game today (Chris: alerts stay in the app; push needs a server later) */
+function gameTodayRows(P){
+  if (!myTeams().length) return "";
+  loadAllSchedules();
+  const today = isoToday();
+  const rows = teamGameRows(P, 2).filter(r=>localISO(new Date(r.t))===today);
+  return rows.map(r=>{ const svc = r.svc && r.svc.id!=="antenna" ? (svcById(baseId(r.svc))||r.svc) : null;
+    const host = svc && svc.url ? svc.url.replace(/^https?:\/\/(www\.)?/,"").replace(/\/.*$/,"") : "";
+    return `<li class="tdq tdgame ${r.ok?"":"miss"}">${teamMark(r.tm)}<span class="tdqn"><b>${esc(r.match)}</b><span class="muted">${esc(gameTime(r))}</span></span>
+      <span class="gst">${gameRight(r)}</span>${host?`<a class="tdgo" href="${esc(svc.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(host)}">↗</a>`:""}</li>`; }).join("");
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-gteam]");
+  if (t){ gamesTeam = t.dataset.gteam; keepScrollRender(); return; }
+  const s = e.target.closest && e.target.closest("[data-sportsedit]");
+  if (s){ sportsEdit = s.dataset.sportsedit==="1"; render(); window.scrollTo(0,0); }
+});
 
 /* Follow my team vs the whole league */
 function followControl(lid, mine){
@@ -3313,12 +3560,13 @@ function zipStatus(){
   return st ? {cls:"ok", txt:`✓ ${STATE_NAMES[st]||st}`} : {cls:"bad", txt:"Can't find that ZIP"};
 }
 /* services you already pay for and plan to keep. Not free: shown with their price, outside the plan total */
-function ownedSvcs(){ return S.ownMode==="flex" ? [] : pricedServices(S).filter(s=>s.own && !s.liveOnly); }
+function ownedSvcs(){ return pricedServices(S).filter(s=>s.own && !s.liveOnly && (S.ownMode!=="flex" || s.perk)); }
 function ownedMonthly(){ return ownedSvcs().reduce((a,s)=>a+(s.listPrice||0),0); }
 function ownedLine(rotTotal){
-  const o = ownedSvcs(); if (!o.length) return "";
-  const m = ownedMonthly();
-  return `<div class="ownline"><span class="ownpill">Already paying</span><span>${o.map(s=>esc(s.name)).join(", ")} <b class="mono">${money(m)}/mo</b> is on top of this.${rotTotal!=null?` Full streaming bill: <b class="mono">${money0(rotTotal + m*12)}</b> a year.`:""}</span></div>`;
+  const all = ownedSvcs(); if (!all.length) return "";
+  const m = ownedMonthly(), o = all.filter(s=>!s.perk), pk = all.filter(s=>s.perk);
+  const perkLine = pk.length ? `<div class="ownline"><span class="ownpill">Included</span><span>${pk.map(s=>`${esc(s.name)} with ${esc(s.perk)}${s.listPrice?` <b class="mono">${money(s.listPrice)}/mo</b>`:""}`).join(", ")}</span></div>` : "";
+  return (o.length ? `<div class="ownline"><span class="ownpill">Already paying</span><span>${o.map(s=>esc(s.name)).join(", ")} <b class="mono">${money(o.reduce((a,s)=>a+(s.listPrice||0),0))}/mo</b> is on top of this.${rotTotal!=null?` Full streaming bill: <b class="mono">${money0(rotTotal + m*12)}</b> a year.`:""}</span></div>` : "") + perkLine;
 }
 function viewSetup(){
   const zs = zipStatus();
@@ -3388,6 +3636,7 @@ const QI = {
   q:`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/>`,
   check:`<path d="M5 12.5l4.5 4.5L19 7.5"/>`,
   noads:`<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>`,
+  perk:`<path d="M4 9h16v11H4zM2.5 5.5h19V9h-19zM12 5.5V20"/><path d="M12 5.5C10 2 6.5 2.5 7.5 5.5M12 5.5c2-3.5 5.5-3 4.5 0"/>`,
   bar1:`<path d="M5 20v-4"/><path d="M12 20v-8" opacity=".3"/><path d="M19 20V6" opacity=".3"/>`,
   bar2:`<path d="M5 20v-4M12 20v-8"/><path d="M19 20V6" opacity=".3"/>`,
   bar3:`<path d="M5 20v-4M12 20v-8M19 20V6"/>`,
@@ -3399,12 +3648,82 @@ const QI = {
   ball:`<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>`
 };
 const qIcon = (k, cls) => `<svg class="${cls||"qsvg"}" viewBox="0 0 24 24" aria-hidden="true">${QI[k]}</svg>`;
+/* ============================================================
+   v74 TRIAL (Batch 7 item 1, Chris Dec 13: "let's try it, I have to see it, maybe we cut it after").
+   Perks: streaming that comes with a phone, internet or membership bill. Three quick onboarding
+   screens: do any bills include streaming? which ones? what's included (switches, plans differ)?
+   A perk service is planned like one you already have, at its real cost: $0 when included,
+   your share of the add-on price when it's a paid perk. It's labelled "With T-Mobile", never "free".
+   To remove the trial: delete this block, the "perks" keys in qList(), the perk lines in
+   pricedServices()/ownedSvcs()/ownLabel(), and the .qperk CSS.
+   Checked Dec 13, 2026 (reviews.org Aug/Nov 2026, Walmart Sep 2025, newscaststudio Nov 2025, Yahoo Dec 2025).
+   ============================================================ */
+const PERKS = [
+  {id:"tmobile",  name:"T-Mobile",     inc:[{svc:"netflix", note:"Experience More & Beyond plans, with ads"}, {svc:"hulu", note:"Experience Beyond plan, with ads"}]},
+  {id:"verizon",  name:"Verizon",      inc:[{svc:"netflix", share:5, note:"$10/mo perk: Netflix + HBO Max, with ads", off:true}, {svc:"hbomax", share:5, note:"$10/mo perk: Netflix + HBO Max, with ads", off:true},
+                                            {svc:"disney", share:5, note:"$10/mo perk: Disney+, Hulu, ESPN+", off:true}, {svc:"hulu", share:5, note:"$10/mo perk: Disney+, Hulu, ESPN+", off:true}]},
+  {id:"xfinity",  name:"Xfinity",      inc:[{svc:"netflix", share:6, note:"StreamSaver $18/mo: Netflix, Peacock, Apple TV", off:true}, {svc:"peacock", share:6, note:"StreamSaver $18/mo", off:true}, {svc:"appletv", share:6, note:"StreamSaver $18/mo", off:true}]},
+  {id:"spectrum", name:"Spectrum",     inc:["hbomax","hulu","disney","paramount","peacock"].map(svc=>({svc, note:"Spectrum TV Signature and up, with ads"}))},
+  {id:"walmart",  name:"Walmart+",     inc:[{svc:"peacock", note:"Pick one: Peacock or Paramount+, with ads"}, {svc:"paramount", note:"Pick one: Peacock or Paramount+, with ads", off:true}]},
+  {id:"instacart",name:"Instacart+",   inc:[{svc:"peacock", note:"Peacock Premium, with ads"}]},
+  {id:"dashpass", name:"DashPass",     inc:[{svc:"hbomax", note:"Yearly DashPass, HBO Max with ads"}]},
+  {id:"amazon",   name:"Amazon Prime", inc:[{svc:"prime", note:"Prime Video with ads"}]},
+];
+/* svc id -> {who, share} for every perk switched on */
+function perkServices(st){
+  const out = {}, on = st.perkOn || {};
+  if ((st.qa||{}).perks!=="yes") return out;
+  for (const p of PERKS){ if (!(st.perkHas||[]).includes(p.id)) continue;
+    for (const x of p.inc){ const k = p.id+":"+x.svc; const isOn = (k in on) ? on[k] : !x.off;
+      if (isOn && !out[x.svc]) out[x.svc] = {who:p.name, share:x.share||0}; } }
+  return out;
+}
+function ownLabel(s){ return s && s.perk ? `With ${s.perk}` : "Already paying"; }
+function perkQuestion(k, qa){
+  const pillG = t => `<span class="qpill g">${t}</span>`;
+  if (k==="perks"){
+    const a = qa.perks;
+    return {ic:"perk", q:"Do any of your bills include streaming?", why:"Some phone, internet and shopping plans come with a streaming service. We'll use it before paying for anything.",
+      body:`<div class="qopts">
+        ${qOpt(`data-qans="perks" data-v="yes"`, "check", "Yes", "We'll ask which ones", "", a==="yes")}
+        ${qOpt(`data-qans="perks" data-v="no"`, "x", "No", "", "", a==="no")}
+        ${qOpt(`data-qans="perks" data-v="unsure"`, "q", "Not sure", "Skip it. You can add them later.", "", a==="unsure")}</div>`};
+  }
+  if (k==="perkwho"){
+    const has = S.perkHas || [];
+    return {ic:"perk", q:"Which ones do you have?", why:"Tap all that apply.",
+      body:`<div class="qgrid qperk">${PERKS.map(p=>{ const on = has.includes(p.id);
+        return `<button class="qtile ${on?"on":""}" data-perk="${p.id}" aria-pressed="${on}"><b>${esc(p.name)}</b>${on?`<i class="qck" aria-hidden="true">✓</i>`:""}</button>`; }).join("")}</div>`,
+      foot:`<div class="qbtns"><button class="btn ghost" data-perkdone="none">None of these</button><button class="btn primary" data-perkdone="done" ${has.length?"":"disabled"}>Done${has.length?` · ${has.length} picked`:""}</button></div>`};
+  }
+  if (k==="perkwhat"){
+    const on = S.perkOn || {};
+    const rows = PERKS.filter(p=>(S.perkHas||[]).includes(p.id)).map(p=>`<p class="qperkh">${esc(p.name)}</p><ul class="qperkl">${p.inc.map(x=>{ const s = svcById(x.svc); if (!s) return ""; const key = p.id+":"+x.svc, v = (key in on) ? on[key] : !x.off;
+      return `<li>${miniLogo(s)}<span><b>${esc(s.name)}</b><small>${esc(x.note)}</small></span><span class="mono qperkp">${x.share?`${money(x.share)}`:"Included"}</span>
+        <button class="switch ${v?"on":""}" role="switch" aria-checked="${v}" data-perksw="${esc(key)}" aria-label="${esc(s.name)} with ${esc(p.name)}"><span class="knob"></span></button></li>`; }).join("")}</ul>`).join("");
+    return {ic:"", q:"Here's what those usually include", why:"Plans differ. Switch off anything you don't get.", body:rows,
+      foot:`<div class="qbtns"><button class="btn primary" data-perkdone="what">Looks right</button></div>`};
+  }
+  return null;
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-perk],[data-perkdone],[data-perksw]"); if (!t) return;
+  if (t.dataset.perk){ const h = new Set(S.perkHas||[]); h.has(t.dataset.perk) ? h.delete(t.dataset.perk) : h.add(t.dataset.perk); S.perkHas = [...h]; save(); render(); return; }
+  if (t.dataset.perksw){ const on = {...(S.perkOn||{})}, k = t.dataset.perksw, p = PERKS.find(x=>x.id===k.split(":")[0]), x = p && p.inc.find(i=>i.svc===k.split(":")[1]);
+    on[k] = !((k in on) ? on[k] : !(x&&x.off)); S.perkOn = on; save(); render(); return; }
+  const d = t.dataset.perkdone, qa = {...(S.qa||{})};
+  if (d==="none"){ S.perkHas = []; qa.perks = "no"; S.qa = qa; save(); qGo(1); return; }
+  if (d==="done" || d==="what"){ qa[d==="done"?"perkwho":"perkwhat"] = true; S.qa = qa; save(); qGo(1); }
+});
+
 const WATCH_WORDS = {5:"About an episode a night", 10:"One or two episodes a night", 20:"Movies and binges most nights"};
 function qList(){
   const l = [];
   if (S.titles.some(id=>{ const t = titleById(id); return t && t.type==="show"; })) l.push("rewatch");   // v71
   if (S.leagues.length){ l.push("zip"); l.push("antenna"); }
-  l.push("ads", "hours", "own");
+  l.push("ads", "hours", "perks");
+  if ((S.qa||{}).perks==="yes"){ l.push("perkwho"); if ((S.perkHas||[]).length) l.push("perkwhat"); }
+  l.push("own");
   if ((S.own||[]).length) l.push("ownmode");
   return l;
 }
@@ -3431,6 +3750,7 @@ function viewQuestions(){
   const head = `<div class="qhead"><button class="qback" data-qback aria-label="Back">‹</button><div class="qdots" role="progressbar" aria-label="Question ${S.qi+1} of ${n}" aria-valuenow="${S.qi+1}" aria-valuemin="1" aria-valuemax="${n}">${dots}</div><span class="qcnt">${S.qi+1} of ${n}</span></div>`;
   const pillG = t => `<span class="qpill g">${t}</span>`, pillY = t => `<span class="qpill y">${t}</span>`;
   let ic = "", q = "", why = "", body = "", tip = "", foot = "Tap an answer to keep going";
+  { const pq = perkQuestion(k, qa); if (pq){ ic = pq.ic; q = pq.q; why = pq.why; body = pq.body; if (pq.foot) foot = pq.foot; } }
   if (k==="rewatch"){ const r = viewRewatch(); ic = ""; q = "Any shows you rewatch?"; why = r.why; body = r.body; foot = r.foot; }
   if (k==="zip"){
     const zs = zipStatus(), ok = zipOk(), st = ok ? zipToState(S.zip) : "";
@@ -3530,6 +3850,7 @@ document.addEventListener("click", e=>{
   if (k==="ads"){ S.ads = v; qa.ads = true; }
   if (k==="hours"){ S.watchHours = +v; qa.hours = true; }
   if (k==="ownmode"){ S.ownMode = v; qa.ownmode = true; }
+  if (k==="perks"){ qa.perks = v; }
   S.qa = qa;
   // show the tap, then move on
   t.classList.add("on"); t.parentElement && t.parentElement.querySelectorAll(".qopt").forEach(o=>{ if (o!==t) o.classList.remove("on"); });
@@ -3586,7 +3907,7 @@ const storeLink = svc => { const host = svc.url ? svc.url.replace(/^https?:\/\/(
 
 function planHeader(P){
   const {rot, save} = planSummary(P), p0 = rot.months[0], main = simplePlan(P.needs, P.svcs).main;
-  const own = ownedSvcs();
+  const own = ownedSvcs().filter(x=>!x.perk || x.listPrice>0);   // v74: $0 perks aren't something you pay
   return `<section class="card pphead">
     <p class="label">Your plan · next 12 months</p>
     <div class="pptot"><b class="ppbig num">${money0(rot.total)}</b><span class="ppunit">total</span>${save>1?`<span class="pppill">saves ${money0(save)}/yr</span>`:""}</div>
@@ -3714,7 +4035,7 @@ function monthSheetHTML(i){
     if (kind==="cut"){ const cd = cancelDateFor(id, i); right = `<span class="ppwhen cut">${cd ? (+cd<=+todayLocal() ? "today" : "by "+shortDay(cd)) : "before it renews"}</span>`; }
     return `<li class="msrow">${icoBadge(svc, kind)}<span class="msn"><b>${svcLabel(svc)}${cb?` <span class="ppstar">★${cb.picks.length}</span>`:""}</b>${what?`<small>${esc(what)}</small>`:""}</span>${right}</li>`; };
   const rows = [...c.added.map(id=>row(id,"add")), ...c.dropped.map(id=>row(id,"cut")), ...c.kept.map(id=>row(id,"keep"))].join("");
-  const own = ownedSvcs();
+  const own = ownedSvcs().filter(x=>!x.perk || x.listPrice>0);   // v74: $0 perks aren't something you pay
   return `<div class="msheet" data-msi="${i}">
     <div class="mshead"><div><h2>${esc(monthLong(p.m))} ${yr}</h2>${delta||anyCombo?`<p class="mssub">${delta?`<span>${esc(delta)}</span>`:""}${anyCombo?`<span class="cbtag">★ combo</span>`:""}</p>`:""}</div><b class="mono mstot">${money(p.total)}</b></div>
     ${rows ? `<ul class="msrows">${rows}</ul>` : `<p class="muted">Nothing to pay this month.</p>`}
@@ -3871,7 +4192,7 @@ async function loadRealLogos(force){
 }
 /* bundles show every service in them (Chris, Dec 13): two logos side by side, three as a triangle */
 const BUNDLE_PARTS = {b_dh:["disney","hulu"], b_trio:["disney","hulu","espn"], b_dhe:["disney","hulu","espn"], b_dhm:["disney","hulu","hbomax"], b_espnfox:["espn","foxone"],
-  yttv_st:["yttv"], hululive:["hulu"], sling_ob:["sling_o","sling_b"], espnselect:["espn"]};
+  yttv_st:["yttv","sundayticket"], hululive:["hulu"], sling_ob:["sling_o","sling_b"], espnselect:["espn"]};
 /* a letter tile as an image, for a bundle part that has no real logo (keeps every part visible) */
 function letterLogoUrl(k){
   const sv = SERVICES.find(x=>x.id===k); if (!sv) return null;
@@ -3879,14 +4200,29 @@ function letterLogoUrl(k){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${sv.color}"/><text x="20" y="26" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">${t}</text></svg>`;
   return "data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g,"%27");
 }
+/* services TMDB has no logo for (local sports networks, league passes, Fox One) use their website's icon */
+const LOGO_SITE = {nesn:"nesn.com", snp:"sportsnetpittsburgh.com", schn:"spacecityhomenetwork.com", chsn:"chsn.com", altitude:"altitudesports.com",
+  monumental:"monumentalsportsnetwork.com", msg:"msgnetworks.com", yes:"yesnetwork.com", sny:"sny.tv", masn:"masnsports.com", snla:"spectrumsportsnetla.com",
+  spectrum:"spectrumsportsnet.com", marquee:"marqueesportsnetwork.com", dsn:"mlb.com", rsn_tex:"victoryplus.com", kings:"dazn.com",
+  nbcs_bos:"nbcsportsboston.com", nbcs_phi:"nbcsportsphiladelphia.com", nbcs_ba:"nbcsportsbayarea.com", nbcs_ca:"nbcsportsbayarea.com",
+  sundayticket:"nfl.com", nbalp:"nba.com", mlbtv:"mlb.com", mlblocal:"mlb.com", mlbboth:"mlb.com", foxone:"foxone.com"};
+const siteIcon = d => d ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128` : null;
+function partLogoUrl(k){
+  if (RL[k]) return `https://image.tmdb.org/t/p/w92${RL[k]}`;
+  if (k.startsWith("net:")) return siteIcon(LOGO_SITE[k.slice(4)]);
+  const sv = SERVICES.find(x=>x.id===k); if (!sv || sv.kind==="free" || sv.kind==="league") return null;
+  if (LOGO_SITE[k]) return siteIcon(LOGO_SITE[k]);
+  if (sv.net && LOGO_SITE[sv.net]) return siteIcon(LOGO_SITE[sv.net]);
+  try { return siteIcon(new URL(sv.url).hostname.replace(/^www\./,"")); } catch(e){ return null; }
+}
 function realLogoUrls(s){
   if (!s || !realLogosOn()) return null;
-  const id = typeof baseId==="function" ? baseId(s) : s.id;
-  const one = k => RL[k] ? `https://image.tmdb.org/t/p/w92${RL[k]}` : null;
-  if (RL[id] && !BUNDLE_PARTS[id]) return [one(id)];
-  const parts = BUNDLE_PARTS[id] || [String(s.id||"").replace(/_ads$|@live$/,"")];
-  if (!parts.some(k=>RL[k])) return null;   // nothing real to show: keep the normal letter icon
-  return [...new Set(parts.map(k=>one(k) || letterLogoUrl(k)).filter(Boolean))];
+  const id = String((typeof baseId==="function" ? baseId(s) : s.id) || s.id || "").replace(/_ads$|@live$/,"");
+  let parts = BUNDLE_PARTS[id];
+  if (!parts && /^pk_/.test(id)) parts = ["peacock", "net:"+id.slice(3)];      // Peacock + NBC Sports regional add-on
+  if (!parts) parts = [id];
+  const urls = [...new Set(parts.map(k=>partLogoUrl(k) || letterLogoUrl(k)).filter(Boolean))];
+  return urls.length ? urls : null;
 }
 function realLogoUrl(s){ const u = realLogoUrls(s); return u ? u[0] : null; }
 function rlStyle(urls){
@@ -4020,7 +4356,7 @@ function planTab(plan, needs){
     const planName = s.plan ? (s.plan[S.ads] || s.plan.ads) : "";
     return `<div class="svc">${logo(s)}<div style="min-width:0"><h3>${esc(s.name)}</h3>
       <p class="small muted">${[planName, s.note].filter(Boolean).map(esc).join(" · ")}</p>${localLine(s)}
-      <div class="why">${s.own?`<span class="tag own">Already paying</span>`:""}${groups.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div>
+      <div class="why">${s.own?`<span class="tag own">${esc(ownLabel(s))}</span>`:""}${groups.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div>
       ${s.url?`<p class="small" style="margin-top:6px"><a href="${s.url}" target="_blank" rel="noopener" style="color:var(--accent)">Check price & sign up ↗</a></p>`:""}</div>
       <div class="price">${s.own?`<b>${money(s.listPrice)}</b><br><span class="small muted">already paying</span>`:`<b>${s.price?money(s.price):"Free"}</b>${s.price?`<br><span class="small muted">/mo</span>`:""}`}</div></div>`;
   }).join("") + otaNote(needs) + `</div>` + (plan.uncovered.length?`<div class="note" style="margin-top:10px"><b style="color:var(--warn)">Not available with these settings:</b> ${plan.uncovered.map(n=>esc(n.groupLabel+" – "+n.label)).join("; ")}</div>`:"");
@@ -4291,7 +4627,7 @@ function monthList(rot, dated, noGrid){
     const before = rot.months[first-1];
     const drop = paidIds(before).map(svcName);
     const span = gap.length>1 ? `${monthLabel(first,false)} – ${monthLabel(last,false)}` : monthLabel(first,false);
-    out.push(`<div class="mrow mbreak"><div class="mhead"><span class="mmonth">${span}</span><span class="mtotwrap"><span class="mono mtotal">$0</span>${ownedSvcs().length ? `<span class="mown">+ ${money(ownedMonthly())} you already pay</span>` : ""}</span></div>
+    out.push(`<div class="mrow mbreak"><div class="mhead"><span class="mmonth">${span}</span><span class="mtotwrap"><span class="mono mtotal">$0</span>${ownedMonthly()>0.005 ? `<span class="mown">+ ${money(ownedMonthly())} you already pay</span>` : ""}</span></div>
       <p class="small">Nothing to pay${gap.length>1?` for ${gap.length} months`:""}.${drop.length?` Cancel <b>${esc(andList(drop))}</b> before ${monthLabel(first,false)} starts.`:""}</p></div>`);
     gap = [];
   };
@@ -4374,7 +4710,7 @@ function monthList(rot, dated, noGrid){
     }).map(g=>{
       const s = g.s, sorted = g.items.sort((a,b)=>a.sort<b.sort?-1:1);
       const inPaid = s && paid.some(x=>x.id===s.id);
-      const cost = !s ? "" : g.carriedFrom && !inPaid ? `Paid in ${MONTH_NAMES[g.carriedFrom-1]}` : s.own ? `Already paying · ${money(s.listPrice)}` : s.price>0 ? money(s.price) : "Free";
+      const cost = !s ? "" : g.carriedFrom && !inPaid ? `Paid in ${MONTH_NAMES[g.carriedFrom-1]}` : s.own ? (s.perk ? `With ${s.perk}` : `Already paying · ${money(s.listPrice)}`) : s.price>0 ? money(s.price) : "Free";
       const isNew = s && i>0 && added.includes(s.id);
       const c = s && cmb.get(i+"|"+baseId(s));
       return `<div class="mgroup ${isNew?"isnew":""} ${c?"iscombo":""}"><div class="mghead"><span class="mgname">${miniLogo(s)}${esc(s?s.name:"Not available")}${isNew?`<span class="mnew">New</span>`:""}</span><span class="mono mgcost ${s&&s.own?"ownc":""}">${cost}</span></div>
@@ -4408,7 +4744,7 @@ function monthList(rot, dated, noGrid){
         <div class="mgline"><span class="mgchg">${chgHTML}</span>${forTxt?`<span class="mgpicks">${esc(forTxt)}</span>`:""}</div>
       </div>`;
     out.push(`<div class="mrow drop ${open?"open":""}" id="mcard-${i}" data-dropmonth="${p.m}">
-      <button class="mhead mtoggle" data-mtoggle="${i}" aria-expanded="${open}" aria-controls="mbody-${i}"><span class="mtitle"><span class="mmonth">${monthLabel(i,false)}</span><span class="mmetaline">${[...cmb.keys()].some(k=>k.startsWith(i+"|"))?`<span class="mchip">★ Combo</span>`:""}${meta}</span></span><span class="mtotwrap"><span class="mono mtotal">${money(p.total)}</span>${ownedSvcs().length ? `<span class="mown">+ ${money(ownedMonthly())} already paying</span>` : ""}</span><span class="mchev" aria-hidden="true"></span></button>
+      <button class="mhead mtoggle" data-mtoggle="${i}" aria-expanded="${open}" aria-controls="mbody-${i}"><span class="mtitle"><span class="mmonth">${monthLabel(i,false)}</span><span class="mmetaline">${[...cmb.keys()].some(k=>k.startsWith(i+"|"))?`<span class="mchip">★ Combo</span>`:""}${meta}</span></span><span class="mtotwrap"><span class="mono mtotal">${money(p.total)}</span>${ownedMonthly()>0.005 ? `<span class="mown">+ ${money(ownedMonthly())} already paying</span>` : ""}</span><span class="mchev" aria-hidden="true"></span></button>
       ${glance}
       <div class="mbody" id="mbody-${i}" ${open?"":"hidden"}>
       ${changes}
@@ -5683,7 +6019,7 @@ const fmtDay = d => d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function nowServices(P){
   const p0 = P.rot.months[0], out = new Map();
   [...p0.chosen, ...p0.binge].filter(s=>s.price>0 || s.own).forEach(s=>{ const id = baseId(s); if (!out.has(id)) out.set(id, {svc:svcById(id)||s, price:s.own?s.listPrice:s.price, own:!!s.own, inPlan:true}); });
-  ownedSvcs().forEach(s=>{ if (!out.has(s.id)) out.set(s.id, {svc:svcById(s.id)||s, price:s.listPrice, own:true, inPlan:false}); });
+  ownedSvcs().forEach(s=>{ if (!out.has(s.id)) out.set(s.id, {svc:svcById(s.id)||s, price:s.listPrice, own:true, inPlan:false, pricedSvc:s}); else if (out.get(s.id).own) out.get(s.id).pricedSvc = s; });
   Object.keys(S.subs||{}).filter(isActive).forEach(id=>{ if (!out.has(id) && svcById(id)) out.set(id, {svc:svcById(id), price:(P.svcs.find(s=>s.id===id)||svcById(id)).price||0, own:false, inPlan:false, extra:true}); });
   return [...out.values()];
 }
@@ -5695,10 +6031,15 @@ function upcoming(P){
   const nextCancel = {}; cancels.forEach(r=>{ const id = baseId(r.svc); if (!nextCancel[id]) nextCancel[id] = r.date; });
   return {cancels, subs, nextCancel};
 }
+/* v74 (Batch 7 items 2 and 5). Win-back offers seen when people start to cancel. Never promised: "may offer".
+   Checked Dec 13, 2026 (SmartTVs.org May/Jun 2026, PCWorld). The Saturday price report keeps these current. */
+const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months"};
+// services where cancelling keeps access until the paid month ends
+const KEEP_ACCESS = ["netflix","hulu","disney","hbomax","peacock","paramount","appletv"];
 function todoCard(P, now, up){
   const chip = (s, right, cls, attrs) => `<${attrs?"button":"span"} class="tdchip ${cls||""}" ${attrs||""}>${miniLogo(s)}<span class="tdn">${esc(SVC_SHORT[s.id]||s.name.replace(/\s*\(with ads\)$/,""))}</span>${right}</${attrs?"button":"span"}>`;
   const nowChips = now.map(x=>{
-    if (x.own) return chip(x.svc, `<small>Already paying</small>`, "own");
+    if (x.own) return chip(x.svc, `<small>${esc(ownLabel(x.pricedSvc))}</small>`, "own");
     const on = isActive(x.svc.id) || flexHave(x.svc.id);
     return chip(x.svc, on ? `<small class="ok">✓ Have it</small>` : `<small class="todo">Sign up</small>`, on?"on":"need", `data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(x.svc.name)}: ${on?"subscribed. Tap if you canceled":"not subscribed yet. Tap once you've signed up"}"`);
   }).join("");
@@ -5716,7 +6057,7 @@ function todoCard(P, now, up){
     return `<li class="tdneed">${logo(svc)}<div class="rvtxt"><b>${esc(svc.name.replace(/\s*\(with ads\)$/,""))} <span class="small muted mono">${money(x.price)}/mo</span></b>
       ${a && a.forWhat.length ? `<span class="small muted">${esc(a.forWhat.slice(0,2).join(", "))}${a.forWhat.length>2?` +${a.forWhat.length-2}`:""}</span>` : ""}${host ? `<a class="small" href="${esc(svc.url)}" target="_blank" rel="noopener">Open ${esc(host)} ↗</a>` : ""}</div>
       <button class="switch" role="switch" aria-checked="false" data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(svc.name)}: turn on once you've signed up"><span class="knob"></span></button></li>`; }).join("");
-  const haveChips = now.filter(x=>x.own || isActive(x.svc.id) || flexHave(x.svc.id)).map(x=>x.own ? chip(x.svc, `<small>Already paying</small>`, "own")
+  const haveChips = now.filter(x=>x.own || isActive(x.svc.id) || flexHave(x.svc.id)).map(x=>x.own ? chip(x.svc, `<small>${esc(ownLabel(x.pricedSvc))}</small>`, "own")
     : chip(x.svc, `<small class="ok">✓ Have it</small>`, "on", `data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(x.svc.name)}: subscribed. Tap if you canceled"`)).join("");
   /* v69 (Chris: "real quick look"): one slim row per thing to do today, then one muted "Next:" line. */
   const monthName = monthLong(P.rot.months[0].m), today0 = +todayLocal();
@@ -5728,7 +6069,7 @@ function todoCard(P, now, up){
     return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(svc)}</b><span class="mono muted">${money(x.price)}</span></span>${goLink(svc)}
       <button class="switch" role="switch" aria-checked="false" data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(svc.name)}: sign up, then turn this on"><span class="knob"></span></button></li>`; });
   const cutRows = dueCut.map(r=>{ const id = baseId(r.svc), svc = svcById(id) || r.svc;
-    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b><span class="muted">cancel ${days(r.date)==="today"?"today":"by "+fmtDay(r.date)}</span></span>${goLink(svc)}
+    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b><span class="muted">cancel ${days(r.date)==="today"?"today":"by "+fmtDay(r.date)}</span>${SAVE_OFFERS[id]?`<span class="tddeal">Ask for a deal first: ${esc(SAVE_OFFERS[id])}</span>`:""}</span>${goLink(svc)}
       <button class="switch on" role="switch" aria-checked="true" data-subtoggle="${esc(id)}" aria-label="${esc(svc.name)}: still subscribed. Turn off once you've canceled"><span class="knob"></span></button></li>`; });
   const nDo = signRows.length + cutRows.length;
   const nextAll = [...subs.map(r=>({r, k:"add"})), ...cancels.filter(r=>!dueCut.includes(r)).map(r=>({r, k:"cut"}))].sort((a,b)=>a.r.date-b.r.date);
@@ -5736,11 +6077,14 @@ function todoCard(P, now, up){
   const nextAria = nextAll.slice(0,3).map(x=>`${x.k==="add"?"sign up for":"cancel"} ${x.r.svc.name} ${fmtDay(x.r.date)}`).join(", ");
   const nextLine = `<button class="tdnext" data-nav="plan" aria-label="${esc(nextAll.length?"Next: "+nextAria+". Open the full schedule":"Open the full schedule")}">${nextAll.length?`<span class="tdnl">Next</span>${nextItems}${nextAll.length>3?`<span class="tdnmore">+${nextAll.length-3}</span>`:""}`:`<span class="tdnl">Full schedule</span>`}<span class="tdnarr" aria-hidden="true">›</span></button>`;
   const firstTime = !Object.keys(S.subs||{}).length;
-  const body = nDo ? `<ul class="tdqs">${signRows.join("")}${cutRows.join("")}</ul>${firstTime && signRows.length?`<p class="tdhint">Turn it on once you've signed up.</p>`:""}`
+  const keepTip = now.some(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && KEEP_ACCESS.includes(baseId(x.svc)));
+  const gameRows = gameTodayRows(P);
+  const body = nDo ? `<ul class="tdqs">${signRows.join("")}${cutRows.join("")}</ul>${firstTime && signRows.length?`<p class="tdhint">Turn it on once you've signed up.</p>`:""}${keepTip?`<p class="tdhint tdkeep">Tip: cancel right after you sign up. You keep watching until the month you paid for ends.</p>`:""}`
     : !now.length ? "" : `<details class="tddone"><summary><span class="tdok">✓</span> All set for ${esc(monthName)}</summary><div class="tdchips">${haveChips}</div></details>`;
   return `<section class="card todo">
     <div class="tdhead"><h2>${nDo ? "To do" : now.length ? "" : `<span class="tdok">✓</span> Nothing to pay in ${esc(monthName)}`}</h2>${nDo?`<span class="tdbadge">${nDo} today</span>`:""}</div>
     ${body}
+    ${gameRows ? `<ul class="tdqs tdgames" aria-label="Games today">${gameRows}</ul>` : ""}
     ${nextLine}
   </section>`;
 }
@@ -5771,8 +6115,8 @@ function watchGuide(P, now, up){
     return tile(t, tag); }).join("");
   const extraTiles = extra.map(t=>{ const m = plannedFor(t.id);
     return tile(t, m && m!==p0m.m ? `<span class="wtag2 later">For ${MONTH_NAMES[m-1].slice(0,3)}</span>` : ""); }).join("");
-  const moreList = TITLES.filter(t=>!S.titles.includes(t.id) && !isDone(t.id) && onNow(t).length).slice(0, 16);
-  const more = moreList.map(t=>tile(t)).join("");
+  const moreList = [];
+  // v74 (Batch 7 item 8): "Also on your services" left Home; browsing lives in the Watch tab
   if (tmdbOk){ const art = [...mine, ...moreList]; setTimeout(()=>{ queuePosters(art.filter(t=>!t.tmdbId)); queueRatings(art); }, 0); }
   // later in your plan: picks that aren't on anything you have now
   const later = S.titles.map(titleById).filter(t=>t && !isDone(t.id) && !(t.svc||[]).some(x=>toks.has(x))).map(t=>{
@@ -5800,7 +6144,6 @@ function watchGuide(P, now, up){
     ${(games.length || season.length) && homeSvc==="all" ? `<div class="hsec"><h3>Sports coming up</h3>
       ${games.length?`<ul class="hgames">${games.join("")}</ul>`:""}
       ${season.length?`<p class="small muted">All month: ${esc(season.join(" · "))}</p>`:""}</div>` : ""}
-    ${more ? `<div class="hsec"><h3>Also on your services</h3>${rail("more", more)}</div>` : ""}
     ${later.length && homeSvc==="all" ? `<div class="hsec hlater"><h3>Coming up in your plan</h3><ul>${later.map(x=>`<li><b>${esc(x.t.title)}</b><span>${MONTH_NAMES[x.m-1]}</span></li>`).join("")}</ul></div>` : ""}
     <button class="btn wide-btn" data-nav="watch">Browse everything on your services</button>
   </section>`;
@@ -5827,7 +6170,7 @@ function viewDashboard(){
   const first = !!(S.firstRun && hasPicks);
   const p0 = P.rot.months[0];
   const hello = `<section class="dhello fade"><h1>${first?`Plan saved, ${esc(firstName())}`:`Hi, ${esc(firstName())}`}</h1>
-    ${hasPicks?`<p class="muted">${esc(monthName)} · <b class="mono" style="color:var(--ink)">${money(p0.total)}</b> this month${ownedSvcs().length?` + ${money(ownedMonthly())} you already pay`:""}</p>`:`<p class="muted">Add the shows, movies and teams you watch and we'll work out the cheapest way to watch them.</p>`}</section>`;
+    ${hasPicks?`<p class="muted">${esc(monthName)} · <b class="mono" style="color:var(--ink)">${money(p0.total)}</b> this month${ownedMonthly()>0.005?` + ${money(ownedMonthly())} you already pay`:""}</p>`:`<p class="muted">Add the shows, movies and teams you watch and we'll work out the cheapest way to watch them.</p>`}</section>`;
   if (!hasPicks) return hello + `<div class="card dempty"><p>Nothing picked yet.</p><div class="row"><button class="btn primary" data-nav="shows">Add shows & movies</button><button class="btn" data-nav="sports">Add sports</button></div></div>`;
   const nowS = nowServices(P), up = upcoming(P);
   if (first) setTimeout(()=>{ S.firstRun = false; save(); }, 0);   // "Plan saved" greets you once; after that it's "Hi"
@@ -6624,9 +6967,9 @@ function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its 
   const flexDrop = S.ownMode==="flex" ? (S.own||[]).filter(id=>!inP0(id)).map(svcById).filter(Boolean) : [];
   const list = rotate
     ? `<div class="rvsection">
-        <div class="rvlisthead"><${H}>${needN ? `Sign up for ${needN===1 ? "this service" : `these ${needN} services`} in ${esc(monthName)}` : acts.length ? `Your ${svcWord(acts.length)} for ${esc(monthName)}` : `Nothing to sign up for in ${esc(monthName)}`}</${H}><span class="rvmtotal">${monthName} total <b class="num">${money(p0.total)}</b>${ownedSvcs().length ? `<span class="mown">plus ${money(ownedMonthly())} you already pay</span>` : ""}</span></div>
+        <div class="rvlisthead"><${H}>${needN ? `Sign up for ${needN===1 ? "this service" : `these ${needN} services`} in ${esc(monthName)}` : acts.length ? `Your ${svcWord(acts.length)} for ${esc(monthName)}` : `Nothing to sign up for in ${esc(monthName)}`}</${H}><span class="rvmtotal">${monthName} total <b class="num">${money(p0.total)}</b>${ownedMonthly()>0.005 ? `<span class="mown">plus ${money(ownedMonthly())} you already pay</span>` : ""}</span></div>
         ${flexDrop.length ? `<div class="rvcancelnow"><b>Cancel today:</b> ${flexDrop.map(s=>esc(s.name)).join(", ")}. You don't need ${flexDrop.length===1?"it":"them"} in ${esc(monthName)}, and we'll tell you when to sign up again.</div>` : ""}
-        <p class="muted small">${acts.length ? `This is all you pay for this month${ownedSvcs().length ? `, plus ${money(ownedMonthly())} for what you already pay` : ""}. Each card says what the service is for, when to sign up and when to cancel.` : `Nothing you picked needs a new service this month.${firstPaid ? ` Your first payment is in ${monthLong(firstPaid.m)}.` : ""}`}</p>
+        <p class="muted small">${acts.length ? `This is all you pay for this month${ownedMonthly()>0.005 ? `, plus ${money(ownedMonthly())} for what you already pay` : ""}. Each card says what the service is for, when to sign up and when to cancel.` : `Nothing you picked needs a new service this month.${firstPaid ? ` Your first payment is in ${monthLong(firstPaid.m)}.` : ""}`}</p>
         ${acts.length ? `<div class="rvlist">${acts.map(card).join("")}</div>` : ""}
       </div>`
     : `<div class="rvsection"><div class="rvlisthead"><${H}>What you pay for every month</${H}><span class="rvmtotal">Monthly total <b class="num">${money(main.cost)}</b></span></div>
