@@ -1683,12 +1683,12 @@ body.qstep main{padding-bottom:12px}
 .qdots i{transition:background-color .25s ease,opacity .25s ease}
 @media (prefers-reduced-motion: reduce){ .qbody.qout-l,.qbody.qout-r,.qbody.qin-r,.qbody.qin-l{animation:none} }
 /* v71 real logos (testing mode only) */
-.logo.rlogo,.mlogo.rlogo{background-color:#fff !important;background-size:cover;background-position:center;color:transparent}
+.logo.rlogo,.mlogo.rlogo{background-color:transparent !important;box-shadow:none;background-size:cover;background-position:center;color:transparent}
 .pptm{position:relative;overflow:hidden}
-.pptm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
+.pptm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface, #16202a);padding:1px}
 /* v72 real logos everywhere + bundles */
 .rtiny{display:inline-flex;flex:none;vertical-align:-3px}
-.rtiny b,.rdotlogo b{display:block;width:14px;height:14px;border-radius:3px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.rtiny b,.rdotlogo b{display:block;width:14px;height:14px;border-radius:3px;background:transparent center/contain no-repeat}
 .rtiny b+b,.rdotlogo b+b{margin-left:-4px;box-shadow:0 0 0 1.5px rgba(10,14,18,.9)}
 .rdotlogo{display:inline-flex !important;flex:none;width:auto !important;height:auto !important;background:none !important;border-radius:0 !important;box-shadow:none !important;vertical-align:-3px}
 .filter .rdotlogo,.wsvcs .rdotlogo{margin-right:7px}
@@ -1699,8 +1699,8 @@ body.qstep main{padding-bottom:12px}
 .pbadge.pbonly{padding:2px}
 .wbadge2 .rtiny{margin-left:-2px}
 .tsbadge{position:relative;overflow:hidden}
-.tsbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
-.lgpickname b img{width:18px;height:18px;object-fit:contain;background:#fff;border-radius:4px;padding:1px;vertical-align:-4px;margin-right:5px}
+.tsbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface, #16202a);padding:1px}
+.lgpickname b img{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:5px}
 </style>
 
 <div class="top">
@@ -3871,7 +3871,7 @@ async function loadRealLogos(force){
 }
 /* bundles show every service in them (Chris, Dec 13): two logos side by side, three as a triangle */
 const BUNDLE_PARTS = {b_dh:["disney","hulu"], b_trio:["disney","hulu","espn"], b_dhe:["disney","hulu","espn"], b_dhm:["disney","hulu","hbomax"], b_espnfox:["espn","foxone"],
-  yttv_st:["yttv"], hululive:["hulu"], sling_ob:["sling_o","sling_b"], espnselect:["espn"]};
+  yttv_st:["yttv","sundayticket"], hululive:["hulu"], sling_ob:["sling_o","sling_b"], espnselect:["espn"]};
 /* a letter tile as an image, for a bundle part that has no real logo (keeps every part visible) */
 function letterLogoUrl(k){
   const sv = SERVICES.find(x=>x.id===k); if (!sv) return null;
@@ -3879,14 +3879,29 @@ function letterLogoUrl(k){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${sv.color}"/><text x="20" y="26" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">${t}</text></svg>`;
   return "data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g,"%27");
 }
+/* services TMDB has no logo for (local sports networks, league passes, Fox One) use their website's icon */
+const LOGO_SITE = {nesn:"nesn.com", snp:"sportsnetpittsburgh.com", schn:"spacecityhomenetwork.com", chsn:"chsn.com", altitude:"altitudesports.com",
+  monumental:"monumentalsportsnetwork.com", msg:"msgnetworks.com", yes:"yesnetwork.com", sny:"sny.tv", masn:"masnsports.com", snla:"spectrumsportsnetla.com",
+  spectrum:"spectrumsportsnet.com", marquee:"marqueesportsnetwork.com", dsn:"mlb.com", rsn_tex:"victoryplus.com", kings:"dazn.com",
+  nbcs_bos:"nbcsportsboston.com", nbcs_phi:"nbcsportsphiladelphia.com", nbcs_ba:"nbcsportsbayarea.com", nbcs_ca:"nbcsportsbayarea.com",
+  sundayticket:"nfl.com", nbalp:"nba.com", mlbtv:"mlb.com", mlblocal:"mlb.com", mlbboth:"mlb.com", foxone:"foxone.com"};
+const siteIcon = d => d ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128` : null;
+function partLogoUrl(k){
+  if (RL[k]) return `https://image.tmdb.org/t/p/w92${RL[k]}`;
+  if (k.startsWith("net:")) return siteIcon(LOGO_SITE[k.slice(4)]);
+  const sv = SERVICES.find(x=>x.id===k); if (!sv || sv.kind==="free" || sv.kind==="league") return null;
+  if (LOGO_SITE[k]) return siteIcon(LOGO_SITE[k]);
+  if (sv.net && LOGO_SITE[sv.net]) return siteIcon(LOGO_SITE[sv.net]);
+  try { return siteIcon(new URL(sv.url).hostname.replace(/^www\./,"")); } catch(e){ return null; }
+}
 function realLogoUrls(s){
   if (!s || !realLogosOn()) return null;
-  const id = typeof baseId==="function" ? baseId(s) : s.id;
-  const one = k => RL[k] ? `https://image.tmdb.org/t/p/w92${RL[k]}` : null;
-  if (RL[id] && !BUNDLE_PARTS[id]) return [one(id)];
-  const parts = BUNDLE_PARTS[id] || [String(s.id||"").replace(/_ads$|@live$/,"")];
-  if (!parts.some(k=>RL[k])) return null;   // nothing real to show: keep the normal letter icon
-  return [...new Set(parts.map(k=>one(k) || letterLogoUrl(k)).filter(Boolean))];
+  const id = String((typeof baseId==="function" ? baseId(s) : s.id) || s.id || "").replace(/_ads$|@live$/,"");
+  let parts = BUNDLE_PARTS[id];
+  if (!parts && /^pk_/.test(id)) parts = ["peacock", "net:"+id.slice(3)];      // Peacock + NBC Sports regional add-on
+  if (!parts) parts = [id];
+  const urls = [...new Set(parts.map(k=>partLogoUrl(k) || letterLogoUrl(k)).filter(Boolean))];
+  return urls.length ? urls : null;
 }
 function realLogoUrl(s){ const u = realLogoUrls(s); return u ? u[0] : null; }
 function rlStyle(urls){
