@@ -17,12 +17,12 @@ if m: (out/"icon-180.png").write_bytes(base64.b64decode(m.group(1)))
   "name":"Media Math","short_name":"Media Math","start_url":"./","scope":"./",
   "display":"standalone","background_color":"#0d1418","theme_color":"#0d1418",
   "icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]}, indent=1))
-(out/"sw.js").write_text(f"""// Media Math v{ver}: network first, cached copy when offline
+(out/"sw.js").write_text(f"""// Media Math v{ver}: always fetch fresh (skip the browser cache), saved copy only when offline
 const C='mm-v{ver}';
 self.addEventListener('install',e=>{{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.webmanifest','./icon-180.png'])))}});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-e.respondWith(fetch(e.request).then(r=>{{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}}).catch(()=>caches.match(e.request)))}});
+e.respondWith(fetch(e.request,{{cache:'no-store'}}).then(r=>{{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}}).catch(()=>caches.match(e.request)))}});
 """)
 extra = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="robots" content="noindex,nofollow">\n'
          '<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>\n')
