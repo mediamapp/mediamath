@@ -2355,7 +2355,11 @@ function buildNeeds(S){
       // Follow my team: only the national games my team plays in, plus its local games
       if (lid==="nfl" && mine.some(t=>isInMarket(t,S))){
         // in-market Sunday afternoon games air on local CBS or FOX
-        lg.needs.filter(n=>n.id==="cbs"||n.id==="fox").forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday games`, mteam: mine.length===1 ? mine[0].id : null}));
+        /* v79 (Chris, Dec 14: Fox One $20/mo was added for a few Patriots games). Sunday afternoon games go to
+           the visiting team's conference network: an AFC team's games are mostly on CBS, an NFC team's on FOX.
+           Plan only on your team's network; the few on the other one are extras shown on the game row. */
+        const nets = new Set(mine.filter(t=>isInMarket(t,S)).map(t=>NFL_AFC.includes(t.code) ? "cbs" : "fox"));
+        lg.needs.filter(n=>nets.has(n.id)).forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday games`, mteam: mine.length===1 ? mine[0].id : null}));
       }
       needs.push(...teamGameNeeds(lid, mine, S));
     } else if ((!mine.length || TRACK_LEAGUES.includes(lid)) && leagueMainNeed(lg)){
@@ -2410,6 +2414,7 @@ function isFollowing(lid, S){ return canFollow(lid); }   // "whole league" was d
    they're additional games not default". Every league plans on ONE main service. Games on other channels show on
    your team's game rows with what adding them costs. WNBA: Prime Video (30 national games in 2026; ION's 50 are free
    over the air). College: ESPN carries the most. WWE: Raw on Netflix; Premium Live Events on ESPN are extra. */
+const NFL_AFC = ["BAL","BUF","CIN","CLE","DEN","HOU","IND","JAX","KC","LV","LAC","MIA","NE","NYJ","PIT","TEN"];
 const LEAGUE_MAIN = {nfl:"cbs", nba:"oom", mlb:"oom", nhl:"oom", epl:"pea", wnba:"prime", cfb:"espn", cbb:"espn", mls:"all", f1:"all", ufc:"all", wwe:"raw"};
 function leagueMainNeed(lg){
   const m = LEAGUE_MAIN[lg.id]; if (!m) return null;
