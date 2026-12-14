@@ -33,6 +33,9 @@
   color-scheme:dark;
 }
 html{background:var(--bg);scroll-padding-top:calc(72px + env(safe-area-inset-top,0px));scroll-padding-bottom:100px}
+/* v77 (Batch 12): iOS home-screen apps measure 100% without the status bar, so short pages left a gap under the tab bar */
+@media (display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}body.shell{min-height:100%}}
+.tdgo{text-decoration:none!important}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -770,7 +773,18 @@ body.dragging .drop{background:rgba(242,178,76,.06)}
 .wtools{display:grid;gap:12px;margin-bottom:6px}
 #wcount:empty{display:none}
 .wrow2{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.wrow2 .wedit{margin-left:auto}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}
+.wchips .filter{display:inline-flex;align-items:center;min-height:36px}
+.wchips .wedit{gap:6px}
+.wrow2{flex-wrap:nowrap;justify-content:space-between;gap:10px}
+.seg.wtype{grid-auto-columns:auto}
+.seg.wtype button{padding:8px 14px}
+.wfbtn{display:inline-flex;align-items:center;gap:7px;flex:none;white-space:nowrap;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.wfbtn.on{border-color:var(--accent);color:var(--accent)}
+.wfcount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.75rem}
+.maxsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wfline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.seg.wsortseg{grid-auto-columns:auto}
 .wsels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (min-width:900px){.wsels{grid-template-columns:repeat(3,minmax(0,220px))}}
 .wsel{display:grid;gap:4px;min-width:0}
@@ -1370,6 +1384,16 @@ button.tdchip:focus-visible{outline:2px solid var(--accent)}
 .tdqn{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.95rem}
 .tdqn > span{font-size:.82rem}
 .tdgo{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--accent);text-decoration:none;font-weight:800;border:1px solid var(--line)}
+.tdact{flex:none;font-size:.8rem;font-weight:700}
+.tdact.add{color:var(--accent)}
+.tdact.cut{color:var(--warn,#e0803a)}
+.tdcirc{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);background:none;cursor:pointer;padding:0;display:grid;place-items:center;position:relative}
+.tdcirc::after{content:"";position:absolute;inset:-7px}
+.tdcirc.ticked{background:var(--accent);border-color:var(--accent)}
+.tdcirc.ticked::before{content:"✓";color:var(--accent-ink);font-weight:900;font-size:.9rem}
+.tdq.leaving{transition:opacity .25s,transform .25s;opacity:0;transform:translateX(12px)}
+.tdmore{all:unset;box-sizing:border-box;cursor:pointer;font-size:.82rem;font-weight:700;color:var(--accent);padding:4px 2px;min-height:32px}
+.tdmore:focus-visible{outline:2px solid var(--accent);border-radius:6px}
 .tdhint{margin:-2px 0 0;font-size:.74rem;color:var(--muted)}
 .tdnext{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);min-height:32px;padding-top:2px}
 .tdnext:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -1444,6 +1468,8 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .mcombo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;font-weight:700;color:var(--accent)}
 .mcombo .cbtag{font-size:.64rem;padding:2px 7px}
 .mcombo .cbsave{margin-left:0;font-size:.72rem}
+.cbpicks{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.cbpicksbig b{color:var(--accent)}
 .mchip{font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-left:6px;vertical-align:middle;white-space:nowrap}
 .rvcard.iscombo{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
 .rvcard .cbtag{margin-left:6px;vertical-align:middle;font-size:.62rem;padding:2px 7px}
@@ -1704,6 +1730,9 @@ body.qstep main{padding-bottom:12px}
 
 /* ---- v74: Your games (Sports tab) ---- */
 .gamespage .gsub{margin:-4px 0 10px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gedit{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px}
+.gedit svg{width:16px;height:16px}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .gchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font:600 .85rem var(--f-body);cursor:pointer;min-height:36px}
 .gchip:first-child{padding:4px 14px}
@@ -1783,6 +1812,81 @@ button.gadd{cursor:pointer;min-height:30px}
 button.tdchip:hover{border-color:var(--accent)}
 main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--accent)}
 }
+
+/* v77 (Chris, Dec 14): no plain underlined links anywhere. Every text action is a themed pill. */
+.linkish,main a:not(.btn):not(.tdgo),.sheet a:not(.btn){display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--accent);font:inherit;font-size:.86rem;font-weight:700;line-height:1.2;text-decoration:none!important;cursor:pointer;text-align:left;width:auto;white-space:normal}
+.linkish.small{font-size:.82rem;min-height:32px;padding:4px 12px}
+.linkish svg,main a:not(.btn) svg,.sheet a:not(.btn) svg{width:15px;height:15px;flex:none}
+.linkish:hover,main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration:none!important;border-color:var(--accent)}
+.cal .subrow .linkish,.catchrow .linkish{color:var(--ink);font-weight:600}
+.msnav .linkish{font-size:.9rem}
+.wsave .linkish{justify-self:start}
+.lgteam .linkish{all:unset;cursor:pointer;font-size:.85rem;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:7px 14px;white-space:nowrap}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px}
+/* one-screen Home (v77) */
+.hrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r,16px);background:var(--surface);min-height:56px}
+.hrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hrowtxt{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.92rem}
+.hrowtxt .muted{font-size:.8rem}
+.hrowarr{color:var(--muted);font-size:1.1rem;flex:none}
+.hcbps{display:flex;flex:none}
+.hcbp{width:28px;height:42px;border-radius:5px;overflow:hidden;background:var(--surface-2);display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
+.hcbp + .hcbp{margin-left:-8px}
+.hcbp img,.hcbp .ph{width:100%;height:100%;object-fit:cover}
+.hcbrow .cbtag{flex:none}
+.hpicks{padding:12px 14px;display:grid;gap:10px}
+.hphead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hphead h2{font-size:1.05rem;margin:0}
+.hptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px}
+.hptile{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--surface-2);display:grid;place-items:center}
+.hptile img,.hptile .ph{width:100%;height:100%;object-fit:cover}
+.hptile:focus-visible{outline:2px solid var(--accent)}
+.hptile .pfall,.hcbp .pfall{font-size:.55rem;word-break:break-word;padding:4px;text-align:center;line-height:1.15;overflow:hidden}
+.hpmore{border:1.5px dashed var(--line);background:none;font-weight:800;color:var(--muted);font-size:1.1rem}
+.home1{display:flex;flex-direction:column;gap:12px;min-width:0}
+.home1 .dhello h1{font-size:clamp(1.9rem,5vw,2.6rem)}
+.home1 .dhello p{margin-top:4px}
+.home1 .dhello{margin-bottom:2px}
+.hcbstar{color:var(--accent)}
+.hptiles{display:flex;gap:8px;max-width:none}
+.hptile{width:54px;flex:none}
+.hpicks{gap:8px;padding:10px 14px}
+.hphead{min-height:32px}
+.hpone{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hpone h2{font-size:1rem;margin:0;flex:1 1 100%}
+.hpone .hptiles{flex:1}
+.hpone .hptile{width:44px}
+.hgrow .tmark{flex:none}
+.hgrow.miss{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+/* History v77 */
+.hrecap{padding:14px 16px;display:grid;gap:8px}
+.hrstats{display:flex;gap:10px}
+.hrstats > div{flex:1;display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.hrstats b{font-size:1.35rem;display:flex;align-items:baseline;gap:3px}
+.hrstats span{font-size:.75rem;color:var(--muted)}
+.hrstats .hrstar{color:var(--accent);font-size:.95rem}
+.hrateq,.hrecs{padding:14px 16px;display:grid;gap:10px}
+.hrateq h2,.hrecs h2,.hfavs h2,.hmhead h2{font-size:1.05rem;margin:0}
+.hrateq ul,.hrecs ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hrateq li,.hrecs li{display:flex;align-items:center;gap:12px;min-width:0}
+.hqp{all:unset;cursor:pointer;flex:none;width:36px;height:54px;border-radius:6px;overflow:hidden;background:var(--surface-2);display:grid;place-items:center}
+.hqp img{width:100%;height:100%;object-fit:cover}
+.hqp .pfall{font-size:.5rem;padding:2px;text-align:center}
+.hqt{flex:1;min-width:0;font-size:.92rem}
+.hrect{flex:1;min-width:0;display:grid;gap:2px;font-size:.92rem}
+.hfree{color:var(--accent);font-weight:700}
+.hfavs{display:grid;gap:10px}
+.hftiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:440px}
+.hfav{position:relative}
+.hftiles .hptile{width:auto}
+.hfr{position:absolute;right:4px;bottom:4px;background:rgba(10,14,18,.82);color:#fff;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 5px}
+.hmonth{display:grid;gap:12px}
+.hmhead{display:flex;align-items:center;gap:10px}
+.hmlogos{display:inline-flex;gap:4px;margin-left:auto}
+.hmhead .small{min-width:1.5em;text-align:right}
+.hyrrow .hyrico{width:28px;height:28px;display:grid;place-items:center;color:var(--accent)}
+.hyrrow .hyrico svg{width:22px;height:22px;fill:currentColor}
+.hysave{margin:4px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 </style>
 
 <div class="top">
@@ -1819,11 +1923,11 @@ const SERVICES = [
   {id:"peacock",  name:"Peacock",            kind:"stream", ads:12.99, noads:19.99, color:"#20222a", tokens:["peacock","nbc"], plan:{ads:"Premium",noads:"Premium Plus"}, note:"Premium or higher needed for live sports", url:"https://www.peacocktv.com"},
   {id:"paramount",name:"Paramount+",         kind:"stream", ads:8.99,  noads:13.99, color:"#0b4fd6", tokens:["paramount","cbs"], plan:{ads:"Essential",noads:"Premium"}, note:"Streams NFL, college & UFC on CBS", url:"https://www.paramountplus.com"},
   {id:"appletv",  name:"Apple TV",           kind:"stream", ads:14.99, noads:14.99, color:"#4a4a4f", tokens:["appletv","mls","f1"], plan:{ads:"Monthly",noads:"Monthly"}, note:"Now includes every MLS match and F1", url:"https://tv.apple.com"},
-  {id:"prime",    name:"Prime Video",        kind:"stream", ads:8.99,  noads:13.98, color:"#0f79af", tokens:["prime"], plan:{ads:"Standalone (ads)",noads:"Standalone + ad-free"}, note:"Also included with an Amazon Prime membership", url:"https://www.amazon.com/primevideo"},
+  {id:"prime",    name:"Prime Video",        kind:"stream", ads:8.99,  noads:13.98, color:"#0f79af", tokens:["prime"], plan:{ads:"Standalone (ads)",noads:"Standalone + ad-free"}, note:"Also included with an Amazon Prime membership", url:"https://www.primevideo.com"},
   {id:"crunchyroll",name:"Crunchyroll",     kind:"stream", ads:9.99,  noads:9.99,  color:"#f47521", tokens:["crunchyroll"], plan:{ads:"Fan",noads:"Fan"}, note:"Anime. Every plan is ad-free; Mega Fan ($13.99) adds 4 streams and downloads", url:"https://www.crunchyroll.com"},
   {id:"espnselect",name:"ESPN Select",       kind:"sports", ads:13.99, noads:13.99, color:"#b8141f", tokens:["espnselect"], plan:{ads:"Select",noads:"Select"}, note:"Former ESPN+; includes NHL out-of-market games", url:"https://www.espn.com"},
   {id:"espn",     name:"ESPN Unlimited",     kind:"sports", ads:31.99, noads:31.99, color:"#d0121b", tokens:["espn","espnselect"], plan:{ads:"Unlimited",noads:"Unlimited"}, note:"All ESPN networks + ESPN on ABC", url:"https://www.espn.com"},
-  {id:"foxone",   name:"Fox One",            kind:"sports", ads:19.99, noads:19.99, color:"#00205b", tokens:["fox","fs1"], plan:{ads:"Monthly",noads:"Monthly"}, note:"FOX, FS1, FS2, Big Ten Network", url:"https://www.foxone.com"},
+  {id:"foxone",   name:"Fox One",            kind:"sports", ads:19.99, noads:19.99, color:"#00205b", tokens:["fox","fs1"], plan:{ads:"Monthly",noads:"Monthly"}, note:"FOX, FS1, FS2, Big Ten Network", url:"https://www.fox.com/mlp/fox-one"},
 
   // --- Bundles
   {id:"b_dh",    name:"Disney+ & Hulu",                  kind:"bundle", ads:12.99, noads:21.99, color:"#1b5f8f", tokens:["disney","hulu"], plan:{ads:"Duo Basic",noads:"Duo Premium"}, url:"https://www.disneyplus.com"},
@@ -1833,25 +1937,25 @@ const SERVICES = [
   {id:"b_espnfox",name:"ESPN Unlimited + Fox One",       kind:"bundle", ads:39.99, noads:39.99, color:"#5a1530", tokens:["espn","espnselect","fox","fs1"], url:"https://www.espn.com"},
 
   // --- Live TV (replaces cable). Prices are base plans before taxes / regional sports fees.
-  {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
-  {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
-  {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espnselect","fs1","tnt","usa","nflnet","hulu","disney"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
+  {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
+  {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket","nflhome"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
+  {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espn","espnselect","fs1","tnt","usa","nflnet","hulu","disney","nflhome"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
   {id:"sling_o", name:"Sling Orange",         kind:"live", ads:45.99, noads:45.99, color:"#e8701a", tokens:["espn","tnt"], note:"ESPN, TNT, TBS. No local channels", url:"https://www.sling.com"},
   {id:"sling_b", name:"Sling Blue",           kind:"live", ads:45.99, noads:45.99, color:"#1a6fe8", tokens:["fs1","usa","nflnet"], note:"FS1, USA, NFL Network", url:"https://www.sling.com"},
   {id:"sling_ob",name:"Sling Orange + Blue",  kind:"live", ads:60.99, noads:60.99, color:"#e8701a", tokens:["espn","tnt","fs1","usa","nflnet"], url:"https://www.sling.com"},
-  {id:"fubo",    name:"Fubo Pro",             kind:"live", ads:88.99, noads:88.99, color:"#e0503a", tokens:["cbs","fox","nbc","abc","espn","fs1","usa","nflnet","disney","hulu","espnselect"], note:"Includes Disney+, Hulu, ESPN Unlimited and Fox One. No TNT/TBS", url:"https://www.fubo.tv"},
-  {id:"dtv",     name:"DirecTV Stream Choice",kind:"live", ads:99.99, noads:99.99, color:"#0b5aa6", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet"], note:"Carries the most regional sports networks (RSNs). Plus a regional sports fee in most areas (about $16)", url:"https://streamtv.directv.com"},
+  {id:"fubo",    name:"Fubo Pro",             kind:"live", ads:88.99, noads:88.99, color:"#e0503a", tokens:["cbs","fox","nbc","abc","espn","fs1","usa","nflnet","disney","hulu","espnselect","nflhome"], note:"Includes Disney+, Hulu, ESPN Unlimited and Fox One. No TNT/TBS", url:"https://www.fubo.tv"},
+  {id:"dtv",     name:"DirecTV Stream Choice",kind:"live", ads:99.99, noads:99.99, color:"#0b5aa6", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], note:"Carries the most regional sports networks (RSNs). Plus a regional sports fee in most areas (about $16)", url:"https://www.directv.com/stream/"},
 
   // --- League passes & local sports
   {id:"sundayticket",name:"NFL Sunday Ticket (standalone)", kind:"pass", ads:60, noads:60, color:"#013369", tokens:["sundayticket"], plan:{ads:"$480/season, 8 payments"}, note:"Out-of-market Sunday games. Big discounts for new users & students", url:"https://tv.youtube.com/learn/nflsundayticket/"},
   {id:"nbalp",   name:"NBA League Pass",      kind:"pass", ads:16.99, noads:24.99, color:"#c9082a", tokens:["nbalp"], plan:{ads:"Standard",noads:"Premium"}, note:"Out-of-market games only", url:"https://www.nba.com/watch/league-pass-stream"},
-  {id:"mlbtv",   name:"MLB.TV",               kind:"pass", ads:30, noads:30, color:"#0a2a66", tokens:["mlbtv"], plan:{ads:"Monthly ($150/season)"}, note:"Out-of-market games. Also sold in the ESPN app", url:"https://www.mlb.com/live-stream-games"},
-  {id:"mlblocal",name:"MLB local team package",kind:"pass", ads:20, noads:20, color:"#0a2a66", tokens:["mlblocal"], plan:{ads:"Monthly ($100/season)"}, note:"In-market streaming for teams whose games MLB/ESPN produce", url:"https://www.mlb.com/live-stream-games"},
-  {id:"mlbboth", name:"MLB.TV + local team",  kind:"pass", ads:40, noads:40, color:"#0a2a66", tokens:["mlbtv","mlblocal"], url:"https://www.mlb.com/live-stream-games"},
+  {id:"mlbtv",   name:"MLB.TV",               kind:"pass", ads:30, noads:30, color:"#0a2a66", tokens:["mlbtv"], plan:{ads:"Monthly ($150/season)"}, note:"Out-of-market games. Also sold in the ESPN app", url:"https://www.mlb.com/live-stream-games/subscribe"},
+  {id:"mlblocal",name:"MLB local team package",kind:"pass", ads:20, noads:20, color:"#0a2a66", tokens:["mlblocal"], plan:{ads:"Monthly ($100/season)"}, note:"In-market streaming for teams whose games MLB/ESPN produce", url:"https://www.mlb.com/live-stream-games/subscribe"},
+  {id:"mlbboth", name:"MLB.TV + local team",  kind:"pass", ads:40, noads:40, color:"#0a2a66", tokens:["mlbtv","mlblocal"], url:"https://www.mlb.com/live-stream-games/subscribe"},
 
   // --- Free
-  {id:"antenna", name:"TV antenna (free over-the-air)", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["cbs","fox","nbc","abc"], onlyIf:"antenna", note:"One-time ~$30. Local CBS, FOX, NBC, ABC", url:"https://www.fcc.gov/media/engineering/dtvmaps"},
-  {id:"freelocal",name:"Free local TV / team app", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["freelocal"], always:true, note:"Some teams air games free on local TV or their own app"},
+  {id:"antenna", name:"TV antenna (free over-the-air)", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["cbs","fox","nbc","abc","nflhome"], onlyIf:"antenna", note:"One-time ~$30. Local CBS, FOX, NBC, ABC", url:"https://www.fcc.gov/media/engineering/dtvmaps"},
+  {id:"freelocal",name:"Free local TV / team app", kind:"free", ads:0, noads:0, color:"#5e6e78", tokens:["freelocal","freeapp"], always:true, note:"Some teams air games free on local TV or their own app"},
 ];
 
 /* Genres. TMDB genre ids differ for movies and TV, so each friendly genre maps to both ("|" = OR). */
@@ -1974,6 +2078,28 @@ const ZIP3 = [[5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50
  [630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,714,"LA"],[716,729,"AR"],[730,749,"OK"],[750,799,"TX"],[800,816,"CO"],[820,831,"WY"],
  [832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[885,885,"TX"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],
  [980,994,"WA"],[995,999,"AK"]];
+/* v76 (sports audit, Dec 13): a whole state is too coarse where it holds several teams' markets
+   (a Los Angeles ZIP was "in market" for the Warriors, a Dallas ZIP for the Rockets, Pittsburgh for the Eagles).
+   ZIP3 -> region code for those states. Team "states" lists may use these codes. Approximate: the
+   "I live in their area" switch in Settings still overrides it. A ZIP -> DMA table is the long-term fix. */
+const ZIP_REGION = [
+ [900,918,"CA-S"],[919,921,"CA-SD"],[922,935,"CA-S"],[936,961,"CA-N"],
+ [750,769,"TX-DFW"],[770,779,"TX-HOU"],[780,785,"TX-SA"],[788,788,"TX-SA"],[733,733,"TX-AUS"],[786,787,"TX-AUS"],[789,789,"TX-AUS"],[790,799,"TX-W"],[885,885,"TX-W"],
+ [320,326,"FL-N"],[327,329,"FL-C"],[347,347,"FL-C"],[330,334,"FL-S"],[349,349,"FL-S"],[335,339,"FL-T"],[341,342,"FL-T"],[344,344,"FL-T"],[346,346,"FL-T"],
+ [150,168,"PA-W"],[169,196,"PA-E"],
+ [440,449,"OH-NE"],[434,436,"OH-NW"],[458,458,"OH-NW"],[430,433,"OH-C"],[437,438,"OH-C"],[456,457,"OH-C"],[450,455,"OH-SW"],
+ [140,149,"NY-W"],[130,139,"NY-C"],[5,5,"NY-E"],[100,129,"NY-E"],
+ [80,86,"NJ-S"],[70,79,"NJ-N"],[87,89,"NJ-N"],
+ [206,209,"MD-DC"],[210,219,"MD-B"],
+ [630,639,"MO-STL"],[640,649,"MO-KC"],[650,658,"MO-C"],
+ [620,629,"IL-S"],
+];
+function zipRegion(zip){
+  if(!/^\d{5}$/.test(zip||"")) return null;
+  const p = parseInt(zip.slice(0,3),10);
+  for (const [a,b,r] of ZIP_REGION) if (p>=a && p<=b) return r;
+  return null;
+}
 function zipToState(zip){
   if(!/^\d{5}$/.test(zip||"")) return null;
   const p = parseInt(zip.slice(0,3),10);
@@ -2002,22 +2128,24 @@ const LIVE_RSN = ["dtv"];                          // DirecTV Stream carries the
 const NBC_RSN  = ["yttv","yttv_st","fubo","dtv"]; // NBC Sports regionals are on most live TV services
 
 const LOCAL_NETS = {
-  nesn:      {name:"NESN", app:"NESN 360", mo:29.99, season:239.99, per:"yr", carriers:["dtv","fubo"], url:"https://nesn.com/nesn-360/", verified:"Oct 2026", note:"Free with many cable logins"},
-  snp:       {name:"SportsNet Pittsburgh", app:"SNP 360", mo:21.99, season:99.99, carriers:["dtv","fubo"], url:"https://www.sportsnetpittsburgh.com", verified:"Sep 2026"},
-  schn:      {name:"Space City Home Network", app:"SCHN+", mo:19.99, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.spacecityhomenetwork.com", verified:"Sep 2026"},
+  nesn:      {name:"NESN", app:"NESN 360", mo:29.99, season:239.99, per:"yr", carriers:["dtv","fubo"], url:"https://nesn.com/nesn360", verified:"Oct 2026", note:"Free with many cable logins"},
+  snp:       {name:"SportsNet Pittsburgh", app:"SNP 360", mo:21.99, season:99.99, carriers:["dtv","fubo"], url:"https://getsnp360.com", verified:"Sep 2026"},
+  schn:      {name:"Space City Home Network", app:"SCHN+", mo:19.99, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.schnplus.com", verified:"Sep 2026"},
   chsn:      {name:"Chicago Sports Network", app:"CHSN", mo:19.99, multi:29.99, season:349.99, per:"yr", carriers:LIVE_RSN, url:"https://www.chsn.com", verified:"Sep 2026", note:"$19.99 for one team, $29.99 for Bulls + Blackhawks + White Sox"},
-  altitude:  {name:"Altitude Sports", app:"Altitude+", mo:19.95, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.altitudesports.com", verified:"Sep 2026"},
+  altitude:  {name:"Altitude Sports", app:"Altitude+", mo:19.95, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.altitudeplus.com", verified:"Sep 2026"},
   monumental:{name:"Monumental Sports Network", app:"Monumental+ (in the DAZN app)", mo:19.99, season:179.99, per:"yr", carriers:["dtv","fubo"], url:"https://www.monumentalsportsnetwork.com", verified:"Sep 2026"},
-  msg:       {name:"MSG Networks", app:"MSG on DAZN", mo:29.99, season:null, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Sep 2026", unsure:true, note:"Moving from the Gotham app to DAZN this season; DAZN price not announced yet ($29.99/mo was the Gotham price)"},
-  yes:       {name:"YES Network", app:"YES on DAZN", mo:24.99, season:null, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Sep 2026", unsure:true, note:"Moving from the Gotham app to DAZN after the 2026 MLB season; DAZN price not announced yet"},
-  sny:       {name:"SNY", app:"SNY (in MLB.TV)", mo:24.99, season:124.99, carriers:["dtv","fubo"], url:"https://www.mlb.com/live-stream-games", verified:"Feb 2026"},
-  masn:      {name:"MASN", app:"MASN+", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://www.masnsports.com", verified:"Feb 2026"},
+  msg:       {name:"MSG Networks", app:"MSG+ on DAZN", mo:29.99, season:null, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Dec 2026", note:"Streams on DAZN. MSG + YES bundle $34.99/mo"},
+  yes:       {name:"YES Network", app:"YES on DAZN", mo:19.99, season:119.99, carriers:["dtv","fubo"], url:"https://www.dazn.com", verified:"Dec 2026", note:"Streams on DAZN (Gotham app closed). YES + MSG bundle $34.99/mo"},
+  sny:       {name:"SNY", app:"SNY (in MLB.TV)", mo:24.99, season:124.99, carriers:["dtv","fubo"], url:"https://www.mlb.com/live-stream-games/subscribe", verified:"Feb 2026"},
+  masn:      {name:"MASN", app:"MASN+", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://video.masnsports.com/live-channel/masn/26", verified:"Feb 2026"},
   snla:      {name:"Spectrum SportsNet LA", app:"SNLA+", mo:29.99, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.spectrumsportsnetla.com", verified:"Feb 2026"},
-  spectrum:  {name:"Spectrum SportsNet", app:"Spectrum SportsNet+", mo:19.99, season:null, carriers:LIVE_RSN, url:"https://www.spectrumsportsnet.com", verified:"Sep 2026", unsure:true, note:"Price not published"},
-  marquee:   {name:"Marquee Sports Network", app:"Marquee (in MLB.TV)", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://www.marqueesportsnetwork.com", verified:"Feb 2026"},
-  dsn:       {name:"Detroit SportsNet", app:"Detroit SportsNet (MLB app)", mo:19.99, season:189.99, per:"yr", carriers:LIVE_RSN, url:"https://www.mlb.com/live-stream-games", verified:"Sep 2026"},
-  rsn_tex:   {name:"Rangers Sports Network", app:"Rangers on Victory+", mo:19.99, season:99.99, carriers:[], url:"https://www.victoryplus.com", verified:"Feb 2026", unsure:true, note:"Season price has ranged $100–$150"},
+  spectrum:  {name:"Spectrum SportsNet", app:"Spectrum SportsNet+", mo:19.99, season:null, carriers:LIVE_RSN, url:"https://www.nba.com/lakers/broadcast/spectrum-sportsnet-plus", verified:"Sep 2026", unsure:true, note:"Price not published"},
+  marquee:   {name:"Marquee Sports Network", app:"Marquee (in MLB.TV)", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://watchmarquee.com", verified:"Feb 2026"},
+  dsn:       {name:"Detroit SportsNet", app:"Detroit SportsNet (MLB app)", mo:19.99, season:189.99, per:"yr", carriers:LIVE_RSN, url:"https://www.mlb.com/live-stream-games/subscribe", verified:"Sep 2026"},
+  rsn_tex:   {name:"Rangers Sports Network", app:"Rangers on BZZR", mo:19.99, season:149.99, carriers:[], url:"https://bzzr.com/texasrangers", verified:"Dec 2026", unsure:true, note:"Moved from Victory+ to BZZR in July 2026 (Victory+ subscriptions carried over); prices from Victory+, BZZR has not published new ones"},
   kings:     {name:"Angels Broadcast Television", app:"LA Kings on DAZN", mo:19.99, season:129.99, carriers:[], url:"https://www.dazn.com", verified:"Sep 2026"},
+  clipper:   {name:"ClipperVision", app:"ClipperVision", mo:14.95, season:89.95, carriers:["dtv","fubo"], url:"https://www.nba.com/clippers/clippervision", verified:"Dec 2026", note:"Only 10 games also free on KTLA 5"},
+  thunder:   {name:"Thunder (KSBI / KQCW)", app:"Thunder+", mo:19.99, season:108.99, carriers:["dtv"], url:"https://www.nba.com/thunder/watch", verified:"Dec 2026", note:"Only 10 games free over the air"},
   // NBC Sports regionals: streamed in-market as a Peacock add-on (needs Peacock Premium)
   nbcs_bos:  {name:"NBC Sports Boston", peacock:14.95, carriers:NBC_RSN, url:"https://www.peacocktv.com", verified:"Sep 2026"},
   nbcs_phi:  {name:"NBC Sports Philadelphia", peacock:24.95, season:169.99, carriers:NBC_RSN, url:"https://www.peacocktv.com", verified:"Sep 2026"},
@@ -2029,24 +2157,23 @@ const LOCAL_NETS = {
 const DAZN_TEAM = {mo:19.99, season:119.99, url:"https://www.dazn.com", verified:"Oct 2026", note:"Team pass, in-market only. $59.99 early-bird season price until Oct 15"};
 /* Prime Video team channels (NHL 2026-27: $19.99/mo or $99.99/yr, no Prime membership needed) */
 const PRIME_CH = {"nhl:CAR":"Hurricanes Hockey Network","nhl:CBJ":"Blue Jackets Hockey Network","nhl:MIN":"Wild+","nhl:STL":"Blue Note+"};
-const PRIME_CH_PRICE = {mo:19.99, season:99.99, per:"yr", url:"https://www.amazon.com/primevideo", verified:"Oct 2026", note:"Sold as a Prime Video channel. No Prime membership needed"};
+const PRIME_CH_PRICE = {mo:19.99, season:99.99, per:"yr", url:"https://www.primevideo.com", verified:"Oct 2026", note:"Sold as a Prime Video channel. No Prime membership needed"};
 /* MLB.TV in-market team packages. Names where they differ from "<Team>.TV" */
 const MLB_LOCAL_NAME = {"mlb:ATL":"BravesVision","mlb:ARI":"D-backs.TV"};
 /* Free over-the-air teams: station + optional paid streaming app */
 const OTA = {
-  "nba:ATL":{station:"Gray Media stations (Peachtree TV)", unsure:true},
+  "nba:ATL":{station:"Atlanta News First (WANF) & Peachtree Sports Network", alt:{app:"Prime Video", prime:true}},
+  "nba:CHA":{station:"WSOC 9 & TV64"},
+  "nba:ORL":{station:"MagicTV 27 & WFTV 9 (Orlando, Jacksonville)"},
   "nba:DAL":{station:"KFAA & North Texas stations", alt:{app:"MavsTV", mo:14.99, season:99.99}},
   "nba:DET":{station:"TV20 Detroit"},
-  "nba:LAC":{station:"KTLA (limited package)", unsure:true, note:"Full local deal not finalized after FanDuel Sports Network closed"},
-  "nba:MIA":{station:"WPLG Local 10"},
-  "nba:MIL":{station:"Bucks statewide TV network", alt:{app:"Bucks+", mo:19.99, season:99.99}},
-  "nba:NOP":{station:"Gulf Coast Sports & Entertainment Network", alt:{app:"Pelicans+", mo:14.99, season:99.99}},
-  "nba:OKC":{station:"Griffin Media stations", alt:{app:"Thunder+", mo:19.99, season:108.99}},
+  "nba:MIA":{station:"WPLG Local 10", alt:{app:"Local 10+ Platinum", free:true}},
+  "nba:MIL":{station:"MY24 & the Bucks statewide network", alt:{app:"Bucks+", mo:19.99, season:99.99}},
+  "nba:NOP":{station:"Gulf Coast Sports & Entertainment Network", alt:{app:"Pelicans+", mo:14.99, season:104.99}},
   "nba:PHX":{station:"Arizona's Family (KTVK/KPHE)", alt:{app:"Suns+", mo:14.99, season:109.99}},
-  "nba:POR":{station:"Rip City TV Network", alt:{app:"BlazerVision", season:120}},
+  "nba:POR":{station:"KATU & KUNP (Rip City Television Network)", alt:{app:"BlazerVision", mo:19.99, season:119.99}},
   "nba:UTA":{station:"KJZZ", alt:{app:"Jazz+", mo:19.99, season:125.50}},
-  "nhl:ANA":{station:"FOX 11 (KTTV)", alt:{app:"Prime Video", prime:true}},
-  "nhl:DAL":{station:"FOX 4", alt:{app:"Prime Video", prime:true}},
+  "nhl:ANA":{station:"FOX 11 (KTTV), 65 of 77 games", alt:{app:"Prime Video", prime:true}},
   "nhl:SEA":{station:"KONG (Kraken Hockey Network)", alt:{app:"Prime Video", prime:true}},
   "nhl:FLA":{station:"The Spot – South Florida 39", alt:{app:"Panthers+", season:69.99}},
   "nhl:NSH":{station:"The Spot – Nashville 28", alt:{app:"Predators app", season:74}},
@@ -2056,10 +2183,10 @@ const OTA = {
 };
 
 const TEAMS = {
- nfl:`ARI|Arizona Cardinals|AZ;ATL|Atlanta Falcons|GA;BAL|Baltimore Ravens|MD;BUF|Buffalo Bills|NY;CAR|Carolina Panthers|NC,SC;CHI|Chicago Bears|IL;CIN|Cincinnati Bengals|OH;CLE|Cleveland Browns|OH;DAL|Dallas Cowboys|TX;DEN|Denver Broncos|CO;DET|Detroit Lions|MI;GB|Green Bay Packers|WI;HOU|Houston Texans|TX;IND|Indianapolis Colts|IN;JAX|Jacksonville Jaguars|FL;KC|Kansas City Chiefs|MO,KS;LV|Las Vegas Raiders|NV;LAC|Los Angeles Chargers|CA;LAR|Los Angeles Rams|CA;MIA|Miami Dolphins|FL;MIN|Minnesota Vikings|MN;NE|New England Patriots|MA,RI,NH,ME,VT,CT;NO|New Orleans Saints|LA;NYG|New York Giants|NY,NJ;NYJ|New York Jets|NY,NJ;PHI|Philadelphia Eagles|PA,DE;PIT|Pittsburgh Steelers|PA;SF|San Francisco 49ers|CA;SEA|Seattle Seahawks|WA;TB|Tampa Bay Buccaneers|FL;TEN|Tennessee Titans|TN;WAS|Washington Commanders|DC,MD,VA`,
- nba:`ATL|Atlanta Hawks|GA|ota;BOS|Boston Celtics|MA,RI,NH,ME,VT|nbcs_bos;BKN|Brooklyn Nets|NY,NJ|yes;CHA|Charlotte Hornets|NC,SC|dazn;CHI|Chicago Bulls|IL|chsn;CLE|Cleveland Cavaliers|OH|dazn;DAL|Dallas Mavericks|TX|ota;DEN|Denver Nuggets|CO|altitude;DET|Detroit Pistons|MI|ota+dazn;GSW|Golden State Warriors|CA|nbcs_ba;HOU|Houston Rockets|TX|schn;IND|Indiana Pacers|IN|dazn;LAC|LA Clippers|CA|ota;LAL|Los Angeles Lakers|CA|spectrum;MEM|Memphis Grizzlies|TN|dazn;MIA|Miami Heat|FL|ota;MIL|Milwaukee Bucks|WI|ota;MIN|Minnesota Timberwolves|MN|dazn;NOP|New Orleans Pelicans|LA|ota;NYK|New York Knicks|NY,NJ|msg;OKC|Oklahoma City Thunder|OK|ota;ORL|Orlando Magic|FL|dazn;PHI|Philadelphia 76ers|PA,DE|nbcs_phi;PHX|Phoenix Suns|AZ|ota;POR|Portland Trail Blazers|OR|ota;SAC|Sacramento Kings|CA|nbcs_ca;SAS|San Antonio Spurs|TX|dazn;TOR|Toronto Raptors|ON|canada;UTA|Utah Jazz|UT|ota;WAS|Washington Wizards|DC,MD,VA|monumental`,
- mlb:`ARI|Arizona Diamondbacks|AZ|mlb;ATL|Atlanta Braves|GA,AL,SC,TN|mlb;BAL|Baltimore Orioles|MD|masn;BOS|Boston Red Sox|MA,RI,NH,ME,VT|nesn;CHC|Chicago Cubs|IL|marquee+mlb;CWS|Chicago White Sox|IL|chsn;CIN|Cincinnati Reds|OH,KY|mlb;CLE|Cleveland Guardians|OH|mlb;COL|Colorado Rockies|CO|mlb;DET|Detroit Tigers|MI|dsn;HOU|Houston Astros|TX|schn+mlb;KC|Kansas City Royals|MO,KS|mlb;LAA|Los Angeles Angels|CA|mlb;LAD|Los Angeles Dodgers|CA|snla;MIA|Miami Marlins|FL|mlb;MIL|Milwaukee Brewers|WI|mlb;MIN|Minnesota Twins|MN|mlb;NYM|New York Mets|NY,NJ|sny;NYY|New York Yankees|NY,NJ|yes;ATH|Athletics|CA|nbcs_ca;PHI|Philadelphia Phillies|PA,DE|nbcs_phi;PIT|Pittsburgh Pirates|PA|snp+mlb;SD|San Diego Padres|CA|mlb;SF|San Francisco Giants|CA|nbcs_ba;SEA|Seattle Mariners|WA|mlb;STL|St. Louis Cardinals|MO|mlb;TB|Tampa Bay Rays|FL|mlb;TEX|Texas Rangers|TX|rsn_tex;TOR|Toronto Blue Jays|ON|canada;WSH|Washington Nationals|DC,MD,VA|mlb`,
- nhl:`ANA|Anaheim Ducks|CA|ota;BOS|Boston Bruins|MA,RI,NH,ME,VT|nesn;BUF|Buffalo Sabres|NY|msg;CGY|Calgary Flames|AB|canada;CAR|Carolina Hurricanes|NC|primech;CHI|Chicago Blackhawks|IL|chsn;COL|Colorado Avalanche|CO|altitude;CBJ|Columbus Blue Jackets|OH|primech;DAL|Dallas Stars|TX|ota;DET|Detroit Red Wings|MI|dsn;EDM|Edmonton Oilers|AB|canada;FLA|Florida Panthers|FL|ota;LAK|Los Angeles Kings|CA|kings;MIN|Minnesota Wild|MN|primech;MTL|Montréal Canadiens|QC|canada;NSH|Nashville Predators|TN|ota;NJD|New Jersey Devils|NJ|msg;NYI|New York Islanders|NY|msg;NYR|New York Rangers|NY|msg;OTT|Ottawa Senators|ON|canada;PHI|Philadelphia Flyers|PA,DE|nbcs_phi;PIT|Pittsburgh Penguins|PA|snp;SJS|San Jose Sharks|CA|nbcs_ca;SEA|Seattle Kraken|WA|ota;STL|St. Louis Blues|MO|primech;TBL|Tampa Bay Lightning|FL|ota;TOR|Toronto Maple Leafs|ON|canada;UTA|Utah Mammoth|UT|ota;VAN|Vancouver Canucks|BC|canada;VGK|Vegas Golden Knights|NV|ota;WPG|Winnipeg Jets|MB|canada;WSH|Washington Capitals|DC,MD,VA|monumental`,
+ nfl:`ARI|Arizona Cardinals|AZ;ATL|Atlanta Falcons|GA;BAL|Baltimore Ravens|MD-B;BUF|Buffalo Bills|NY-W,NY-C;CAR|Carolina Panthers|NC,SC;CHI|Chicago Bears|IL;CIN|Cincinnati Bengals|OH-SW,OH-C;CLE|Cleveland Browns|OH-NE,OH-NW,OH-C;DAL|Dallas Cowboys|TX-DFW,TX-W,TX-AUS,TX-SA;DEN|Denver Broncos|CO;DET|Detroit Lions|MI;GB|Green Bay Packers|WI;HOU|Houston Texans|TX-HOU,TX-AUS,TX-SA;IND|Indianapolis Colts|IN;JAX|Jacksonville Jaguars|FL-N;KC|Kansas City Chiefs|MO-KC,MO-C,KS;LV|Las Vegas Raiders|NV;LAC|Los Angeles Chargers|CA-S,CA-SD;LAR|Los Angeles Rams|CA-S,CA-SD;MIA|Miami Dolphins|FL-S;MIN|Minnesota Vikings|MN;NE|New England Patriots|MA,RI,NH,ME,VT,CT;NO|New Orleans Saints|LA;NYG|New York Giants|NY-E,NJ-N;NYJ|New York Jets|NY-E,NJ-N;PHI|Philadelphia Eagles|PA-E,NJ-S,DE;PIT|Pittsburgh Steelers|PA-W;SF|San Francisco 49ers|CA-N;SEA|Seattle Seahawks|WA;TB|Tampa Bay Buccaneers|FL-T,FL-C;TEN|Tennessee Titans|TN;WAS|Washington Commanders|DC,VA,MD-DC`,
+ nba:`ATL|Atlanta Hawks|GA|ota;BOS|Boston Celtics|MA,RI,NH,ME,VT,CT|nbcs_bos;BKN|Brooklyn Nets|NY,NJ|yes;CHA|Charlotte Hornets|NC,SC|ota+dazn;CHI|Chicago Bulls|IL|chsn;CLE|Cleveland Cavaliers|OH|dazn;DAL|Dallas Mavericks|TX-DFW,TX-W,TX-AUS|ota;DEN|Denver Nuggets|CO|altitude;DET|Detroit Pistons|MI|ota+dazn;GSW|Golden State Warriors|CA-N|nbcs_ba;HOU|Houston Rockets|TX-HOU,TX-AUS|schn;IND|Indiana Pacers|IN|dazn;LAC|LA Clippers|CA-S,CA-SD|clipper;LAL|Los Angeles Lakers|CA-S,CA-SD|spectrum;MEM|Memphis Grizzlies|TN|dazn;MIA|Miami Heat|FL-S|ota;MIL|Milwaukee Bucks|WI|ota;MIN|Minnesota Timberwolves|MN|dazn;NOP|New Orleans Pelicans|LA|ota;NYK|New York Knicks|NY,NJ|msg;OKC|Oklahoma City Thunder|OK|thunder;ORL|Orlando Magic|FL-C,FL-N,FL-T|ota+dazn;PHI|Philadelphia 76ers|PA,DE,NJ-S|nbcs_phi;PHX|Phoenix Suns|AZ|ota;POR|Portland Trail Blazers|OR|ota;SAC|Sacramento Kings|CA-N|nbcs_ca;SAS|San Antonio Spurs|TX-SA,TX-AUS|dazn;TOR|Toronto Raptors|ON|canada;UTA|Utah Jazz|UT|ota;WAS|Washington Wizards|DC,MD,VA|monumental`,
+ mlb:`ARI|Arizona Diamondbacks|AZ,NM|mlb;ATL|Atlanta Braves|GA,AL,SC,TN,NC,MS|mlb;BAL|Baltimore Orioles|MD,DC,VA,DE,WV,NC|masn;BOS|Boston Red Sox|MA,RI,NH,ME,VT,CT|nesn;CHC|Chicago Cubs|IL,IA|marquee+mlb;CWS|Chicago White Sox|IL,IA|chsn;CIN|Cincinnati Reds|OH-SW,OH-C,KY,IN,WV|mlb;CLE|Cleveland Guardians|OH-NE,OH-NW,OH-C|mlb;COL|Colorado Rockies|CO,UT,WY,MT,NM|mlb;DET|Detroit Tigers|MI,OH-NW|dsn;HOU|Houston Astros|TX-HOU,TX-SA,TX-AUS,TX-W,LA|schn+mlb;KC|Kansas City Royals|MO,KS,IA,NE,OK|mlb;LAA|Los Angeles Angels|CA-S,CA-SD,NV,HI|mlb;LAD|Los Angeles Dodgers|CA-S,CA-SD,NV,HI|snla;MIA|Miami Marlins|FL|mlb;MIL|Milwaukee Brewers|WI,IA|mlb;MIN|Minnesota Twins|MN,ND,SD,IA|mlb;NYM|New York Mets|NY,NJ|sny;NYY|New York Yankees|NY,NJ|yes;ATH|Athletics|CA-N|nbcs_ca+mlb;PHI|Philadelphia Phillies|PA-E,DE,NJ-S|nbcs_phi;PIT|Pittsburgh Pirates|PA-W,WV|snp+mlb;SD|San Diego Padres|CA-SD|mlb;SF|San Francisco Giants|CA-N|nbcs_ba+mlb;SEA|Seattle Mariners|WA,OR,ID,MT,AK|mlb;STL|St. Louis Cardinals|MO,IL-S,IA,AR,OK|mlb;TB|Tampa Bay Rays|FL|mlb;TEX|Texas Rangers|TX-DFW,TX-SA,TX-AUS,TX-W,OK,AR,LA,NM|rsn_tex;TOR|Toronto Blue Jays|ON|canada;WSH|Washington Nationals|DC,MD,VA,DE,WV,NC|mlb`,
+ nhl:`ANA|Anaheim Ducks|CA-S,CA-SD|ota;BOS|Boston Bruins|MA,RI,NH,ME,VT,CT|nesn;BUF|Buffalo Sabres|NY-W,NY-C|msg;CGY|Calgary Flames|AB|canada;CAR|Carolina Hurricanes|NC|primech;CHI|Chicago Blackhawks|IL|chsn;COL|Colorado Avalanche|CO|altitude;CBJ|Columbus Blue Jackets|OH|primech;DAL|Dallas Stars|TX|prime;DET|Detroit Red Wings|MI|dsn;EDM|Edmonton Oilers|AB|canada;FLA|Florida Panthers|FL-S|ota;LAK|Los Angeles Kings|CA-S,CA-SD|kings;MIN|Minnesota Wild|MN|primech;MTL|Montréal Canadiens|QC|canada;NSH|Nashville Predators|TN|ota;NJD|New Jersey Devils|NJ|msg;NYI|New York Islanders|NY-E|msg;NYR|New York Rangers|NY-E|msg;OTT|Ottawa Senators|ON|canada;PHI|Philadelphia Flyers|PA-E,DE,NJ-S|nbcs_phi;PIT|Pittsburgh Penguins|PA-W,WV|snp;SJS|San Jose Sharks|CA-N|nbcs_ca;SEA|Seattle Kraken|WA|ota;STL|St. Louis Blues|MO,IL-S|primech;TBL|Tampa Bay Lightning|FL-T,FL-C,FL-N|ota;TOR|Toronto Maple Leafs|ON|canada;UTA|Utah Mammoth|UT|ota;VAN|Vancouver Canucks|BC|canada;VGK|Vegas Golden Knights|NV|ota;WPG|Winnipeg Jets|MB|canada;WSH|Washington Capitals|DC,MD,VA|monumental`,
 };
 const TEAM_LIST = {};
 for (const [lg,str] of Object.entries(TEAMS)){
@@ -2069,6 +2196,7 @@ const nick = name => name.split(" ").slice(-1)[0];
 
 /* ---- Turn the table into services the engine can pick ---- */
 const LOCAL_SERVICES = [];
+const PEACOCK_SELECT = 8.99;   // Peacock Select, Aug 2026 price; NBC Sports regional add-ons work on Select, Premium or Premium Plus
 (function buildLocalServices(){
   const pk = SERVICES.find(s=>s.id==="peacock");
   const add = s=>{ LOCAL_SERVICES.push(s); SERVICES.push(s); };
@@ -2079,6 +2207,10 @@ const LOCAL_SERVICES = [];
       add({id:"pk_"+k, name:`Peacock + ${n.name}`, kind:"local", base:"peacock", addon:n.peacock, ads:+(pk.ads+n.peacock).toFixed(2), noads:+(pk.noads+n.peacock).toFixed(2),
         color:"#20222a", tokens:["peacock","nbc",tok], net:k, teams, season:n.season, verified:n.verified,
         plan:{ads:`Peacock Premium + ${n.name} add-on ($${n.peacock}/mo)`, noads:`Peacock Premium Plus + ${n.name} add-on ($${n.peacock}/mo)`}, note:"In-market only. Also covers everything on Peacock", url:n.url});
+      /* v76: the add-on also works on the cheaper Peacock Select ($8.99), which has no live national sports */
+      add({id:"pk_"+k+"_sel", name:`Peacock Select + ${n.name}`, kind:"local", base:"peacock", addon:n.peacock, ads:+(PEACOCK_SELECT+n.peacock).toFixed(2), noads:+(PEACOCK_SELECT+n.peacock).toFixed(2),
+        color:"#20222a", tokens:[tok], net:k, teams, season:n.season, verified:"Dec 2026",
+        plan:{ads:`Peacock Select + ${n.name} add-on ($${n.peacock}/mo)`}, note:"In-market only. Select has no live NBC or Peacock national games", url:n.url});
     } else {
       add({id:"loc_"+k, name:n.app, kind:"local", ads:n.mo, noads:n.mo, multi:n.multi, color:"#2f5d50", tokens:[tok], net:k, teams, season:n.season, per:n.per, verified:n.verified, unsure:n.unsure,
         plan:{ads:n.name}, note:n.note, url:n.url});
@@ -2089,6 +2221,9 @@ const LOCAL_SERVICES = [];
     const keys = (t.local||"").split("+");
     if (keys.includes("dazn")) add({id:"loc_dazn_"+t.code.toLowerCase()+"_"+t.league, name:`${t.name} on DAZN`, kind:"local", ads:DAZN_TEAM.mo, noads:DAZN_TEAM.mo, color:"#1a1a1a",
       tokens:["loc_dazn:"+t.id], teams:[t.name], season:DAZN_TEAM.season, verified:DAZN_TEAM.verified, plan:{ads:"DAZN team pass"}, note:DAZN_TEAM.note, url:DAZN_TEAM.url});
+    const oa = keys.includes("ota") && OTA[t.id] && OTA[t.id].alt;
+    if (oa && !oa.prime && !oa.free) add({id:"loc_ota_"+t.league+"_"+t.code.toLowerCase(), name:oa.app, kind:"local", ads:oa.mo || +(oa.season/7).toFixed(2), noads:oa.mo || +(oa.season/7).toFixed(2),
+      color:"#2f5d50", tokens:["loc_ota:"+t.id], teams:[t.name], season:oa.season, verified:LOCAL_VERIFIED, plan:{ads:oa.mo?"Monthly":"Season pass"}, note:`For people without an antenna. ${t.name} games are free on ${OTA[t.id].station}`});
     if (keys.includes("primech")) add({id:"loc_prime_"+t.code.toLowerCase(), name:`${PRIME_CH[t.id]} (Prime Video)`, kind:"local", ads:PRIME_CH_PRICE.mo, noads:PRIME_CH_PRICE.mo, color:"#0f79af",
       tokens:["loc_prime:"+t.id], teams:[t.name], season:PRIME_CH_PRICE.season, per:"yr", verified:PRIME_CH_PRICE.verified, plan:{ads:"Prime Video channel"}, note:PRIME_CH_PRICE.note, url:PRIME_CH_PRICE.url});
   }
@@ -2104,7 +2239,13 @@ function localInfo(team){
     else if (k==="dazn"){ tokens.push("loc_dazn:"+team.id); ways.push("DAZN"); }
     else if (k==="primech"){ tokens.push("loc_prime:"+team.id); ways.push(PRIME_CH[team.id]+" on Prime Video"); }
     else if (k==="mlb"){ tokens.push("mlblocal"); ways.push((MLB_LOCAL_NAME[team.id] || nick(team.name)+".TV")+" in MLB.TV"); }
-    else if (k==="ota"){ tokens.push("freelocal"); ways.push((OTA[team.id]||{}).station || "local TV"); }
+    else if (k==="ota"){ tokens.push("freelocal"); ways.push((OTA[team.id]||{}).station || "local TV");
+      /* v76: free over the air needs an antenna; without one, the team's own app (or Prime Video) */
+      const a = (OTA[team.id]||{}).alt;
+      if (a && a.prime) tokens.push("prime");
+      else if (a && a.free) tokens.push("freeapp");
+      else if (a) tokens.push("loc_ota:"+team.id); }
+    else if (k==="prime"){ tokens.push("prime"); ways.push("Prime Video (included with Prime)"); }
   }
   return {label:ways[0], tokens, ways, ota:keys.includes("ota") ? OTA[team.id] : null};
 }
@@ -2120,8 +2261,9 @@ function localSummary(team){
     else if (k==="dazn") parts.push(`stream on DAZN $${DAZN_TEAM.mo}/mo or $${DAZN_TEAM.season}/season`);
     else if (k==="primech") parts.push(`${PRIME_CH[team.id]} on Prime Video $${PRIME_CH_PRICE.mo}/mo or $${PRIME_CH_PRICE.season}/yr`);
     else if (k==="mlb") parts.push(`${MLB_LOCAL_NAME[team.id] || nick(team.name)+".TV"} in MLB.TV $19.99/mo or $99.99/season`);
+    else if (k==="prime") parts.push("stream on Prime Video, included with Prime (a few games also free on FOX 4)");
     else if (k==="ota"){ const o = OTA[team.id]||{}; const a = o.alt;
-      parts.push(`Free on ${o.station||"local TV"} with an antenna${a?` · stream on ${a.app}${a.prime?" (included with Prime)":a.mo?` $${a.mo}/mo${a.season?` or $${a.season}/season`:""}`:` $${a.season}/season`}`:""}`); }
+      parts.push(`Free on ${o.station||"local TV"} with an antenna${a?` · stream on ${a.app}${a.prime?" (included with Prime)":a.free?" (free)":a.mo?` $${a.mo}/mo${a.season?` or $${a.season}/season`:""}`:` $${a.season}/season`}`:""}`); }
   }
   return parts.join(" · or ");
 }
@@ -2154,8 +2296,8 @@ function titleById(id){ return TITLES.find(t=>t.id===id) || (typeof S!=="undefin
 
 function isInMarket(team, S){
   if (S.market && team.id in S.market) return S.market[team.id];
-  const st = zipToState(S.zip);
-  return !!st && team.states.includes(st);
+  const st = zipToState(S.zip), rg = zipRegion(S.zip);
+  return (!!st && team.states.includes(st)) || (!!rg && team.states.includes(rg));
 }
 
 /* Every need: {key, group, groupLabel, label, tokens, months, kind} */
@@ -2255,7 +2397,10 @@ function teamGameNeeds(lid, mine, S){
   const lg = leagueById(lid), codes = mine.map(t=>t.code);
   return teamGames(lid, codes).map(g=>{
     const L = gameLabel(lid, g), tm = mine.find(t=>t.code===g[1]||t.code===g[2]);
-    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:NET_TOKENS[g[3]]||[g[3]],
+    /* v76: NFL rule: ESPN, Prime Video, Netflix, Peacock and NFL Network games are also shown on a local
+       broadcast station in both teams' home markets. In-market, an antenna or live TV service covers them. */
+    const homeTv = lid==="nfl" && mine.some(t=>(t.code===g[1]||t.code===g[2]) && isInMarket(t,S)) && !["cbs","fox","nbc","abc"].includes(g[3]);
+    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:[...(NET_TOKENS[g[3]]||[g[3]]), ...(homeTv?["nflhome"]:[])],
       months:[+g[0].slice(5,7)], kind:"sport", game:{lid, date:g[0], away:g[1], home:g[2], net:g[3], match:L.match, day:L.date, netName:L.net}, team:tm.id};
   });
 }
@@ -2281,6 +2426,7 @@ function pricedServices(S){
   const out = [];
   for (const s of SERVICES){
     if (s.onlyIf==="antenna" && !S.antenna) continue;
+    if (s.id==="freelocal" && !S.antenna){ out.push({...s, tokens:["freeapp"], price:0, listPrice:0, own:false}); continue; }   // v76: over-the-air needs an antenna
     let price = S.ads==="noads" ? s.noads : s.ads;
     if (price==null) continue;
     // one network, several of your teams (e.g. CHSN all-access)
@@ -3159,8 +3305,7 @@ function viewTitles(){
     <button class="qclear" id="qclear" data-act="qclear" aria-label="Clear search" ${S.q?"":"hidden"}>✕</button></div>
   ${tmdbOk && !rails?`<div class="row between sortrow">
     ${tmdbOk?`<div class="seg" role="group" aria-label="What to browse"><button class="${S.sort==="popular"?"on":""}" data-sort="popular" aria-pressed="${S.sort==="popular"}">Popular now</button><button class="${S.sort==="sample"?"on":""}" data-sort="sample" aria-pressed="${S.sort==="sample"}">Starter list</button></div>`:"<span></span>"}
-    ${tmdbOk?`<label class="sortsel"><span class="small muted">Sort by</span>
-      <select id="order" aria-label="Sort by"><option value="popular" ${S.order!=="rating"?"selected":""}>${S.sort==="popular"?"Most popular":"Default order"}</option><option value="rating" ${S.order==="rating"?"selected":""}>Highest rated</option></select></label>`:""}
+    ${tmdbOk?`<div class="seg" role="group" aria-label="Sort by"><button class="${S.order!=="rating"?"on":""}" data-order="popular" aria-pressed="${S.order!=="rating"}">${S.sort==="popular"?"Most popular":"Default order"}</button><button class="${S.order==="rating"?"on":""}" data-order="rating" aria-pressed="${S.order==="rating"}">Highest rated</button></div>`:""}
   </div>`:""}
   ${tmdbOk && !rails && S.order==="rating" ? `<p class="small muted sortnote">${omdbOk ? "Sorted by IMDb rating. Titles without an IMDb rating are listed last. Ratings fill in as they load." : "Add a free OMDb key above to sort by IMDb rating. Until then, Popular now uses TMDB's top-rated list."}</p>` : ""}
   <div class="filters" role="tablist">
@@ -3425,12 +3570,18 @@ function teamGameRows(P, days){
         const t = +new Date(e.d); if (t < now - 3*36e5 || t > until) continue;
         const n = nat.find(x=>x.game.date===etDate(e.d) && !used.has(x.key));
         if (n){ used.add(n.key); rows.push({tm, t, tbd:e.tbd, n, match:natMatch(tm, n), net:(e.nets.find(b=>b.n)||{}).n || n.game.netName}); continue; }
-        const natNet = e.nets.map(b=>b.mk==="National"?espnNet(b.n):null).find(Boolean);
+        /* v75 fix (Chris: Bruins games showed "ESPN" instead of NESN 360). The feed tags out-of-market
+           streams (ESPN+, League Pass, MLB.TV) as "National". Our national-game table is the real list of
+           national exclusives, so any other NBA/NHL/MLB game is a local game: your team's local network. */
         const anyNet = e.nets.map(b=>espnNet(b.n)).find(Boolean);
         const match = e.home ? `${shortTeam(tm)} vs ${e.opp}` : `${shortTeam(tm)} at ${e.opp}`;
-        let tokens = natNet ? (NET_TOKENS[natNet]||[natNet]) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
-        if (tm.league==="nfl" && !natNet && anyNet) tokens = NET_TOKENS[anyNet] || [anyNet];
-        const netName = (e.nets.find(b=>b.n)||{}).n || (teamNeed && teamNeed.local ? (localInfo(tm)||{}).label || "" : "");
+        const nfl = tm.league==="nfl";
+        let tokens = nfl ? (anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : teamNeed ? teamNeed.tokens : []) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
+        const localNet = (LOCAL_NETS[(tm.local||"").split("+")[0]]||{}).name;
+        /* v76: the feed lists National, then Away, then Home. Take my side's network, never the opponent's
+           (Bruins home games vs Utah showed "Utah 16"). */
+        const feedLocal = (e.nets.find(b=>b.n && String(b.mk||"").toLowerCase()===(e.home?"home":"away"))||{}).n;
+        const netName = nfl ? ((e.nets.find(b=>b.n)||{}).n || "") : (feedLocal || localNet || (teamNeed && teamNeed.local ? (localInfo(tm)||{}).label || "" : (e.nets.find(b=>b.n)||{}).n || ""));
         rows.push({tm, t, tbd:e.tbd, tokens, match, net:netName});
       }
     }
@@ -3498,8 +3649,9 @@ function viewGames(){
   const list = byDay.length ? byDay.map(g=>`${dayHead(g.k)}<ul class="glist2">${g.list.map(gameRowHTML).join("")}</ul>`).join("")
     : `<p class="gempty">${busy ? "Loading your games." : "No games in the next 30 days."}</p>`;
   return `<section class="stack fade gamespage">
-    <h1 class="pagetitle">Your games</h1>
-    <p class="muted gsub">Next 30 days · ${teams.length} team${teams.length===1?"":"s"} · <button class="linkish" data-sportsedit="1">Edit teams</button></p>
+    <div class="ghead"><h1 class="pagetitle">Your games</h1>
+      <button class="btn small gedit" data-sportsedit="1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.5 5.5l3 3" stroke="currentColor" stroke-width="1.7"/></svg>Edit teams</button></div>
+    <p class="muted gsub">Next 30 days · ${teams.length} team${teams.length===1?"":"s"}</p>
     ${chips}
     ${list}
     ${failed.length ? `<p class="small muted gfail">Only national TV games are listed for ${esc(failed.map(shortTeam).join(", "))} right now. Their local games and start times couldn't load. Try again later.</p>` : ""}
@@ -3508,7 +3660,7 @@ function viewGames(){
 function viewSports(){
   const shell = !!(ME && S.onboarded);
   if (shell && myTeams().length && !sportsEdit) return viewGames();
-  const back = shell && myTeams().length ? `<p class="gback"><button class="linkish" data-sportsedit="0">‹ Your games</button></p>` : "";
+  const back = shell && myTeams().length ? `<p class="gback"><button class="btn small gedit" data-sportsedit="0"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to your games</button></p>` : "";
   return back + viewSportsPicker();
 }
 /* Home: one slim row per game today (Chris: alerts stay in the app; push needs a server later) */
@@ -3982,10 +4134,10 @@ const openCombos = new Set();
 function combosCard(P){
   const C = combosFor(P); if (!C.list.length) return "";
   const rows = C.list.map((c,k)=>{ const id = c.i+"|"+baseId(c.svc), open = openCombos.has(id);
-    return `<li class="ppcb ${open?"open":""}"><button class="ppcbrow" data-cbopen="${esc(id)}" aria-expanded="${open}">${logo(c.svc)}<span class="ppcbt"><b>${c.picks.length} picks</b> · ${esc(monthLong(c.m))}</span><span class="cbsave">${money0(c.saves)}</span><span class="tchev" aria-hidden="true"></span></button>
+    return `<li class="ppcb ${open?"open":""}"><button class="ppcbrow" data-cbopen="${esc(id)}" aria-expanded="${open}">${logo(c.svc)}<span class="ppcbt"><b>${c.picks.length} picks</b> · ${esc(monthLong(c.m))}</span><span class="tchev" aria-hidden="true"></span></button>
       ${open ? `<div class="ppcbbody">${comboPosters(c)}<p class="small">${esc(c.picks.map(x=>x.label).join(", "))}</p><p class="small muted">One ${svcLabel(c.svc)} month at ${money(c.price)} covers all ${c.picks.length}.</p></div>` : ""}</li>`; }).join("");
   return `<section class="card ppcombos">
-    <div class="tdhead"><h2>Combos</h2><span class="cbsave">saves ~${money0(C.saves)}</span></div>
+    <div class="tdhead"><h2>Combos</h2><span class="cbsave cbpicks">${C.picks} picks</span></div>
     <ul class="ppcbs">${rows}</ul>
   </section>`;
 }
@@ -4013,7 +4165,7 @@ function planRows(P){
     ${games.length ? row("games","ball","Your games", gamesTxt) : ""}
   </div>`;
 }
-const priceNote = () => `<p class="ppnote">List prices as of ${esc(PRICES_AS_OF)}, before tax · <button class="linkish" data-act="aboutprices">About prices</button></p>`;
+const priceNote = () => `<p class="ppnote">List prices as of ${esc(PRICES_AS_OF)}, before tax <button class="linkish small" data-act="aboutprices"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>About prices</button></p>`;
 function aboutPrices(){
   showModal(`<div class="msheet"><div class="mshead"><h2>About prices</h2><button class="btn ghost small" data-act="closemodal" data-focus>Close</button></div>
     <p>Prices are US list prices as of ${esc(PRICES_AS_OF)}, before tax and regional sports fees. Local team networks and apps are from a hand-checked 2026-27 table (last checked ${esc(LOCAL_VERIFIED)}); rights change every season. Check each provider before you sign up.</p>
@@ -4084,7 +4236,9 @@ function planPage(P){
   return `<div class="ppage fade">
     <div class="ppcol">${planHeader(P)}${allYearCard(P)}${thisMonthCard(P)}</div>
     <div class="ppcol">${yearCard(P)}${combosCard(P)}</div>
-    <div class="ppwide">${planRows(P)}${skippedNote(P)}${priceNote()}</div>
+    <div class="ppwide">${planRows(P)}${skippedNote(P)}
+      <details class="card hmanage"><summary><b>All subscriptions and dates</b><span class="small muted">Switches, dates and costs for every service</span></summary>${subsCard(P).replace(/^<section class="card dsubs">/, '<section class="dsubs">')}</details>
+      ${priceNote()}</div>
   </div>`;
 }
 document.addEventListener("click", e=>{
@@ -4203,7 +4357,7 @@ function letterLogoUrl(k){
 /* services TMDB has no logo for (local sports networks, league passes, Fox One) use their website's icon */
 const LOGO_SITE = {nesn:"nesn.com", snp:"sportsnetpittsburgh.com", schn:"spacecityhomenetwork.com", chsn:"chsn.com", altitude:"altitudesports.com",
   monumental:"monumentalsportsnetwork.com", msg:"msgnetworks.com", yes:"yesnetwork.com", sny:"sny.tv", masn:"masnsports.com", snla:"spectrumsportsnetla.com",
-  spectrum:"spectrumsportsnet.com", marquee:"marqueesportsnetwork.com", dsn:"mlb.com", rsn_tex:"victoryplus.com", kings:"dazn.com",
+  spectrum:"spectrumsportsnet.com", marquee:"marqueesportsnetwork.com", dsn:"mlb.com", rsn_tex:"bzzr.com", kings:"dazn.com",
   nbcs_bos:"nbcsportsboston.com", nbcs_phi:"nbcsportsphiladelphia.com", nbcs_ba:"nbcsportsbayarea.com", nbcs_ca:"nbcsportsbayarea.com",
   sundayticket:"nfl.com", nbalp:"nba.com", mlbtv:"mlb.com", mlblocal:"mlb.com", mlbboth:"mlb.com", foxone:"foxone.com"};
 const siteIcon = d => d ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128` : null;
@@ -4219,7 +4373,7 @@ function realLogoUrls(s){
   if (!s || !realLogosOn()) return null;
   const id = String((typeof baseId==="function" ? baseId(s) : s.id) || s.id || "").replace(/_ads$|@live$/,"");
   let parts = BUNDLE_PARTS[id];
-  if (!parts && /^pk_/.test(id)) parts = ["peacock", "net:"+id.slice(3)];      // Peacock + NBC Sports regional add-on
+  if (!parts && /^pk_/.test(id)){ const sv = SERVICES.find(x=>x.id===id); parts = ["peacock", "net:"+((sv&&sv.net) || id.slice(3))]; }      // Peacock + NBC Sports regional add-on
   if (!parts) parts = [id];
   const urls = [...new Set(parts.map(k=>partLogoUrl(k) || letterLogoUrl(k)).filter(Boolean))];
   return urls.length ? urls : null;
@@ -4342,7 +4496,7 @@ function localLine(s){
 /* Teams whose local games are free over the air: say so, and name the paid app for people without an antenna */
 function otaNote(needs){
   const teams = needs.filter(n=>n.local && n.tokens.includes("freelocal")).map(n=>teamById(n.team)).filter(Boolean);
-  if (!teams.length) return "";
+  if (!teams.length || !S.antenna) return "";   // v76: only free with an antenna
   return `<div class="svc ota"><span class="logo" style="background:#5e6e78" aria-hidden="true">TV</span><div style="min-width:0"><h3>Free local TV</h3>
     ${teams.map(t=>`<p class="small muted"><b style="color:var(--text)">${esc(t.name)}</b>: ${esc(localSummary(t))}</p>`).join("")}</div><div class="price"><b>Free</b></div></div>`;
 }
@@ -4357,7 +4511,7 @@ function planTab(plan, needs){
     return `<div class="svc">${logo(s)}<div style="min-width:0"><h3>${esc(s.name)}</h3>
       <p class="small muted">${[planName, s.note].filter(Boolean).map(esc).join(" · ")}</p>${localLine(s)}
       <div class="why">${s.own?`<span class="tag own">${esc(ownLabel(s))}</span>`:""}${groups.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div>
-      ${s.url?`<p class="small" style="margin-top:6px"><a href="${s.url}" target="_blank" rel="noopener" style="color:var(--accent)">Check price & sign up ↗</a></p>`:""}</div>
+      ${s.url?`<p class="small" style="margin-top:6px"><a href="${s.url}" target="_blank" rel="noopener">Sign up ↗</a></p>`:""}</div>
       <div class="price">${s.own?`<b>${money(s.listPrice)}</b><br><span class="small muted">already paying</span>`:`<b>${s.price?money(s.price):"Free"}</b>${s.price?`<br><span class="small muted">/mo</span>`:""}`}</div></div>`;
   }).join("") + otaNote(needs) + `</div>` + (plan.uncovered.length?`<div class="note" style="margin-top:10px"><b style="color:var(--warn)">Not available with these settings:</b> ${plan.uncovered.map(n=>esc(n.groupLabel+" – "+n.label)).join("; ")}</div>`:"");
 }
@@ -4714,7 +4868,7 @@ function monthList(rot, dated, noGrid){
       const isNew = s && i>0 && added.includes(s.id);
       const c = s && cmb.get(i+"|"+baseId(s));
       return `<div class="mgroup ${isNew?"isnew":""} ${c?"iscombo":""}"><div class="mghead"><span class="mgname">${miniLogo(s)}${esc(s?s.name:"Not available")}${isNew?`<span class="mnew">New</span>`:""}</span><span class="mono mgcost ${s&&s.own?"ownc":""}">${cost}</span></div>
-        ${c ? `<div class="mcombo"><span class="cbtag">★ Combo</span><span>${c.picks.length} picks, one payment</span><span class="cbsave">saves ~${money0(c.saves)}</span></div>` : ""}<ul class="mwatch">${sorted.map(x=>x.html).join("")}</ul></div>`;
+        ${c ? `<div class="mcombo"><span class="cbtag">★ Combo</span><span>${c.picks.length} picks, one payment</span></div>` : ""}<ul class="mwatch">${sorted.map(x=>x.html).join("")}</ul></div>`;
     }).join("");
     // at a glance: who you pay, what changes, what it's for. Details open on tap.
     const open = openMonths.has(i);
@@ -4812,7 +4966,7 @@ function viewWelcome(){
       <div class="wbar"><span>Pay for everything all year</span><i style="--w:100%"></i><b class="mono">${money0(all)}</b></div>
       <div class="wbar win"><span>Media Math plan: pay only when you watch</span><i style="--w:${Math.max(6,Math.round(rot.total/all*100))}%"></i><b class="mono">${money0(rot.total)}</b></div>
     </div>
-    <button class="linkish" data-act="example">See this example plan</button>
+    <button class="linkish" data-act="example">See an example plan ›</button>
   </section>
   <section class="whow" aria-label="How it works">
     <h2>How it works</h2>
@@ -4865,8 +5019,8 @@ function oneOffPanel(P){
   const manual = games.filter(n=>S.off.includes(n.key));
   const offs = P.oneOffs.slice().sort((a,b)=>a.games[0].game.date<b.games[0].game.date?-1:1);
   const kept = new Set(S.keepGames||[]);
-  const sel = `<label class="maxsel small">Max per game
-    <select id="maxgame">${MAX_CHOICES.map(v=>`<option value="${v}" ${P.max===v?"selected":""}>${v?"$"+v:"No limit"}</option>`).join("")}</select></label>`;
+  const sel = `<div class="maxsel small" role="group" aria-label="Max per game"><span>Max per game</span>
+    ${MAX_CHOICES.map(v=>`<button class="filter ${P.max===v?"on":""}" data-maxgame="${v}" aria-pressed="${P.max===v}">${v?"$"+v:"No limit"}</button>`).join("")}</div>`;
   const row = (svc, price, sub, games, btn) => `<li class="orow"><div class="obody"><p class="ohead">${svc?`<span class="svcchip">${svcDot(svc,"",true)}${esc(SVC_SHORT[svc.id]||svc.name)}</span>`:""}<b class="mono">${price}</b>${sub?`<span class="small muted">${sub}</span>`:""}</p><p class="small ogames">${gameList(games)}</p></div>${btn}</li>`;
   const keys = gs => esc(gs.map(n=>n.key).join(","));
   const rows = offs.map(o=>{
@@ -5027,7 +5181,7 @@ function remindTab(main, rot, needs, svcs, yearAlways){
       ${IN_CLAUDE_VIEWER?"":`<button class="btn small" data-act="ics" title="One calendar file for Google Calendar, Apple Calendar or Outlook. Each reminder pops up at 9 AM.">Download all reminders</button>`}</div>
     <p class="small muted" id="icsnote">${IN_CLAUDE_VIEWER?"Use Add to calendar on each service for Google Calendar links.":""}</p>
     <div class="rcards">${cards}</div>
-    ${review?`<p class="note" style="margin-top:12px">Check-in on ${esc(when(review.date,true))}: ${esc(review.why)} <a href="${gcalLink(review)}" target="_blank" rel="noopener" style="color:var(--accent)">Add to Google Calendar ↗</a></p>`:""}`;
+    ${review?`<p class="note" style="margin-top:12px">Check-in on ${esc(when(review.date,true))}: ${esc(review.why)} <a href="${gcalLink(review)}" target="_blank" rel="noopener" >Add to Google Calendar ↗</a></p>`:""}`;
 }
 function downloadICS(svcId){
   const txt = buildICS(svcId ? lastReminders.filter(r=>r.svc && r.svc.id===svcId) : lastReminders);
@@ -5231,8 +5385,6 @@ document.addEventListener("click", e=>{
   if (d.need){ const was = S.off.includes(d.need); set({off:toggleIn(S.off,d.need), keepGames: was && d.need.startsWith("game:") ? [...(S.keepGames||[]).filter(k=>k!==d.need), d.need] : S.keepGames}, b.tagName!=="BUTTON"); if (b.tagName==="BUTTON") keepScrollRender(); return; }
 });
 document.addEventListener("change", e=>{
-  if (e.target.id==="order"){ set({order:e.target.value}, false); keepScrollRender(); }
-  if (e.target.id==="maxgame"){ set({maxGame:+e.target.value, keepGames:[]}, false); keepScrollRender(); toast(+e.target.value ? `Games over $${e.target.value} each are skipped.` : "No limit. Every game you follow is included."); }
 });
 document.addEventListener("input", e=>{
   if (e.target.id==="q"){ S.q = e.target.value; save(); clearTimeout(searchTimer); const qc=$("#qclear"); if (qc) qc.hidden = !S.q;
@@ -5390,7 +5542,7 @@ function renderDetail(){
     imdbId ? `<a href="https://www.imdb.com/title/${encodeURIComponent(imdbId)}/" target="_blank" rel="noopener">IMDb page ↗</a>` : "",
     ref ? `<a href="https://www.themoviedb.org/${media}/${ref.tmdbId}" target="_blank" rel="noopener">TMDB page ↗</a>` : "",
     pv && pv.link ? `<a href="${esc(pv.link)}" target="_blank" rel="noopener">All watch options ↗</a>` : ""
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean).join("");
 
   el.innerHTML = `<div class="sheet-bg" data-act="closedetail"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dtitle">
@@ -5415,7 +5567,7 @@ function renderDetail(){
       ${season}
       ${makers.length?`<div class="dsec"><h4>${media==="tv"?"Created by":"Directed by"}</h4><p>${makers.map(esc).join(", ")}</p></div>`:""}
       ${cast.length?`<div class="dsec"><h4>Starring</h4><p>${cast.map(esc).join(", ")}</p></div>`:""}
-      ${links?`<p class="small dlinks">${links}</p>`:""}
+      ${links?`<div class="pillrow dlinks">${links}</div>`:""}
     </div>
     <div class="dfoot"><button class="btn ghost" data-act="closedetail">Close</button>
       ${on && titleById(it.id) ? (st => `<button class="btn" data-wprog="${esc(it.id)}">${st==="finished"?"✓ Finished":st==="watching"?"Watching now":"Mark as finished"}</button>`)(((S.watched||{})[it.id]||{}).status) : ""}
@@ -5483,7 +5635,7 @@ async function maybeOfferAlert(rec){
   const draft = {id:rec.id, title:rec.title, media:rec.media, tmdbId:rec.tmdbId, poster:rec.poster||null, rentBuy:!!rec.rentBuy, ...rel, status:"waiting", services:[]};
   MOD.draft = draft;
   const cal = draft.digital && draft.digital > todayIso()
-    ? `<a class="small" href="${gcalLink({type:"review", date:parseIso(draft.digital), svc:null, why:`${draft.title} rent/buy release. Check Media Math for streaming.`})}" target="_blank" rel="noopener" style="color:var(--accent)">Add the ${fmtDate(draft.digital)} release date to Google Calendar ↗</a>` : "";
+    ? `<a class="small" href="${gcalLink({type:"review", date:parseIso(draft.digital), svc:null, why:`${draft.title} rent/buy release. Check Media Math for streaming.`})}" target="_blank" rel="noopener" >Add the ${fmtDate(draft.digital)} release date to Google Calendar ↗</a>` : "";
   showModal(`<div class="mbody">
     <div class="row" style="gap:14px;align-items:flex-start;flex-wrap:nowrap">
       ${draft.poster?`<img class="mposter" src="${TMDB.img}${draft.poster}" alt="" onerror="this.style.display='none'">`:""}
@@ -5744,22 +5896,18 @@ function viewWatch(){
       <p class="small muted">Tap the ones you're subscribed to. This is the same switch as Your subscriptions on the dashboard, so your plan's dates stay in sync.</p>
       <div class="wsvcs">${streamers.map(s=>`<button class="filter" data-wsub="${s.id}">${svcDot(s,"dot",true)}${esc(s.name)}</button>`).join("")}</div></div>`;
   }
-  const sel = (id, label, opts, cur) => `<label class="wsel"><span class="small muted">${label}</span><select id="${id}">${opts.map(([v,n])=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
-  const svcOpts = [["all","All"], ...toks.map(t=>{ const via = cat.get(t), s = tokSvc(t); return [t, tokName(t) + (via && via.id!==s.id ? ` (with ${via.name})` : "")]; })];
-  const genreOpts = [["","All"], ...GENRES.filter(g=>o.type==="all"||(o.type==="show"?g.tv:g.movie)).map(g=>[g.k, g.name])];
+  const svcChips = [`<button class="filter ${o.svc==="all"?"on":""}" data-wsvc="all" aria-pressed="${o.svc==="all"}">All</button>`,
+    ...toks.map(t=>{ const s = tokSvc(t), on = o.svc===t; return `<button class="filter ${on?"on":""}" data-wsvc="${esc(t)}" aria-pressed="${on}">${svcDot(s,"dot",true)}${esc(tokName(t))}</button>`; }),
+    `<button class="filter ghostchip wedit" data-act="wsvcs" aria-label="Edit my services"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit</button>`].join("");
+  const nf = wtwFilterCount(o);
   return head + `<div class="wtools">
     <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="wq" type="search" placeholder="Search your services" value="${esc(wtwQ)}" autocomplete="off" aria-label="Search shows and movies on your services" enterkeyhint="search">
       <button class="qclear" data-act="wqclear" aria-label="Clear search" ${wtwQ?"":"hidden"}>✕</button></div>
-    <div class="wsels">
-      ${sel("wsvc", "Service", svcOpts, o.svc)}
-      ${sel("wgenre", "Genre", genreOpts, o.genre||"")}
-      ${sel("wsort", "Sort", [["popular","Popular"],["top","Top rated"],["new","Newest"]], o.sort)}
-    </div>
+    <div class="wchips" role="group" aria-label="Service">${svcChips}</div>
     <div class="wrow2">
-      <div class="seg" role="group" aria-label="Type">${[["all","All"],["show","Shows"],["movie","Movies"]].map(([k,n])=>`<button class="${o.type===k?"on":""}" data-wtype="${k}" aria-pressed="${o.type===k}">${n}</button>`).join("")}</div>
-      <label class="whidebox small"><input type="checkbox" id="whide" ${o.hideDone?"checked":""}> Hide finished</label>
-      <button class="linkish small wedit" data-act="wsvcs">Edit my services</button>
+      <div class="seg wtype" role="group" aria-label="Type">${[["all","All"],["show","Shows"],["movie","Movies"]].map(([k,n])=>`<button class="${o.type===k?"on":""}" data-wtype="${k}" aria-pressed="${o.type===k}">${n}</button>`).join("")}</div>
+      <button class="wfbtn ${nf?"on":""}" data-act="wfilters" aria-label="Filters${nf?`, ${nf} on`:""}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${nf?`<span class="wfcount">${nf}</span>`:""}</button>
     </div>
   </div>
   <p class="small muted" id="wcount" aria-live="polite"></p>
@@ -5824,7 +5972,7 @@ document.addEventListener("click", e=>{
   if (d.wdetail){ openDetail(d.wdetail); return; }
   if (d.wsvc){ setWtw({svc:d.wsvc}); wtwPaintFilters(); return; }
   if (d.wtype){ setWtw({type:d.wtype, genre: d.wtype!=="all" && wtwOpts().genre && !(GENRES.find(g=>g.k===wtwOpts().genre)||{})[d.wtype==="show"?"tv":"movie"] ? null : wtwOpts().genre}); keepScrollRender(); return; }
-  if (d.wgenre!==undefined){ setWtw({genre:d.wgenre||null}); wtwPaintFilters(); return; }
+  if (d.wgenre!==undefined){ setWtw({genre:d.wgenre||null}); if (document.querySelector("#modal .wfsheet")) wtwSheetPaint(); else wtwPaintFilters(); return; }
   if (d.act==="wmore"){ wtwLoad(false); return; }
   if (d.act==="wother"){ wtw.showOther = !wtw.showOther; wtwPaint(); return; }
   if (d.act==="wqclear"){ wtwQ = ""; wtw.search = null; const i = $("#wq"); if (i){ i.value = ""; i.focus(); } b.hidden = true; wtwPaint(); return; }
@@ -5846,6 +5994,42 @@ function openWtwServices(){
     <div class="dfoot"><button class="btn primary" data-act="wsvcsdone">Done</button></div>`);
 }
 document.addEventListener("click", e=>{ if (e.target.closest("[data-act=wsvcsdone]")){ closeModal(); if (wtwDirty){ wtwDirty = false; const o = wtwOpts(); if (o.svc!=="all" && !myCatalog().has(o.svc)) setWtw({svc:"all"}); keepScrollRender(); } } });
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button[data-order],button[data-maxgame]"); if (!b) return;
+  if (b.dataset.order){ set({order:b.dataset.order}, false); keepScrollRender(); return; }
+  const v = +b.dataset.maxgame; set({maxGame:v, keepGames:[]}, false); keepScrollRender(); toast(v ? `Games over $${v} each are skipped.` : "No limit. Every game you follow is included.");
+});
+/* Filters sheet: genre, sort, hide finished */
+function wtwFilterCount(o){ return (o.genre?1:0) + (o.sort && o.sort!=="popular"?1:0) + (o.hideDone?0:1); }
+function wtwSheetCount(){ const {items} = wtwList(); return items.length; }
+function openWtwFilters(){
+  const o = wtwOpts();
+  const genres = GENRES.filter(g=>o.type==="all"||(o.type==="show"?g.tv:g.movie));
+  const n = wtwSheetCount();
+  showModal(`<div class="mbody wfsheet"><h2 style="font-size:1.3rem">Filters</h2>
+    <div class="stack" style="gap:8px"><b class="small">Genre</b>
+      <div class="wsvcs">${[["","Any"],...genres.map(g=>[g.k,g.name])].map(([k,nm])=>{ const on = (k||null)===(o.genre||null); return `<button class="filter genre ${on?"on":""}" data-wgenre="${esc(k)}" aria-pressed="${on}">${esc(nm)}</button>`; }).join("")}</div></div>
+    <div class="stack" style="gap:8px"><b class="small">Sort</b>
+      <div class="seg wsortseg" role="group" aria-label="Sort">${[["popular","Popular"],["top","Top rated"],["new","Newest"]].map(([k,nm])=>`<button class="${(o.sort||"popular")===k?"on":""}" data-wsort="${k}" aria-pressed="${(o.sort||"popular")===k}">${nm}</button>`).join("")}</div></div>
+    <div class="wfline"><span><b class="small">Hide what I've finished</b></span>
+      <button class="switch ${o.hideDone?"on":""}" role="switch" aria-checked="${!!o.hideDone}" data-act="whide" aria-label="Hide what I've finished"><span class="knob"></span></button></div></div>
+    <div class="dfoot"><button class="btn ghost" data-act="wfreset">Reset</button><button class="btn primary" data-act="wfdone" id="wfdone">Show ${n} title${n===1?"":"s"}</button></div>`);
+}
+function wtwSheetPaint(){
+  const o = wtwOpts(), m = document.getElementById("modal"); if (!m || !m.querySelector(".wfsheet")) return;
+  m.querySelectorAll("[data-wgenre]").forEach(x=>{ const on = (x.dataset.wgenre||null)===(o.genre||null); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  m.querySelectorAll("[data-wsort]").forEach(x=>{ const on = x.dataset.wsort===(o.sort||"popular"); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  const sw = m.querySelector("[data-act=whide]"); if (sw){ sw.classList.toggle("on", !!o.hideDone); sw.setAttribute("aria-checked", !!o.hideDone); }
+  const d = m.querySelector("#wfdone"); if (d){ const n = wtwSheetCount(); d.textContent = `Show ${n} title${n===1?"":"s"}`; }
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.act==="wfilters"){ openWtwFilters(); return; }
+  if (d.wsort){ setWtw({sort:d.wsort}); wtwSheetPaint(); return; }
+  if (d.act==="whide"){ setWtw({hideDone:!wtwOpts().hideDone}); wtwSheetPaint(); return; }
+  if (d.act==="wfreset"){ setWtw({genre:null, sort:"popular", hideDone:true}); wtwSheetPaint(); return; }
+  if (d.act==="wfdone"){ closeModal(); keepScrollRender(); return; }
+});
 /* filters change without redrawing the page, so the chip rows keep their scroll position */
 function wtwPaintFilters(){
   const o = wtwOpts();
@@ -5863,10 +6047,6 @@ document.addEventListener("input", e=>{
   wtwTimer = setTimeout(wtwSearch, 300);
 });
 document.addEventListener("change", e=>{
-  if (e.target.id==="wsort"){ setWtw({sort:e.target.value}); wtwPaint(); }
-  if (e.target.id==="wsvc"){ setWtw({svc:e.target.value}); wtwPaint(); }
-  if (e.target.id==="wgenre"){ setWtw({genre:e.target.value||null}); wtwPaint(); }
-  if (e.target.id==="whide"){ setWtw({hideDone:e.target.checked}); wtwPaint(); }
 });
 document.addEventListener("keydown", e=>{   // "/" jumps to search
   if (e.key!=="/" || S.view!=="watch" || detail) return;
@@ -6036,6 +6216,7 @@ function upcoming(P){
 const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months"};
 // services where cancelling keeps access until the paid month ends
 const KEEP_ACCESS = ["netflix","hulu","disney","hbomax","peacock","paramount","appletv"];
+let tdShowAll = false;
 function todoCard(P, now, up){
   const chip = (s, right, cls, attrs) => `<${attrs?"button":"span"} class="tdchip ${cls||""}" ${attrs||""}>${miniLogo(s)}<span class="tdn">${esc(SVC_SHORT[s.id]||s.name.replace(/\s*\(with ads\)$/,""))}</span>${right}</${attrs?"button":"span"}>`;
   const nowChips = now.map(x=>{
@@ -6065,21 +6246,22 @@ function todoCard(P, now, up){
   const nm = svc => esc((SVC_SHORT[svc.id]||svc.name).replace(/\s*\(with ads\)$/,""));
   const goLink = svc => { const host = svc.url ? svc.url.replace(/^https?:\/\/(www\.)?/,"").replace(/\/.*$/,"") : ""; return host ? `<a class="tdgo" href="${esc(svc.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(host)}">↗</a>` : ""; };
   const dueCut = cancels.filter(r=>+r.date - today0 <= 2*864e5);
+  /* v77 (Batch 13 item 5, Chris Dec 14): one line per task = logo with +/− badge, name, price, small colored word,
+     then an empty task circle. Nothing ever looks done ahead of time. Tapping the circle removes the row (Undo toast). */
+  const circ = (id, type, svc) => `<button class="tdcirc" data-tdtask="${type}" data-svc="${esc(id)}" aria-label="${esc(svc.name.replace(/\s*\(with ads\)$/,""))}: mark ${type==="sub"?"sign-up":"cancel"} done"></button>`;
   const signRows = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).map(x=>{ const svc = svcById(x.svc.id) || x.svc;
-    return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(svc)}</b><span class="mono muted">${money(x.price)}</span></span>${goLink(svc)}
-      <button class="switch" role="switch" aria-checked="false" data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(svc.name)}: sign up, then turn this on"><span class="knob"></span></button></li>`; });
-  const cutRows = dueCut.map(r=>{ const id = baseId(r.svc), svc = svcById(id) || r.svc;
-    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b><span class="muted">cancel ${days(r.date)==="today"?"today":"by "+fmtDay(r.date)}</span>${SAVE_OFFERS[id]?`<span class="tddeal">Ask for a deal first: ${esc(SAVE_OFFERS[id])}</span>`:""}</span>${goLink(svc)}
-      <button class="switch on" role="switch" aria-checked="true" data-subtoggle="${esc(id)}" aria-label="${esc(svc.name)}: still subscribed. Turn off once you've canceled"><span class="knob"></span></button></li>`; });
+    return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(svc)}</b><span class="mono muted">${money(x.price)}</span></span><span class="tdact add">Sign up</span>${circ(x.svc.id,"sub",svc)}</li>`; });
+  const cutRows = dueCut.map(r=>{ const id = baseId(r.svc), svc = svcById(id) || r.svc, x = now.find(n=>n.svc.id===id);
+    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b>${x?`<span class="mono muted">${money(x.price)}</span>`:""}</span><span class="tdact cut">Cancel</span>${circ(id,"cancel",svc)}</li>`; });
   const nDo = signRows.length + cutRows.length;
   const nextAll = [...subs.map(r=>({r, k:"add"})), ...cancels.filter(r=>!dueCut.includes(r)).map(r=>({r, k:"cut"}))].sort((a,b)=>a.r.date-b.r.date);
   const nextItems = nextAll.slice(0,3).map(x=>`<span class="tdnx">${ico(x.r.svc,x.k,true)}${fmtDay(x.r.date)}</span>`).join("");
   const nextAria = nextAll.slice(0,3).map(x=>`${x.k==="add"?"sign up for":"cancel"} ${x.r.svc.name} ${fmtDay(x.r.date)}`).join(", ");
   const nextLine = `<button class="tdnext" data-nav="plan" aria-label="${esc(nextAll.length?"Next: "+nextAria+". Open the full schedule":"Open the full schedule")}">${nextAll.length?`<span class="tdnl">Next</span>${nextItems}${nextAll.length>3?`<span class="tdnmore">+${nextAll.length-3}</span>`:""}`:`<span class="tdnl">Full schedule</span>`}<span class="tdnarr" aria-hidden="true">›</span></button>`;
-  const firstTime = !Object.keys(S.subs||{}).length;
-  const keepTip = now.some(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && KEEP_ACCESS.includes(baseId(x.svc)));
   const gameRows = gameTodayRows(P);
-  const body = nDo ? `<ul class="tdqs">${signRows.join("")}${cutRows.join("")}</ul>${firstTime && signRows.length?`<p class="tdhint">Turn it on once you've signed up.</p>`:""}${keepTip?`<p class="tdhint tdkeep">Tip: cancel right after you sign up. You keep watching until the month you paid for ends.</p>`:""}`
+  const allRows = [...signRows, ...cutRows], cap = tdShowAll ? allRows.length : 3;
+  const hintSeen = (()=>{ try { return localStorage.getItem("channelmath_tdhint")==="1"; } catch(e){ return true; } })();
+  const body = nDo ? `<ul class="tdqs">${allRows.slice(0,cap).join("")}</ul>${allRows.length>cap?`<button class="tdmore" data-act="tdmore">+${allRows.length-cap} more</button>`:""}${!hintSeen?`<p class="tdhint">Tap the circle when it's done. It leaves the list.</p>`:""}`
     : !now.length ? "" : `<details class="tddone"><summary><span class="tdok">✓</span> All set for ${esc(monthName)}</summary><div class="tdchips">${haveChips}</div></details>`;
   return `<section class="card todo">
     <div class="tdhead"><h2>${nDo ? "To do" : now.length ? "" : `<span class="tdok">✓</span> Nothing to pay in ${esc(monthName)}`}</h2>${nDo?`<span class="tdbadge">${nDo} today</span>`:""}</div>
@@ -6159,9 +6341,53 @@ function homeCombo(P){
   return `<section class="card cbsection hcombo" aria-labelledby="hcbh">
     <div class="cbhead"><div><p class="label">★ Combos</p><h2 id="hcbh">${title}</h2>
       <p class="small muted">${now.length ? "One payment, several of your picks. Watch them all before you cancel." : "We lined these up in the same month so you only pay once."}</p></div>
-      <div class="cbbig"><b class="mono">~${money0(C.saves)}</b><span>saved this year</span></div></div>
+      <div class="cbbig cbpicksbig"><b class="mono">${C.picks}</b><span>picks bundled</span></div></div>
     <div class="cblist">${show.map(c=>comboCard(c, {when: c.i===0 ? "This month" : monthLong(c.m)})).join("")}</div>
   </section>`;
+}
+/* ---- One-screen Home pieces (v77, Batch 15) ---- */
+function homeComboRow(P){
+  const C = combosFor(P); if (!C.list.length) return "";
+  const c = C.list.find(x=>x.i===0) || C.list[0];
+  const svcName_ = (SVC_SHORT[baseId(c.svc)]||c.svc.name).replace(/ \(with ads\)$/,"");
+  const when = c.i===0 ? "" : ` · ${MONTH_NAMES[c.m-1].slice(0,3)}`;
+  const posters = c.picks.slice(0,2).map(x=>{ const t = x.titleId && titleById(x.titleId); return t ? `<span class="hcbp">${posterHTML(t)}</span>` : `<span class="hcbp cbsport">${kindIcon(x.kind)}</span>`; }).join("");
+  return `<button class="card hrow hcbrow" data-nav="plan" aria-label="${c.picks.length} picks, one ${esc(svcName_)} month${c.i?`, in ${esc(monthLong(c.m))}`:""}. Open your plan">
+    <span class="hcbps" aria-hidden="true">${posters}</span><span class="hrowtxt"><b><span class="hcbstar" aria-hidden="true">★</span> ${c.picks.length} picks, one ${esc(svcName_)} month</b>${when?`<span class="muted">${esc(when.slice(3))}</span>`:""}</span>
+    <span class="hrowarr" aria-hidden="true">›</span></button>`;
+}
+function homePickList(P, now){
+  const toks = new Set(); now.forEach(x=>x.svc.tokens.forEach(t=>{ if (CATALOG_TOKENS.includes(t)) toks.add(t); }));
+  const wst = id => ((S.watched||{})[id]||{}).status || "";
+  const p0m = P.rot.months[0];
+  const liveNow = id => P.needs.find(n=>n.kind==="title" && n.titleId===id && n.dated && n.months.includes(p0m.m));
+  const planNow = id => wst(id)==="watching" || p0m.catch.some(c=>c.titleId===id) || !!liveNow(id);
+  return S.titles.map(titleById).filter(t=>t && !isDone(t.id) && (t.svc||[]).some(x=>toks.has(x)) && planNow(t.id))
+    .sort((a,b)=>(wst(b.id)==="watching")-(wst(a.id)==="watching"));
+}
+function homePicksRow(P, now){
+  const picks = homePickList(P, now);
+  if (tmdbOk) setTimeout(()=>queuePosters(picks.slice(0,3).filter(t=>!t.tmdbId)), 0);
+  if (!picks.length) return `<section class="card hpicks"><div class="hphead"><h2>This month's picks</h2><button class="btn small ghost" data-nav="watch">Watch ›</button></div>
+    <p class="small muted">Nothing from your list is planned for this month.</p></section>`;
+  const tiles = picks.slice(0,3).map(t=>`<button class="hptile" data-wdetail="${esc(t.id)}" aria-label="${esc(t.title)}">${posterHTML(t)}</button>`).join("");
+  const more = picks.length>3 ? `<button class="hptile hpmore" data-nav="watch" aria-label="${picks.length-3} more picks. Open Watch">+${picks.length-3}</button>` : "";
+  return `<section class="card hpicks hpone"><h2>This month's picks <span class="muted">${picks.length}</span></h2>
+    <div class="hptiles">${tiles}${more}</div><button class="btn small ghost" data-nav="watch">Watch ›</button></section>`;
+}
+function homeGameRow(P){
+  if (!myTeams().length) return "";
+  loadAllSchedules();
+  const today = isoToday(), nowT = Date.now();
+  // today's games already sit in the To do card, so this row shows the next one after today
+  const next = teamGameRows(P, 21).find(r=>r.t>nowT && localISO(new Date(r.t))!==today);
+  if (!next) return "";
+  const d = new Date(next.t), iso = localISO(d), tmr = localISO(new Date(+todayLocal()+864e5));
+  const day = iso===today ? (d.getHours()>=17?"tonight":"today") : iso===tmr ? "tomorrow" : d.toLocaleDateString("en-US",{weekday:"short"});
+  const time = next.tbd ? "" : " " + d.toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit"}).replace(":00","");
+  const svc = next.svc ? (next.svc.id==="antenna" ? `<span class="gant" title="Free with an antenna">${ICON_ANTENNA}</span>` : miniLogo(svcById(baseId(next.svc))||next.svc)) : "";
+  return `<button class="card hrow hgrow ${next.ok?"":"miss"}" data-nav="sports" aria-label="Next game: ${esc(next.match)}, ${esc(day)}${esc(time)}. Open your games">
+    ${teamMark(next.tm)}<span class="hrowtxt"><b>${esc(next.match)}</b><span class="muted">${esc(day[0].toUpperCase()+day.slice(1))}${esc(time)}</span></span>${svc}<span class="hrowarr" aria-hidden="true">›</span></button>`;
 }
 function viewDashboard(){
   const P = curPlan();
@@ -6174,8 +6400,8 @@ function viewDashboard(){
   if (!hasPicks) return hello + `<div class="card dempty"><p>Nothing picked yet.</p><div class="row"><button class="btn primary" data-nav="shows">Add shows & movies</button><button class="btn" data-nav="sports">Add sports</button></div></div>`;
   const nowS = nowServices(P), up = upcoming(P);
   if (first) setTimeout(()=>{ S.firstRun = false; save(); }, 0);   // "Plan saved" greets you once; after that it's "Hi"
-  return hello + todoCard(P, nowS, up) + homeCombo(P) + watchGuide(P, nowS, up)
-    + `<details class="card hmanage"><summary><b>All subscriptions and dates</b><span class="small muted">Switches, dates and costs for every service</span></summary>${subsCard(P).replace(/^<section class="card dsubs">/, '<section class="dsubs">')}</details>`;
+  // v77 (Batch 15, Chris Dec 14): Home is one screen, no scrolling. Depth lives in the other tabs.
+  return `<div class="home1">${hello + todoCard(P, nowS, up) + homeComboRow(P) + homePicksRow(P, nowS) + homeGameRow(P)}</div>`;
 }
 
 /* ---------- Reminders page ---------- */
@@ -6307,7 +6533,6 @@ function subsCard(P){
           <button class="switch" role="switch" aria-checked="true" data-subtoggle="${esc(id)}" aria-label="${esc(svc.name)}: already paying. Turn off if you've canceled"><span class="knob"></span></button></li>`; }).join("");
       return rows.length || ownRows ? `<ul class="subrows">${rows.map(r=>r.html).join("")}${ownRows}</ul>` : `<p class="muted">Nothing to pay for.</p>`; })()}
     <p class="small muted">Flip the switch when you subscribe or cancel. If you subscribed on a different day, change the date. ${save>1?`Rotating costs ${money0(rot.total)} over 12 months, ${money0(save)} less than keeping everything.`:""}</p>
-    <div class="row"><button class="btn small" data-nav="plan" aria-label="See your full plan">See full plan</button></div>
   </section>`;
 }
 /* mark the matching reminder done when the user flips a switch, and vice versa */
@@ -6331,6 +6556,29 @@ document.addEventListener("click", e=>{
   }
 });
 
+/* To do task circles (v77): do the action, drop the row, offer Undo */
+document.addEventListener("click", e=>{
+  const m = e.target.closest && e.target.closest("[data-act=tdmore]");
+  if (m){ tdShowAll = true; keepScrollRender(); return; }
+  const c = e.target.closest && e.target.closest("[data-tdtask]"); if (!c) return;
+  const id = c.dataset.svc, type = c.dataset.tdtask, svc = SERVICES.find(s=>s.id===id)||{}, nm = (SVC_SHORT[id]||svc.name||"Service").replace(/\s*\(with ads\)$/,"");
+  const snap = JSON.stringify({subs:S.subs||{}, done:S.done||[], own:S.own||[]});
+  try { localStorage.setItem("channelmath_tdhint","1"); } catch(err){}
+  c.classList.add("ticked"); c.closest(".tdq") && c.closest(".tdq").classList.add("leaving");
+  setTimeout(()=>{
+    if (type==="cancel" && !isActive(id) && (S.own||[]).includes(id)) S.own = S.own.filter(x=>x!==id);
+    else recordAction(id, type, null);
+    save(); keepScrollRender();
+    undoToast(`${nm} ${type==="sub"?"signed up":"canceled"}`, ()=>{ const o = JSON.parse(snap); S.subs = o.subs; S.done = o.done; S.own = o.own; save(); keepScrollRender(); });
+  }, 260);
+});
+function undoToast(msg, undo){
+  let t = $("#toast"); if (!t){ t = document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+  t.innerHTML = `<span>${esc(msg)}</span><button class="btn small" data-act="toastundo">Undo</button><button class="tclose" data-act="toastclose" aria-label="Dismiss">✕</button>`;
+  t._undo = undo; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(()=>{ t.hidden = true; t._undo = null; }, 7000);
+}
+document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-act=toastundo]"); if (!b) return;
+  const t = $("#toast"); const u = t && t._undo; if (t){ t.hidden = true; t._undo = null; } if (u) u(); });
 document.addEventListener("change", e=>{
   const inp = e.target.closest && e.target.closest("[data-subdate]"); if (!inp) return;
   const id = inp.dataset.subdate, v = inp.value, max = isoLocal(todayLocal());
@@ -6442,29 +6690,83 @@ function setHist(id, patch){
   const w = {...(S.watched||{})}; if (!w[id]) return;
   w[id] = {...w[id], ...patch}; S.watched = w; save();
 }
+/* v77 History (Batch 11, Chris Dec 14): quick recap + ratings, Letterboxd-style. No reviews, no hours watched. */
+function histSpendThisYear(){
+  const yr = new Date().getFullYear(), start = +new Date(yr,0,1), now = Date.now(); let total = 0;
+  Object.entries(S.subs||{}).forEach(([id, st])=>{ const svc = svcById(id); if (!svc) return;
+    const price = (S.ads==="noads" ? svc.noads : svc.ads) || svc.noads || svc.ads || 0; if (!price) return;
+    const h = (st.history&&st.history.length) ? st.history : [{status:st.status, date:st.date}];
+    h.forEach((x,i)=>{ if (x.status!=="active") return;
+      const from = Math.max(start, +new Date((x.date||"")+"T12:00:00")||start), nx = h.slice(i+1).find(y=>y.status!=="active");
+      const to = nx ? +new Date(nx.date+"T12:00:00") : now; if (to<=from) return;
+      total += Math.max(1, Math.ceil((to-from)/(30.44*864e5))) * price; }); });
+  return total;
+}
+function histRecs(P, favs){
+  const tags = new Set(); favs.forEach(x=>(GENRE_TAGS[x.t.title]||"").split(" ").filter(Boolean).forEach(g=>tags.add(g)));
+  if (!tags.size) return [];
+  const seen = new Set([...S.titles, ...Object.keys(S.watched||{})]);
+  const scored = TITLES.filter(t=>!seen.has(t.id)).map(t=>({t, n:(GENRE_TAGS[t.title]||"").split(" ").filter(g=>tags.has(g)).length})).filter(x=>x.n>0)
+    .sort((a,b)=>b.n-a.n).slice(0,8);
+  const paidIn = t => P.rot.months.find(p=>[...p.chosen, ...p.binge].some(s=>s.price>0 && (t.svc||[]).some(k=>s.tokens.includes(k))));
+  return scored.map(({t})=>{ const m = paidIn(t);
+    if (m) return {t, cost:0, label:`Rides along in ${MONTH_NAMES[m.m-1].slice(0,3)} · $0 extra`};
+    const alt = planWith({titles:[...S.titles, t.id]}); const d = alt ? Math.max(0, alt.rot.total - P.rot.total) : null;
+    return {t, cost:d==null?9e9:d, label: d==null ? "" : d<0.5 ? "$0 extra" : `+${money0(d)} to your year`}; })
+    .sort((a,b)=>a.cost-b.cost).slice(0,4);
+}
 function viewHistory(){
   const all = Object.keys(S.watched||{}).map(histItem).filter(Boolean);
-  const f = S.histFilter || "all", sort = S.histSort || "recent";
-  let items = all.filter(x=> f==="all" ? true : f==="show" ? x.t.type==="show" : f==="movie" ? x.t.type==="movie" : f==="rated" ? x.w.rating>0 : !(x.w.rating>0));
-  items.sort((a,b)=> sort==="rating" ? (b.w.rating||0)-(a.w.rating||0) || (b.w.date||"").localeCompare(a.w.date||"")
-    : sort==="title" ? a.t.title.localeCompare(b.t.title) : (b.w.date||"").localeCompare(a.w.date||""));
-  const rated = all.filter(x=>x.w.rating>0), avg = rated.length ? rated.reduce((s,x)=>s+x.w.rating,0)/rated.length : 0;
-  const shows = all.filter(x=>x.t.type==="show").length;
+  const f = ["all","show","movie"].includes(S.histFilter) ? S.histFilter : "all";
+  const items = all.filter(x=> f==="all" ? true : x.t.type===f).sort((a,b)=>(b.w.date||"").localeCompare(a.w.date||""));
   const chip = (k,l)=>`<button class="filter ${f===k?"on":""}" data-histf="${k}" aria-pressed="${f===k}">${l}</button>`;
-  const head = `<section class="stack fade"><h1 class="pagetitle">History</h1>
-    <p class="muted" id="histsum">${all.length ? `${all.length} finished · ${shows} show${shows===1?"":"s"}, ${all.length-shows} movie${all.length-shows===1?"":"s"}${rated.length?` · your average ${avg.toFixed(1)} ★`:""}` : "Everything you finish lands here, ready for your rating."}</p></section>`;
-  const tools = `<div class="histtools"><div class="filters" role="group" aria-label="Filter history">${chip("all","All")}${chip("show","Shows")}${chip("movie","Movies")}${chip("rated","Rated")}${chip("unrated","Not rated")}</div>
-    <div class="row" style="gap:10px"><label class="sl-pick small">Sort <select id="histsort"><option value="recent" ${sort==="recent"?"selected":""}>Recently finished</option><option value="rating" ${sort==="rating"?"selected":""}>Highest rated</option><option value="title" ${sort==="title"?"selected":""}>Title</option></select></label>
-    <button class="btn small" data-act="histlog">Log a title</button></div></div>`;
-  if (!all.length) return head + `<div class="card dempty"><p>Nothing finished yet.</p><p class="small muted">When you finish something, tap its poster on the dashboard and choose Finished, or use Log a title.</p><div><button class="btn primary" data-act="histlog">Log a title</button></div></div>`;
-  const grid = items.map(({id,t,w})=>`<div class="hcard">
+  const head = `<section class="stack fade"><div class="row between" style="align-items:center"><h1 class="pagetitle">History</h1><button class="btn small" data-act="histlog">Log a title</button></div></section>`;
+  if (!all.length) return head + `<div class="card dempty"><p>Nothing finished yet.</p><p class="small muted">When you finish something, open it and choose Mark as finished, or use Log a title.</p><div><button class="btn primary" data-act="histlog">Log a title</button></div></div>`;
+  const yr = new Date().getFullYear(), thisYear = all.filter(x=>(x.w.date||"").startsWith(String(yr)));
+  const rated = all.filter(x=>x.w.rating>0), avg = rated.length ? rated.reduce((a,x)=>a+x.w.rating,0)/rated.length : 0;
+  const spend = histSpendThisYear(), per = thisYear.length && spend>0 ? spend/thisYear.length : 0;
+  const recap = `<section class="card hrecap"><p class="label">${yr} so far</p><div class="hrstats">
+      <div><b class="num">${thisYear.length}</b><span>finished</span></div>
+      <div><b class="num">${rated.length?avg.toFixed(1):"–"}<span class="hrstar" aria-hidden="true">★</span></b><span>avg rating</span></div>
+      ${per?`<div><b class="num">${money(per)}</b><span>per title</span></div>`:""}</div></section>`;
+  const yearRow = new Date().getMonth()===11 && thisYear.length ? `<button class="card hrow hyrrow" data-act="histyear"><span class="hyrico" aria-hidden="true">${STAR_SVG}</span><span class="hrowtxt"><b>Your ${yr}</b><span class="muted">Your year in review</span></span><span class="hrowarr" aria-hidden="true">›</span></button>` : "";
+  const unrated = all.filter(x=>!(x.w.rating>0)).sort((a,b)=>(b.w.date||"").localeCompare(a.w.date||"")).slice(0,3);
+  const rateRow = unrated.length ? `<section class="card hrateq"><h2>Rate what you finished</h2><ul>${unrated.map(({id,t,w})=>`<li>
+      <button class="hqp" data-histopen="${esc(id)}" aria-label="${esc(t.title)}">${posterHTML(t)}</button><b class="hqt">${esc(t.title)}</b>
+      <span class="ratewrap">${starsHTML(w.rating, id)}</span></li>`).join("")}</ul></section>` : "";
+  const favs = all.filter(x=>x.w.rating>=4.5).sort((a,b)=>b.w.rating-a.w.rating || (b.w.date||"").localeCompare(a.w.date||""));
+  const favShelf = favs.length ? `<section class="hfavs"><h2>Your favorites</h2><div class="hftiles">${favs.slice(0,4).map(({id,t,w})=>`<button class="hptile hfav" data-histopen="${esc(id)}" aria-label="${esc(t.title)}, ${w.rating} stars">${posterHTML(t)}<span class="hfr">${w.rating}★</span></button>`).join("")}</div></section>` : "";
+  let recs = "";
+  if (rated.length>=5){ const P = curPlan(), list = histRecs(P, all.filter(x=>x.w.rating>=4));
+    if (list.length) recs = `<section class="card hrecs"><h2>More like your favorites</h2><p class="small muted">Cheapest first, based on your plan.</p><ul>${list.map(r=>{ const sv = tokSvc((r.t.svc||[])[0]);
+      return `<li><button class="hqp" data-wdetail="${esc(r.t.id)}" aria-label="${esc(r.t.title)}">${posterHTML(r.t)}</button><span class="hrect"><b>${esc(r.t.title)}</b><span class="small ${r.cost<0.5?"hfree":"muted"}">${esc(r.label)}</span></span>${sv?miniLogo(sv):""}</li>`; }).join("")}</ul></section>`; }
+  // grouped by the month you finished
+  const groups = new Map(); items.forEach(x=>{ const k = (x.w.date||"").slice(0,7) || "undated"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  const card = ({id,t,w})=>`<div class="hcard">
       <button class="hposter" data-histopen="${esc(id)}" aria-label="${esc(t.title)}: rating and date"><span class="pimg">${posterHTML(t)}</span></button>
-      <div class="hmeta"><b title="${esc(t.title)}">${esc(t.title)}</b>
-        <span class="ratewrap">${starsHTML(w.rating, id)}<span class="small rlabel" data-rlabel="${esc(id)}">${rateWords(w.rating)}</span></span>
-        <span class="small muted">${t.type==="movie"?"Movie":"Series"} · ${w.date?niceDay(w.date):""}</span></div>
-    </div>`).join("");
-  return head + tools + (items.length ? `<div class="hgrid">${grid}</div>` : `<p class="muted">Nothing matches this filter.</p>`);
+      <div class="hmeta"><b>${esc(t.title)}</b>
+        <span class="ratewrap">${starsHTML(w.rating, id)}<span class="small rlabel" data-rlabel="${esc(id)}">${rateWords(w.rating)}</span></span></div>
+    </div>`;
+  const list = [...groups.entries()].map(([k, xs])=>{ const lab = k==="undated" ? "No date" : new Date(k+"-15T12:00:00").toLocaleDateString("en-US",{month:"long", year:"numeric"});
+    const svcs = [...new Set(xs.flatMap(x=>(x.t.svc||[]).slice(0,1)))].map(tokSvc).filter(Boolean).slice(0,4);
+    return `<section class="hmonth"><div class="hmhead"><h2>${esc(lab)}</h2><span class="hmlogos">${svcs.map(sv=>miniLogo(sv)).join("")}</span><span class="small muted">${xs.length}</span></div><div class="hgrid">${xs.map(card).join("")}</div></section>`; }).join("");
+  if (tmdbOk) setTimeout(()=>queuePosters(all.map(x=>x.t).filter(t=>!t.tmdbId && titleById(t.id))), 0);
+  return head + recap + yearRow + rateRow + favShelf + recs
+    + `<div class="filters" role="group" aria-label="Filter history">${chip("all","All")}${chip("show","Shows")}${chip("movie","Movies")}</div>`
+    + (items.length ? list : `<p class="muted">Nothing here yet.</p>`);
 }
+function openHistoryYear(){
+  const P = curPlan(), yr = new Date().getFullYear(), all = Object.keys(S.watched||{}).map(histItem).filter(Boolean).filter(x=>(x.w.date||"").startsWith(String(yr)));
+  const shows = all.filter(x=>x.t.type==="show").length, rated = all.filter(x=>x.w.rating>0), avg = rated.length ? rated.reduce((a,x)=>a+x.w.rating,0)/rated.length : 0;
+  const top = all.filter(x=>x.w.rating>0).sort((a,b)=>b.w.rating-a.w.rating).slice(0,3);
+  const {save} = planSummary(P);
+  showModal(`<div class="mbody hyear"><p class="label">Your ${yr}</p><h2 style="font-size:1.4rem">${all.length} title${all.length===1?"":"s"} finished</h2>
+    <div class="hrstats"><div><b class="num">${shows}</b><span>show${shows===1?"":"s"}</span></div><div><b class="num">${all.length-shows}</b><span>movie${all.length-shows===1?"":"s"}</span></div><div><b class="num">${rated.length?avg.toFixed(1):"–"}</b><span>avg rating</span></div></div>
+    ${top.length?`<b class="small">Your top ${top.length}</b><div class="hftiles">${top.map(({t,w})=>`<span class="hptile hfav">${posterHTML(t)}<span class="hfr">${w.rating}★</span></span>`).join("")}</div>`:""}
+    ${save>1?`<p class="hysave">Rotating your services saves <b class="num">${money0(save)}</b> a year compared with keeping everything.</p>`:""}</div>
+    <div class="dfoot"><button class="btn primary" data-act="closemodal">Done</button></div>`);
+}
+document.addEventListener("click", e=>{ if (e.target.closest && e.target.closest("[data-act=histyear]")) openHistoryYear(); });
 function openHistory(id){
   // the full details sheet (same as search), with your rating and finish date at the top
   if (!histItem(id)) return;
@@ -6523,7 +6825,6 @@ document.addEventListener("keydown", e=>{
   if (v==null) return; e.preventDefault(); commitRating(id, v);
 });
 document.addEventListener("change", e=>{
-  if (e.target.id==="histsort"){ set({histSort:e.target.value}, false); keepScrollRender(); }
   if (e.target.id==="hdate"){ const id = e.target.dataset.hid || (document.querySelector("[data-histsave]")||{dataset:{}}).dataset.histsave; if (id) saveHistoryForm(id); if (S.view==="history" && !$("#sheet")) keepScrollRender(); }
 });
 
@@ -6796,7 +7097,7 @@ function railsHTML(){
     const body = err ? `<p class="small muted">${esc(err)}</p>`
       : !items ? `<div class="rail">${'<div class="tile ghosttile" aria-hidden="true"><span class="poster"></span></div>'.repeat(6)}</div>`
       : `<div class="railwrap at-start">${railArrows(def.label)}<div class="rail" data-rail="${def.key}">${items.map(t=>tileFor(t).html).join("")}</div></div>`;
-    return `<section class="railsec"><div class="railhead"><h3>${esc(def.label)}</h3><button class="linkish small" ${seeAttrs}>See all</button></div>${body}</section>`;
+    return `<section class="railsec"><div class="railhead"><h3>${esc(def.label)}</h3><button class="linkish small" ${seeAttrs}>See all ›</button></div>${body}</section>`;
   }).join("");
 }
 function renderRails(){
@@ -6959,7 +7260,7 @@ function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its 
         <div><dt>For</dt><dd>${esc(a.forWhat.join(", ") || "Your picks")}</dd></div>
         <div><dt>Sign up</dt><dd class="${a.today?"rvtoday":""}">${esc(a.when)}</dd></div>
         ${a.cancel ? `<div><dt>Cancel by</dt><dd>${esc(a.cancel)} <span class="muted">· ${esc(a.cancelWhy)}</span></dd></div>` : `<div><dt>Cancel</dt><dd class="muted">Keep it. You need it all year.</dd></div>`}
-        ${c ? `<div><dt>Combo</dt><dd><b>${c.picks.length} picks for one ${money(c.price)} month</b> <span class="cbsave">saves ~${money0(c.saves)}</span></dd></div>` : ""}
+        ${c ? `<div><dt>Combo</dt><dd><b>${c.picks.length} picks for one ${money(c.price)} month</b></dd></div>` : ""}
       </dl></div>`; };
   const firstPaid = rot.months.find(p=>p.total>0);
   const needN = acts.filter(a=>!a.have).length;
@@ -7034,7 +7335,7 @@ function comboCard(c, opts={}){
   return `<div class="combo" style="--cc:${c.svc.color}">
     <div class="cbtop"><span class="cbtag">★ Combo</span><span class="cbwhen">${esc(opts.when || monthLong(c.m))}</span></div>
     <div class="cbmain">${comboPosters(c)}<div class="cbtxt"><b>${c.picks.length} picks, one ${esc(svcName_)} month</b><span>${esc(comboNames(c, 4))}</span></div></div>
-    <div class="cbfoot">${miniLogo(c.svc)}<span><b class="mono">${money(c.price)}</b> covers all ${c.picks.length}</span><span class="cbsave">saves ~${money0(c.saves)}</span></div>
+    <div class="cbfoot">${miniLogo(c.svc)}<span><b class="mono">${money(c.price)}</b> covers all ${c.picks.length}</span><span class="cbsave cbpicks">${c.picks.length} picks</span></div>
   </div>`;
 }
 function comboSection(P, preview){
@@ -7042,8 +7343,8 @@ function comboSection(P, preview){
   const show = C.list.slice().sort((a,b)=>b.picks.length-a.picks.length || a.i-b.i).slice(0, preview?2:3).sort((a,b)=>a.i-b.i);
   return `<section class="cbsection" aria-labelledby="cbh">
     <div class="cbhead"><div><p class="label">Your combos</p><h2 id="cbh">${C.list.length===1 ? "1 combo bundles your picks" : `${C.list.length} combos bundle your picks`}</h2>
-      <p class="small muted">When several of your shows, movies or teams are on the same service, we line them up in the same month so you pay once. Savings compare with paying for each pick in its own month.</p></div>
-      <div class="cbbig"><b class="mono">~${money0(C.saves)}</b><span>saved by combos</span></div></div>
+      <p class="small muted">When several of your shows, movies or teams are on the same service, we line them up in the same month so you pay once.</p></div>
+      <div class="cbbig cbpicksbig"><b class="mono">${C.picks}</b><span>picks bundled</span></div></div>
     <div class="cblist">${show.map(c=>comboCard(c)).join("")}</div>
     ${C.list.length>show.length && !preview ? `<button class="linkish small" data-go="4">See all ${C.list.length} combos month by month</button>` : ""}
   </section>`;
