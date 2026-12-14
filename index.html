@@ -4195,7 +4195,7 @@ function thisMonthCard(P){
     const right = kind==="cut" ? `<span class="ppwhen cut">${cd && +cd>+todayLocal() ? "by "+shortDay(cd) : "today"}</span>` : `<span class="mono ppprice">${money((s||svc).price||0)}</span>`;
     return `<li class="tdq ${done?"done":""}">${icoBadge(svc, done?"keep":kind)}<span class="tdqn"><b>${svcLabel(svc)}</b>${cb?`<span class="ppstar">★${cb.picks.length}</span>`:""}${done?`<span class="ppok">✓ Have it</span>`:""}</span>${right}${storeLink(svc)}</li>`; };
   const rows = [...c.added.map(id=>row(id,"add")), ...c.dropped.map(id=>row(id,"cut"))].join("");
-  const need = c.added.filter(id=>!have(baseId(svcById(id)||{id}))).length;
+  const need = c.added.filter(id=>{ const svc = svcById(id) || P.svcs.find(x=>x.id===id); return svc && !have(baseId(svc)); }).length;   // v80: same lookup as the rows
   // NEXT: the next months with changes, at most 3 icons
   const nx = [];
   for (let i=1; i<rot.months.length && nx.length<3; i++){
