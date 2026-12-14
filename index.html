@@ -1887,6 +1887,21 @@ main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--acce
 .hyrrow .hyrico{width:28px;height:28px;display:grid;place-items:center;color:var(--accent)}
 .hyrrow .hyrico svg{width:22px;height:22px;fill:currentColor}
 .hysave{margin:4px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+/* v78 one Shows & movies tab */
+.hubseg{display:flex;width:100%;margin-bottom:12px}
+.hubseg button{flex:1 1 auto;padding:8px 6px}
+.hubn{opacity:.7;font-weight:700;margin-left:2px}
+.poster{position:relative}
+.pimg{position:relative}
+.stag{position:absolute;left:5px;bottom:5px;display:inline-flex;align-items:center;gap:4px;z-index:1}
+.stag .mlogo{width:20px;height:20px;font-size:.5rem;border-radius:5px}
+.stag .stok{position:absolute;left:13px;top:-6px;width:13px;height:13px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.5rem;font-weight:900;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--bg)}
+.stag em{font-style:normal;font-size:.66rem;font-weight:700;color:#fff;background:rgba(10,14,18,.85);padding:2px 5px;border-radius:5px}
+.mylist{display:grid;gap:22px}
+.mlgroup{display:grid;gap:10px}
+.mlhead{display:flex;align-items:center;gap:8px;font-size:1rem;margin:0}
+.mlhave{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.55rem;font-weight:900}
+.mln{margin-left:auto;font-size:.85rem}
 </style>
 
 <div class="top">
@@ -2055,7 +2070,7 @@ const LEAGUES = [
    {id:"all",label:"Every MLS match (Apple TV)",tokens:["mls"]},
  ]},
  {id:"epl",name:"Premier League",sub:"English soccer",months:[8,9,10,11,12,1,2,3,4,5],needs:[
-   {id:"pea",label:"Peacock-exclusive matches",tokens:["peacock"]},
+   {id:"pea",label:"Premier League on Peacock (most matches)",tokens:["peacock"]},
    {id:"usa",label:"USA Network matches",tokens:["usa"],via:"USA Network"},   // NBC's broadcast matches also stream live on Peacock
  ]},
  {id:"f1",name:"Formula 1",sub:"Racing",months:[3,4,5,6,7,8,9,10,11,12],needs:[
@@ -2189,8 +2204,24 @@ const TEAMS = {
  nhl:`ANA|Anaheim Ducks|CA-S,CA-SD|ota;BOS|Boston Bruins|MA,RI,NH,ME,VT,CT|nesn;BUF|Buffalo Sabres|NY-W,NY-C|msg;CGY|Calgary Flames|AB|canada;CAR|Carolina Hurricanes|NC|primech;CHI|Chicago Blackhawks|IL|chsn;COL|Colorado Avalanche|CO|altitude;CBJ|Columbus Blue Jackets|OH|primech;DAL|Dallas Stars|TX|prime;DET|Detroit Red Wings|MI|dsn;EDM|Edmonton Oilers|AB|canada;FLA|Florida Panthers|FL-S|ota;LAK|Los Angeles Kings|CA-S,CA-SD|kings;MIN|Minnesota Wild|MN|primech;MTL|Montréal Canadiens|QC|canada;NSH|Nashville Predators|TN|ota;NJD|New Jersey Devils|NJ|msg;NYI|New York Islanders|NY-E|msg;NYR|New York Rangers|NY-E|msg;OTT|Ottawa Senators|ON|canada;PHI|Philadelphia Flyers|PA-E,DE,NJ-S|nbcs_phi;PIT|Pittsburgh Penguins|PA-W,WV|snp;SJS|San Jose Sharks|CA-N|nbcs_ca;SEA|Seattle Kraken|WA|ota;STL|St. Louis Blues|MO,IL-S|primech;TBL|Tampa Bay Lightning|FL-T,FL-C,FL-N|ota;TOR|Toronto Maple Leafs|ON|canada;UTA|Utah Mammoth|UT|ota;VAN|Vancouver Canucks|BC|canada;VGK|Vegas Golden Knights|NV|ota;WPG|Winnipeg Jets|MB|canada;WSH|Washington Capitals|DC,MD,VA|monumental`,
 };
 const TEAM_LIST = {};
+/* v78 (Batch 16, Chris Dec 14): team picks for every league that has teams. These leagues' games sit on
+   league-wide services, so a team changes no prices; it puts that team's games in Your games, Game today
+   and the Home next-game row. ESPN ids checked against ESPN's team lists, Dec 14, 2026.
+   Format: espn id|code|full name|short name|states near the team */
+const TRACK_TEAMS = {
+ wnba:`20|ATL|Atlanta Dream|Dream|GA;19|CHI|Chicago Sky|Sky|IL;18|CON|Connecticut Sun|Sun|CT;3|DAL|Dallas Wings|Wings|TX-DFW;129689|GS|Golden State Valkyries|Valkyries|CA-N;5|IND|Indiana Fever|Fever|IN;17|LV|Las Vegas Aces|Aces|NV;6|LA|Los Angeles Sparks|Sparks|CA-S;8|MIN|Minnesota Lynx|Lynx|MN;9|NY|New York Liberty|Liberty|NY,NJ;11|PHX|Phoenix Mercury|Mercury|AZ;132052|POR|Portland Fire|Fire|OR;14|SEA|Seattle Storm|Storm|WA;131935|TOR|Toronto Tempo|Tempo|ON;16|WSH|Washington Mystics|Mystics|DC,MD,VA`,
+ mls:`18418|ATL|Atlanta United FC|Atlanta United|GA;20906|ATX|Austin FC|Austin FC|TX-AUS;9720|MTL|CF Montréal|Montréal|QC;21300|CLT|Charlotte FC|Charlotte|NC,SC;182|CHI|Chicago Fire FC|Fire|IL;184|COL|Colorado Rapids|Rapids|CO;183|CLB|Columbus Crew|Crew|OH-C;193|DC|D.C. United|D.C. United|DC,MD,VA;18267|CIN|FC Cincinnati|Cincinnati|OH-SW;185|DAL|FC Dallas|FC Dallas|TX-DFW;6077|HOU|Houston Dynamo FC|Dynamo|TX-HOU;20232|MIA|Inter Miami CF|Inter Miami|FL-S;187|LA|LA Galaxy|Galaxy|CA-S;18966|LAFC|LAFC|LAFC|CA-S;17362|MIN|Minnesota United FC|Minnesota United|MN;18986|NSH|Nashville SC|Nashville SC|TN;189|NE|New England Revolution|Revolution|MA,RI,NH;17606|NYC|New York City FC|NYCFC|NY;12011|ORL|Orlando City SC|Orlando City|FL-C;10739|PHI|Philadelphia Union|Union|PA-E,NJ;9723|POR|Portland Timbers|Timbers|OR;4771|RSL|Real Salt Lake|Real Salt Lake|UT;190|RBNY|Red Bull New York|Red Bulls|NY,NJ;22529|SD|San Diego FC|San Diego FC|CA-SD;191|SJ|San Jose Earthquakes|Earthquakes|CA-N;9726|SEA|Seattle Sounders FC|Sounders|WA;186|SKC|Sporting Kansas City|Sporting KC|MO,KS;21812|STL|St. Louis CITY SC|St. Louis City|MO;7318|TOR|Toronto FC|Toronto FC|ON;9727|VAN|Vancouver Whitecaps|Whitecaps|BC`,
+ epl:`349|BOU|AFC Bournemouth|Bournemouth|;359|ARS|Arsenal|Arsenal|;362|AVL|Aston Villa|Aston Villa|;337|BRE|Brentford|Brentford|;331|BHA|Brighton & Hove Albion|Brighton|;363|CHE|Chelsea|Chelsea|;388|COV|Coventry City|Coventry|;384|CRY|Crystal Palace|Crystal Palace|;368|EVE|Everton|Everton|;370|FUL|Fulham|Fulham|;306|HUL|Hull City|Hull|;373|IPS|Ipswich Town|Ipswich|;357|LEE|Leeds United|Leeds|;364|LIV|Liverpool|Liverpool|;382|MNC|Manchester City|Man City|;360|MAN|Manchester United|Man United|;361|NEW|Newcastle United|Newcastle|;393|NFO|Nottingham Forest|Forest|;366|SUN|Sunderland|Sunderland|;367|TOT|Tottenham Hotspur|Spurs|`,
+ cfb:``, cbb:``   // college: hundreds of schools, so the sheet searches ESPN's full list at runtime (see collegeTeams)
+};
+const TRACK_LEAGUES = Object.keys(TRACK_TEAMS);
+const TRACK_NET = {epl:"Peacock or USA Network", mls:"Apple TV"};   // shown when ESPN lists no channel yet
+const COLLEGE = ["cfb","cbb"];
 for (const [lg,str] of Object.entries(TEAMS)){
   TEAM_LIST[lg] = str.split(";").map(s=>{const [code,name,st,local]=s.split("|");return {id:lg+":"+code,code,name,league:lg,states:st.split(","),local:local||null};});
+}
+for (const [lg,str] of Object.entries(TRACK_TEAMS)){
+  TEAM_LIST[lg] = str ? str.split(";").map(s=>{const [espn,code,name,short,st]=s.split("|");return {id:lg+":"+code,code,espn,name,short,league:lg,states:(st||"").split(",").filter(Boolean),local:null,track:true};}) : [];
 }
 const nick = name => name.split(" ").slice(-1)[0];
 
@@ -2290,7 +2321,7 @@ const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct"
 const money = n => "$" + (Math.round(n*100)/100).toFixed(2);
 const money0 = n => "$" + Math.round(n).toLocaleString("en-US");
 
-function teamById(id){ const lg=id.split(":")[0]; return (TEAM_LIST[lg]||[]).find(t=>t.id===id); }
+function teamById(id){ const lg=id.split(":")[0]; return (TEAM_LIST[lg]||[]).find(t=>t.id===id) || (COLLEGE.includes(lg) && typeof S!=="undefined" && S.cteams && S.cteams[id] ? {...S.cteams[id], id, league:lg, states:[], local:null, track:true} : undefined); }
 function leagueById(id){ return LEAGUES.find(l=>l.id===id); }
 function titleById(id){ return TITLES.find(t=>t.id===id) || (typeof S!=="undefined" && S.custom ? S.custom.find(t=>t.id===id) : null); }
 
@@ -2327,7 +2358,7 @@ function buildNeeds(S){
         lg.needs.filter(n=>n.id==="cbs"||n.id==="fox").forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday games`, mteam: mine.length===1 ? mine[0].id : null}));
       }
       needs.push(...teamGameNeeds(lid, mine, S));
-    } else if (!mine.length && leagueMainNeed(lg)){
+    } else if ((!mine.length || TRACK_LEAGUES.includes(lid)) && leagueMainNeed(lg)){
       const n = leagueMainNeed(lg);
       needs.push({key:`lg:${lid}:main`, group:"lg:"+lid, groupLabel:lg.name, label:n.label, tokens:n.tokens, months:n.months||lg.months, kind:"sport"});
     } else {
@@ -2366,16 +2397,20 @@ function buildNeeds(S){
 }
 
 /* ---- Follow my team: national games from the schedule tables ---- */
-const NET_TOKENS = {prime:["prime"], nbc:["nbc"], peacock:["peacock"], espn:["espn"], abc:["espn","abc"], netflix:["netflix"], nflnet:["nflnet"],
+const NET_TOKENS = {mls:["mls"], usa:["usa"], fs1:["fs1"], prime:["prime"], nbc:["nbc"], peacock:["peacock"], espn:["espn"], abc:["espn","abc"], netflix:["netflix"], nflnet:["nflnet"],
   youtube:["youtube"], cbs:["cbs"], fox:["fox"], espnselect:["espnselect"], tnt:["tnt"], hbomax:["hbomax"], nbatv:["nbatv"]};
-const NET_NAME = {prime:"Prime Video", nbc:"NBC & Peacock", peacock:"Peacock only", espn:"ESPN", abc:"ABC & ESPN", netflix:"Netflix", nflnet:"NFL Network",
+const NET_NAME = {mls:"Apple TV", usa:"USA Network", fs1:"FS1", prime:"Prime Video", nbc:"NBC & Peacock", peacock:"Peacock only", espn:"ESPN", abc:"ABC & ESPN", netflix:"Netflix", nflnet:"NFL Network",
   youtube:"YouTube", cbs:"CBS", fox:"FOX", espnselect:"ESPN streaming", tnt:"TNT & HBO Max", hbomax:"HBO Max", nbatv:"NBA TV"};
 const TWO_WORD = ["Red Sox","White Sox","Blue Jays","Trail Blazers","Maple Leafs","Golden Knights","Blue Jackets","Red Wings"];
-function shortTeam(t){ if (!t) return ""; const w = TWO_WORD.find(x=>t.name.endsWith(x)); return w || t.name.split(" ").slice(-1)[0]; }
+function shortTeam(t){ if (!t) return ""; if (t.short) return t.short; const w = TWO_WORD.find(x=>t.name.endsWith(x)); return w || t.name.split(" ").slice(-1)[0]; }
 function canFollow(lid){ return typeof NAT_GAMES!=="undefined" && !!NAT_GAMES[lid]; }
 function isFollowing(lid, S){ return canFollow(lid); }   // "whole league" was dropped: with a team we always follow the team
 /* No favorite team: just the league's main streaming service, not every national TV deal */
-const LEAGUE_MAIN = {nfl:"cbs", nba:"oom", mlb:"oom", nhl:"oom"};
+/* v78 (Chris, Dec 14): "if a few games are on a certain service, don't just assume the user will need to subscribe,
+   they're additional games not default". Every league plans on ONE main service. Games on other channels show on
+   your team's game rows with what adding them costs. WNBA: Prime Video (30 national games in 2026; ION's 50 are free
+   over the air). College: ESPN carries the most. WWE: Raw on Netflix; Premium Live Events on ESPN are extra. */
+const LEAGUE_MAIN = {nfl:"cbs", nba:"oom", mlb:"oom", nhl:"oom", epl:"pea", wnba:"prime", cfb:"espn", cbb:"espn", mls:"all", f1:"all", ufc:"all", wwe:"raw"};
 function leagueMainNeed(lg){
   const m = LEAGUE_MAIN[lg.id]; if (!m) return null;
   if (m==="oom" && lg.oom) return {id:"main", label:`${lg.oom.label.replace(/ \(.*\)$/,"")}: most ${lg.name} games`, tokens:lg.oom.tokens, months:lg.regular||lg.months};
@@ -3131,6 +3166,7 @@ function set(patch, rerender=true){ Object.assign(S, patch); save(); if (rerende
 function toggleIn(arr, v){ return arr.includes(v) ? arr.filter(x=>x!==v) : [...arr, v]; }
 const VIEW_STEP = {home:3, watch:3, shows:0, sports:1, settings:2, plan:3, history:3};
 function setView(v){
+  if (v==="watch"){ v = "shows"; S.hub = "have"; }   // v78: Watch lives inside Shows & movies
   if (!(v in VIEW_STEP)) v = "home";            // e.g. the old Reminders section
   S.view = v; S.step = VIEW_STEP[v];
   if (v==="plan") S.tab = "plan";              // v70: Plan always opens on its main page
@@ -3291,7 +3327,65 @@ function pickTray(picked){
     <summary><span class="ptcount">${picked.length}</span><span class="pttxt"><b>Your picks</b><small>${picked.length} title${picked.length>1?"s":""}${nSvc?` on ${nSvc} service${nSvc>1?"s":""}`:""}</small></span><span class="ptlogos" aria-hidden="true">${logos}</span><span class="tchev" aria-hidden="true"></span></summary>
     <div class="ptgroups">${body}</div></details>`;
 }
+/* v78 (Batch 16, Chris Dec 14): Watch and Shows are one tab with three views. */
+function hubHead(){
+  const hub = ["all","have","list"].includes(S.hub) ? S.hub : "all";
+  return `<section class="stack fade"><h1 class="pagetitle">Shows & movies</h1></section>
+    <div class="seg hubseg" role="group" aria-label="Which titles">${[["all","Everything"],["have","On my services"],["list",`My list <span class="hubn">${S.titles.length}</span>`]].map(([k,n])=>`<button class="${hub===k?"on":""}" data-hub="${k}" aria-pressed="${hub===k}">${n}</button>`).join("")}</div>`;
+}
+function hubFilterCount(){ return (S.genre?1:0) + (S.order==="rating"?1:0); }
+function viewMyList(){
+  const picked = S.titles.map(titleById).filter(Boolean);
+  if (!picked.length) return `<div class="empty">Nothing on your list yet. Tap + on anything in Everything.</div>`;
+  const cat = myCatalog(), groups = new Map();
+  picked.forEach(t=>{ const toks = (TMDB.cache[t.id]||{}).svc || t.svc || []; const have = toks.find(x=>cat.has(x));
+    const sv = have ? cat.get(have) : (SERVICES.find(s=>s.kind==="stream" && toks.some(x=>s.tokens.includes(x))) || SERVICES.find(s=>toks.some(x=>s.tokens.includes(x))));
+    const k = sv ? sv.id : "_other"; if (!groups.has(k)) groups.set(k, {sv, have:!!have, ts:[]}); groups.get(k).ts.push(t); });
+  const gs = [...groups.values()].sort((a,b)=>(b.have-a.have) || b.ts.length-a.ts.length);
+  if (tmdbOk) setTimeout(()=>queuePosters(picked.filter(t=>!t.tmdbId)), 0);
+  return gs.map(g=>`<section class="mlgroup"><h2 class="mlhead">${g.sv?miniLogo(g.sv):`<span class="mlogo" style="background:#556">?</span>`}<span>${esc(g.sv?g.sv.name.replace(/\s*\(with ads\)$/,""):"Other services")}</span>${g.have?`<span class="mlhave" title="You have it" aria-label="You have it">✓</span>`:""}<span class="muted mln">${g.ts.length}</span></h2>
+    <div class="grid mlgrid">${g.ts.map(t=>tileFor(t).html).join("")}</div></section>`).join("");
+}
+function openTitleFilters(){
+  const gs = GENRES.filter(g=>S.filter==="all"||(S.filter==="show"?g.tv:g.movie));
+  showModal(`<div class="mbody wfsheet tfsheet"><h2 style="font-size:1.3rem">Filters</h2>
+    <div class="stack" style="gap:8px"><b class="small">Genre</b>
+      <div class="wsvcs">${[[null,"Any"],...gs.map(g=>[g.k,g.name])].map(([k,nm])=>{ const on = (k||null)===(S.genre||null); return `<button class="filter genre ${on?"on":""}" data-tgenre="${esc(k||"")}" aria-pressed="${on}">${esc(nm)}</button>`; }).join("")}</div></div>
+    ${tmdbOk?`<div class="stack" style="gap:8px"><b class="small">Sort</b><div class="seg wsortseg" role="group" aria-label="Sort">${[["popular","Popular"],["rating","Highest rated"]].map(([k,nm])=>{ const on = (S.order==="rating")===(k==="rating"); return `<button class="${on?"on":""}" data-torder="${k}" aria-pressed="${on}">${nm}</button>`; }).join("")}</div></div>`:""}</div>
+    <div class="dfoot"><button class="btn ghost" data-act="tfreset">Reset</button><button class="btn primary" data-act="tfdone" id="tfdone">${tfDoneLabel()}</button></div>`);
+}
+function tfDoneLabel(){ const m = gridModel(), n = m.tiles.length; return m.empty ? "Show titles" : `Show ${n}${tmdbOk && pop.more && !S.q.trim() ? "+" : ""} title${n===1?"":"s"}`; }
+function tfPaint(){ const m = document.getElementById("modal"); if (!m || !m.querySelector(".tfsheet")) return;
+  m.querySelectorAll("[data-tgenre]").forEach(x=>{ const on = (x.dataset.tgenre||null)===(S.genre||null); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  m.querySelectorAll("[data-torder]").forEach(x=>{ const on = (S.order==="rating")===(x.dataset.torder==="rating"); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  const d = m.querySelector("#tfdone"); if (d) d.textContent = tfDoneLabel(); }
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.hub){ S.hub = d.hub; if (S.filter==="picked") S.filter = "all"; save(); keepScrollRender(); return; }
+  if (d.act==="tfilters"){ openTitleFilters(); return; }
+  if (d.tgenre!==undefined){ S.genre = d.tgenre || null; save(); tfPaint(); return; }
+  if (d.torder){ S.order = d.torder==="rating" ? "rating" : "popular"; save(); tfPaint(); return; }
+  if (d.act==="tfreset"){ S.genre = null; S.order = "popular"; save(); tfPaint(); return; }
+  if (d.act==="tfdone"){ closeModal(); keepScrollRender(); return; }
+});
 function viewTitles(){
+  if (ME && S.onboarded){
+    const hub = ["all","have","list"].includes(S.hub) ? S.hub : "all";
+    if (S.filter==="picked") S.filter = "all";
+    if (hub==="have") return hubHead() + viewWatch().replace(/^<section class="stack fade">[\s\S]*?<\/section>/, "");
+    if (hub==="list") return hubHead() + `<div class="mylist">${viewMyList()}</div>`;
+    const nf = hubFilterCount();
+    return hubHead() + `<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="Search any show or movie" value="${esc(S.q)}" autocomplete="off" aria-label="Search shows and movies">
+      <button class="qclear" id="qclear" data-act="qclear" aria-label="Clear search" ${S.q?"":"hidden"}>✕</button></div>
+    <div class="wrow2">
+      <div class="seg wtype" role="group" aria-label="Type">${[["all","All"],["show","Shows"],["movie","Movies"]].map(([k,n])=>`<button class="${S.filter===k?"on":""}" data-filter="${k}" aria-pressed="${S.filter===k}">${n}</button>`).join("")}</div>
+      <button class="wfbtn ${nf?"on":""}" data-act="tfilters" aria-label="Filters${nf?`, ${nf} on`:""}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${nf?`<span class="wfcount">${nf}</span>`:""}</button>
+    </div>
+    <div class="grid" id="titlegrid"></div>
+    <div id="gridfoot" class="gridfoot"></div>
+    ${tmdbOk?`<p class="small muted">Title data from TMDB. Streaming data powered by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`:""}`;
+  }
   const picked = S.titles.map(titleById).filter(Boolean), rails = railsMode();
   return `<section class="stack fade">
     ${ME && S.onboarded ? `<h1 class="pagetitle">Shows & movies</h1>
@@ -3329,7 +3423,7 @@ function tmdbTileHTML(t){
   return `<div class="tile ${on?"sel":""}">
     <button class="check" data-tmdb="${t.id}" aria-pressed="${on}" aria-label="${on?"Remove":"Add"} ${esc(t.title)}">${on?"✓":"+"}</button>
     <button class="tile-open" data-detail="${t.id}" aria-label="Details for ${esc(t.title)}">
-    <span class="poster" style="${bg};aspect-ratio:2/3">${t.poster?"":esc(t.title)}</span>
+    <span class="poster" style="${bg};aspect-ratio:2/3">${t.poster?"":esc(t.title)}${svcTag(t)}</span>
     <span><span class="t">${esc(t.title)}${t.year?` <span class="m">(${t.year})</span>`:""}</span><br><span class="m">${t.type==="movie"?"Movie":"Series"}${where?` · ${esc(where)}`:""}</span>${ratingHTML(t)}</span>
   </button></div>`;
 }
@@ -3438,13 +3532,30 @@ function keepScrollRender(){
   if (pointerDown){ renderPending = true; return; }   // a background update waits until the click finishes
   const sc=window.scrollY; render(); window.scrollTo(0,sc);
 }
+/* v78 (Chris, Dec 14): a quiet sign of where a title streams. Small logo; a tiny green check when you
+   already have that service; a month chip ("Mar") when it's on your list and planned for a later month. */
+function titlePlanMonth(id){
+  const P = curPlan(); if (!P) return null;
+  const ci = catchInfo(P.rot, id); if (ci) return P.rot.months[ci.i].m;
+  const n = P.needs.find(x=>x.kind==="title" && x.titleId===id && x.dated); return n && n.months.length && n.months.length<12 ? n.months[0] : null;
+}
+function svcTag(t){
+  if (!(ME && S.onboarded)) return "";
+  const toks = ((TMDB.cache[t.id]||{}).svc || t.svc || []).filter(x=>CATALOG_TOKENS.includes(x) || SERVICES.some(s=>s.tokens.includes(x)));
+  if (!toks.length) return "";
+  const cat = myCatalog(), have = toks.find(x=>cat.has(x)), tok = have || toks[0];
+  const sv = have ? cat.get(have) : (SERVICES.find(s=>s.kind==="stream" && s.tokens.includes(tok)) || SERVICES.find(s=>s.tokens.includes(tok)));
+  if (!sv) return "";
+  const m = !have && S.titles.includes(t.id) ? titlePlanMonth(t.id) : null;
+  return `<span class="stag" title="${esc(sv.name)}${have?": you have it":""}">${miniLogo(sv)}${have?`<i class="stok" aria-hidden="true">✓</i>`:""}${m?`<em>${MONTH_NAMES[m-1].slice(0,3)}</em>`:""}</span>`;
+}
 function tileHTML(t){
   const c = "#2b3a44";
   const on = S.titles.includes(t.id);
   return `<div class="tile ${on?"sel":""}">
     <button class="check" data-title="${t.id}" aria-pressed="${on}" aria-label="${on?"Remove":"Add"} ${esc(t.title)}">${on?"✓":"+"}</button>
     <button class="tile-open" data-detail="${t.id}" aria-label="Details for ${esc(t.title)}">
-    ${TMDB.posters[t.id] ? `<span class="poster" style="background:#222 url('${TMDB.img}${TMDB.posters[t.id]}') center/cover;aspect-ratio:2/3"></span>` : `<span class="poster" style="background:linear-gradient(150deg, ${c}, #0b0f14 140%);${tmdbOk?"aspect-ratio:2/3":""}">${esc(t.title)}</span>`}
+    ${TMDB.posters[t.id] ? `<span class="poster" style="background:#222 url('${TMDB.img}${TMDB.posters[t.id]}') center/cover;aspect-ratio:2/3">${svcTag(t)}</span>` : `<span class="poster" style="background:linear-gradient(150deg, ${c}, #0b0f14 140%);${tmdbOk||ME?"aspect-ratio:2/3":""}">${esc(t.title)}${svcTag(t)}</span>`}
     <span><span class="t">${esc(t.title)}</span><br><span class="m">${t.type==="movie"?"Movie":"Series"}</span>${ratingHTML(t)}</span>
   </button></div>`;
 }
@@ -3522,22 +3633,23 @@ function viewSportsPicker(){
    games already in the file (dates only) and says so.
    ============================================================ */
 let sportsEdit = false, gamesTeam = "all";
-const ESPN_SPORT = {nfl:"football/nfl", nba:"basketball/nba", nhl:"hockey/nhl", mlb:"baseball/mlb", wnba:"basketball/wnba"};
+const ESPN_SPORT = {nfl:"football/nfl", nba:"basketball/nba", nhl:"hockey/nhl", mlb:"baseball/mlb", wnba:"basketball/wnba",
+  mls:"soccer/usa.1", epl:"soccer/eng.1", cfb:"football/college-football", cbb:"basketball/mens-college-basketball"};
 const SCHED = {};        // team id -> {events:[...]} | {busy:true} | {err:true}
 const SCHED_TTL = 12*36e5;
-const ESPN_NET = [["prime","prime"],["peacock","peacock"],["netflix","netflix"],["nba tv","nbatv"],["nfl net","nflnet"],["espn+","espnselect"],["espn","espn"],["abc","abc"],["nbc","nbc"],["tnt","tnt"],["trutv","tnt"],["hbo","hbomax"],["max","hbomax"],["cbs","cbs"],["fox","fox"],["youtube","youtube"]];
+const ESPN_NET = [["apple","mls"],["mls season","mls"],["usa net","usa"],["secn","espn"],["sec net","espn"],["accn","espn"],["acc net","espn"],["longhorn","espn"],["fs1","fs1"],["btn","fox"],["big ten","fox"],["prime","prime"],["peacock","peacock"],["netflix","netflix"],["nba tv","nbatv"],["nfl net","nflnet"],["espn+","espnselect"],["espn","espn"],["abc","abc"],["nbc","nbc"],["tnt","tnt"],["trutv","tnt"],["hbo","hbomax"],["max","hbomax"],["cbs","cbs"],["fox","fox"],["youtube","youtube"]];
 function espnNet(name){ const s = String(name||"").toLowerCase(); const m = ESPN_NET.find(([k])=>s.includes(k)); return m ? m[1] : null; }
-function schedCode(tm){ return ESPN_FIX[tm.id] || String(tm.code||"").toLowerCase(); }
+function schedCode(tm){ return tm.espn || ESPN_FIX[tm.id] || String(tm.code||"").toLowerCase(); }
 function loadSchedule(tm){
   if (!tm || !ESPN_SPORT[tm.league] || SCHED[tm.id]) return;
   try { const c = JSON.parse(localStorage.getItem("channelmath_sched_"+tm.id)||"null"); if (c && Date.now()-c.at < SCHED_TTL){ SCHED[tm.id] = c; return; } } catch(e){}
   SCHED[tm.id] = {busy:true};
-  fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SPORT[tm.league]}/teams/${schedCode(tm)}/schedule`)
+  fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SPORT[tm.league]}/teams/${schedCode(tm)}/schedule${ESPN_SPORT[tm.league].startsWith("soccer")?"?fixture=true":""}`)
     .then(r=>{ if (!r.ok) throw new Error("http"+r.status); return r.json(); })
     .then(j=>{
       const events = (j.events||[]).map(ev=>{
         const c = (ev.competitions||[])[0] || {}, cs = c.competitors || [];
-        const me = cs.find(x=>x.team && String(x.team.abbreviation||"").toLowerCase()===schedCode(tm)) || cs.find(x=>x.team && String(x.team.id)===String((j.team||{}).id));
+        const me = cs.find(x=>x.team && (String(x.team.abbreviation||"").toLowerCase()===schedCode(tm) || (tm.espn && String(x.team.id)===String(tm.espn)))) || cs.find(x=>x.team && String(x.team.id)===String((j.team||{}).id));
         const opp = cs.find(x=>x!==me) || {};
         const st = ((c.status||ev.status||{}).type)||{};
         return {d:ev.date, tbd: c.timeValid===false, done: !!st.completed, home: (me||{}).homeAway==="home",
@@ -3577,12 +3689,13 @@ function teamGameRows(P, days){
         const match = e.home ? `${shortTeam(tm)} vs ${e.opp}` : `${shortTeam(tm)} at ${e.opp}`;
         const nfl = tm.league==="nfl";
         let tokens = nfl ? (anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : teamNeed ? teamNeed.tokens : []) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
+        if (tm.track && !anyNet) tokens = ((leagueMainNeed(leagueById(tm.league))||{}).tokens) || [];   // v78: no channel listed yet: assume the league's main service
         const localNet = (LOCAL_NETS[(tm.local||"").split("+")[0]]||{}).name;
         /* v76: the feed lists National, then Away, then Home. Take my side's network, never the opponent's
            (Bruins home games vs Utah showed "Utah 16"). */
         const feedLocal = (e.nets.find(b=>b.n && String(b.mk||"").toLowerCase()===(e.home?"home":"away"))||{}).n;
         const netName = nfl ? ((e.nets.find(b=>b.n)||{}).n || "") : (feedLocal || localNet || (teamNeed && teamNeed.local ? (localInfo(tm)||{}).label || "" : (e.nets.find(b=>b.n)||{}).n || ""));
-        rows.push({tm, t, tbd:e.tbd, tokens, match, net:netName});
+        rows.push({tm, t, tbd:e.tbd, tokens, match, net:netName || (tm.track ? (TRACK_NET[tm.league]||"") : "")});
       }
     }
     // national games the feed didn't list (or no feed at all): dates only
@@ -4403,7 +4516,10 @@ function svcBadge(sv, cls, small){
 }
 const ESPN_FIX = {"nba:GSW":"gs","nba:NYK":"ny","nba:SAS":"sa","nba:NOP":"no","nba:UTA":"utah","nba:WAS":"wsh","nfl:WAS":"wsh","nhl:NJD":"nj","nhl:SJS":"sj","nhl:TBL":"tb","nhl:LAK":"la","nhl:UTA":"utah","mlb:CWS":"chw","mlb:WSH":"wsh","wnba:WAS":"wsh"};
 function teamLogoImg(tm){
-  if (!tm || !realLogosOn() || !["nfl","nba","mlb","nhl","wnba"].includes(tm.league)) return "";
+  if (!tm || !realLogosOn()) return "";
+  if (tm.espn && tm.league!=="wnba"){ const dir = COLLEGE.includes(tm.league) ? "ncaa" : "soccer";
+    return `<img src="https://a.espncdn.com/i/teamlogos/${dir}/500/${esc(tm.espn)}.png" alt="" loading="lazy" onerror="this.remove()">`; }
+  if (!["nfl","nba","mlb","nhl","wnba"].includes(tm.league)) return "";
   const code = ESPN_FIX[tm.id] || String(tm.code||"").toLowerCase();
   return `<img src="https://a.espncdn.com/i/teamlogos/${tm.league}/500/${esc(code)}.png" alt="" loading="lazy" onerror="this.remove()">`;
 }
@@ -5355,7 +5471,7 @@ document.addEventListener("click", e=>{
   // --- sports & setup
   if (d.league){ const on = S.leagues.includes(d.league); set({leagues:toggleIn(S.leagues,d.league), teams: on?S.teams.filter(t=>!t.startsWith(d.league+":")):S.teams}); if (!on && TEAM_LIST[d.league]) openTeamSheet(d.league); return; }
   if (d.open){ openTeamSheet(d.open); return; }
-  if (d.team){ set({teams:toggleIn(S.teams,d.team)}); return; }
+  if (d.team){ if (d.cinfo){ try { S.cteams = {...(S.cteams||{}), [d.team]:JSON.parse(d.cinfo)}; } catch(err){} } set({teams:toggleIn(S.teams,d.team)}); return; }
   if (d.ads){ set({ads:d.ads}); return; }
   if (d.ant!==undefined){ set({antenna:d.ant==="1"}); return; }
   if (d.own){   // one list: Settings tiles and the Home switches are the same "services you have"
@@ -5874,6 +5990,7 @@ function badgeHTML(on){
   if (!on || !on.length) return `<span class="wbadge2 off">Not on yours</span>`;
   const s = tokSvc(on[0]);
   const u = realLogoUrls(s);
+  if (ME && S.onboarded) return `<span class="stag" title="${esc(tokName(on[0]))}: you have it">${miniLogo(s)}<i class="stok" aria-hidden="true">✓</i>${on.length>1?`<em>+${on.length-1}</em>`:""}</span>`;   // v78: same quiet sign as Everything
   return `<span class="wbadge2" style="--c:${s.color}">${u?rlTiny(u):"<i></i>"}${esc(tokName(on[0]))}${on.length>1?` <em>+${on.length-1}</em>`:""}</span>`;
 }
 function wtwTile(t){
@@ -6049,7 +6166,7 @@ document.addEventListener("input", e=>{
 document.addEventListener("change", e=>{
 });
 document.addEventListener("keydown", e=>{   // "/" jumps to search
-  if (e.key!=="/" || S.view!=="watch" || detail) return;
+  if (e.key!=="/" || S.view!=="shows" || S.hub!=="have" || detail) return;
   const t = e.target; if (t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA" || t.tagName==="SELECT")) return;
   const i = $("#wq"); if (i){ e.preventDefault(); i.focus(); }
 });
@@ -6059,7 +6176,6 @@ document.addEventListener("keydown", e=>{   // "/" jumps to search
    ============================================================ */
 const NAV = [
   {v:"home",      label:"Dashboard",     short:"Home",      icon:'<path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/>'},
-  {v:"watch",     label:"What to watch", short:"Watch",     icon:'<rect x="2.5" y="3.5" width="15" height="11" rx="2"/><path d="M8.5 6.8v4.4l3.8-2.2z" fill="currentColor"/><path d="M6.5 17.5h7"/>'},
   {v:"shows",     label:"Shows & movies", short:"Shows",    icon:'<rect x="2.5" y="4" width="15" height="10" rx="2"/><path d="M7 17h6"/>'},
   {v:"sports",    label:"Sports",        short:"Sports",    icon:'<circle cx="10" cy="10" r="7"/><path d="M3.5 8.5c3 1 10 1 13 0M3.5 11.5c3-1 10-1 13 0M10 3c-2 3-2 11 0 14"/>'},
   {v:"plan",      label:"Plan",          short:"Plan",      icon:'<path d="M4 16V9M8.5 16V5M13 16v-5M17 16V7"/>'},
@@ -6184,7 +6300,7 @@ function viewShell(){
     : v==="sports" ? viewSports()
     : v==="settings" ? viewSettings()
     : v==="history" ? viewHistory()
-    : v==="watch" ? viewWatch()
+    : v==="watch" ? viewTitles()
     : viewResults();
   return `<div class="shellgrid">${side}<div class="content">${body}</div></div>`;
 }
@@ -7128,24 +7244,53 @@ function teamSheetHTML(lid){
   return `<div class="mbody tsheet" data-teamsheet="${esc(lid)}" style="--lc:${lc}">
     <div class="row between"><div class="tshead"><span class="lgart" aria-hidden="true">${SPORT_ART[art]}</span><h2 style="font-size:1.3rem">Pick your ${esc(lg.name)} team</h2></div><button class="iconbtn" data-act="closemodal" aria-label="Close">✕</button></div>
     <label class="search" for="tsq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="tsq" type="search" placeholder="Search teams" autocomplete="off"></label>
+      <input id="tsq" type="search" placeholder="${COLLEGE.includes(lid)?"Search schools":"Search teams"}" autocomplete="off"></label>
     ${mine.length ? followControl(lid, mine) : `<p class="small muted">Pick your team and we'll plan around the games it plays.</p>`}
-    <div class="tslist">
+    <div class="tslist">${COLLEGE.includes(lid) ? collegeRowsHTML(lid, "") : `
       ${near.length ? `<span class="label">Near ${esc(S.zip)}</span>${near.map(row).join("")}<span class="label" style="margin-top:10px">All teams</span>` : ""}
       ${teams.filter(t=>!near.includes(t)).map(row).join("")}
-      <p class="small muted tsnone" hidden>No team matches that name.</p>
+      <p class="small muted tsnone" hidden>No team matches that name.</p>`}
     </div></div>
     <div class="dfoot">${mine.length ? "" : leagueMainName(lg) ? `<button class="btn ghost tsnoteam" data-act="closemodal">No favorite team · just ${esc(leagueMainName(lg))}</button>` : ""}<button class="btn primary" data-act="closemodal" ${mine.length?"":"hidden"}>Done${mine.length?` · ${mine.length} team${mine.length>1?"s":""}`:""}</button></div>`;
 }
-function openTeamSheet(lid){ if (!TEAM_LIST[lid]) return; teamSheet = lid; showModal(teamSheetHTML(lid)); const i = $("#tsq"); if (i && window.matchMedia("(pointer:fine)").matches) i.focus(); }
+/* v78: college teams. Hundreds of schools, so the sheet loads ESPN's list once (cached 30 days) and searches it. */
+const COLLEGE_LIST = {};
+function loadCollege(lid){
+  if (COLLEGE_LIST[lid]) return;
+  try { const c = JSON.parse(localStorage.getItem("channelmath_cteams_"+lid)||"null"); if (c && Date.now()-c.at < 30*864e5){ COLLEGE_LIST[lid] = c.list; return; } } catch(e){}
+  COLLEGE_LIST[lid] = "busy";
+  fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SPORT[lid]}/teams?limit=1000`).then(r=>{ if (!r.ok) throw 0; return r.json(); }).then(j=>{
+    const list = (((j.sports||[])[0]||{}).leagues||[{}])[0].teams.map(x=>x.team).filter(t=>t && t.id)
+      .map(t=>({espn:String(t.id), code:t.abbreviation||"", name:t.displayName||t.location||"", short:t.location||t.shortDisplayName||t.displayName||""}));
+    COLLEGE_LIST[lid] = list;
+    try { localStorage.setItem("channelmath_cteams_"+lid, JSON.stringify({at:Date.now(), list})); } catch(e){}
+  }).catch(()=>{ COLLEGE_LIST[lid] = "err"; }).finally(()=>{ if (teamSheet===lid) collegeRows(lid, ($("#tsq")||{}).value||""); });
+}
+function collegeRowsHTML(lid, q){
+  const mine = S.teams.filter(t=>t.startsWith(lid+":")).map(teamById).filter(Boolean);
+  const L = COLLEGE_LIST[lid]; q = (q||"").trim().toLowerCase();
+  const row = t => { const id = `${lid}:${t.espn}`, on = S.teams.includes(id);
+    return `<button class="tsrow ${on?"on":""}" data-team="${esc(id)}" data-cinfo="${esc(JSON.stringify({code:t.code, name:t.name, espn:t.espn, short:t.short}))}" aria-pressed="${on}">
+      <span class="tsbadge" aria-hidden="true">${esc(t.code||"")}${teamLogoImg({...t, league:lid})}</span><span class="tsname">${esc(t.name)}</span><span class="tscheck" aria-hidden="true">${on?"✓":""}</span></button>`; };
+  let html = mine.length ? `<span class="label">Your team${mine.length>1?"s":""}</span>${mine.map(row).join("")}` : "";
+  if (L==="busy" || L===undefined) html += `<p class="small muted">Loading schools…</p>`;
+  else if (L==="err") html += `<p class="small muted">Couldn't load the school list. Check your connection and open this again.</p>`;
+  else if (q.length<2) html += `<p class="small muted">Type your school's name.</p>`;
+  else { const hits = L.filter(t=>(t.name+" "+t.short+" "+t.code).toLowerCase().includes(q) && !S.teams.includes(`${lid}:${t.espn}`)).slice(0,30);
+    html += hits.length ? `<span class="label" style="margin-top:10px">Schools</span>${hits.map(row).join("")}` : `<p class="small muted">No school matches that name.</p>`; }
+  return html;
+}
+function collegeRows(lid, q){ const box = document.querySelector(".tsheet .tslist"); if (box) box.innerHTML = collegeRowsHTML(lid, q); }
+function openTeamSheet(lid){ if (!TEAM_LIST[lid]) return; if (COLLEGE.includes(lid)) loadCollege(lid); teamSheet = lid; showModal(teamSheetHTML(lid)); const i = $("#tsq"); if (i && window.matchMedia("(pointer:fine)").matches) i.focus(); }
 function refreshTeamSheet(){
   if (!teamSheet || !MOD.el || !MOD.el.querySelector("[data-teamsheet]")) { if (!MOD.el) teamSheet = null; return; }
   const box = MOD.el.querySelector(".tslist"), sc = box ? box.scrollTop : 0, q = ($("#tsq")||{}).value || "";
   MOD.el.querySelector(".sheet").innerHTML = teamSheetHTML(teamSheet);
   const nb = MOD.el.querySelector(".tslist"); if (nb) nb.scrollTop = sc;
-  const qi = $("#tsq"); if (qi){ qi.value = q; filterTeams(q); }
+  const qi = $("#tsq"); if (qi){ qi.value = q; filterTeams(q); if (COLLEGE.includes(teamSheet)) qi.focus(); }
 }
 function filterTeams(q){
+  if (COLLEGE.includes(teamSheet)){ collegeRows(teamSheet, q); return; }
   q = (q||"").trim().toLowerCase(); let n = 0;
   document.querySelectorAll(".tsheet .tsrow").forEach(b=>{ const hit = !q || b.dataset.tname.includes(q); b.hidden = !hit; if (hit) n++; });
   document.querySelectorAll(".tsheet .tslist .label").forEach(l=>{ l.hidden = !!q; });
