@@ -6396,7 +6396,7 @@ function todoCard(P, now, up){
   const nextItems = nextAll.slice(0,3).map(x=>`<span class="tdnx">${ico(x.r.svc,x.k,true)}${fmtDay(x.r.date)}</span>`).join("");
   const nextAria = nextAll.slice(0,3).map(x=>`${x.k==="add"?"sign up for":"cancel"} ${x.r.svc.name} ${fmtDay(x.r.date)}`).join(", ");
   const nextLine = `<button class="tdnext" data-nav="plan" aria-label="${esc(nextAll.length?"Next: "+nextAria+". Open the full schedule":"Open the full schedule")}">${nextAll.length?`<span class="tdnl">Next</span>${nextItems}${nextAll.length>3?`<span class="tdnmore">+${nextAll.length-3}</span>`:""}`:`<span class="tdnl">Full schedule</span>`}<span class="tdnarr" aria-hidden="true">›</span></button>`;
-  const gameRows = gameTodayRows(P);
+  const gameRows = "";   // v84 (Chris, Dec 15): today's games live in the bottom game row, not in To do
   const allRows = [...signRows, ...cutRows], cap = tdShowAll ? allRows.length : 3;
   const hintSeen = (()=>{ try { return localStorage.getItem("channelmath_tdhint")==="1"; } catch(e){ return true; } })();
   const body = nDo ? `<ul class="tdqs">${allRows.slice(0,cap).join("")}</ul>${allRows.length>cap?`<button class="tdmore" data-act="tdmore">+${allRows.length-cap} more</button>`:""}${!hintSeen?`<p class="tdhint">Tap the circle when it's done. It leaves the list.</p>`:""}`
@@ -6517,15 +6517,18 @@ function homeGameRow(P){
   if (!myTeams().length) return "";
   loadAllSchedules();
   const today = isoToday(), nowT = Date.now();
-  // today's games already sit in the To do card, so this row shows the next one after today
-  const next = teamGameRows(P, 21).find(r=>r.t>nowT && localISO(new Date(r.t))!==today);
-  if (!next) return "";
+  // v84 (Chris, Dec 15): this row is "games today" (up to 2, +N); with none today it shows the next game
+  const all = teamGameRows(P, 21), todays = all.filter(r=>localISO(new Date(r.t))===today);
+  const list = todays.length ? todays.slice(0,2) : all.filter(r=>r.t>nowT).slice(0,1);
+  if (!list.length) return "";
+  const extra = todays.length>2 ? `<button class="btn small ghost hgmore" data-nav="sports">+${todays.length-2} more today</button>` : "";
+  return list.map(next=>{
   const d = new Date(next.t), iso = localISO(d), tmr = localISO(new Date(+todayLocal()+864e5));
   const day = iso===today ? (d.getHours()>=17?"tonight":"today") : iso===tmr ? "tomorrow" : d.toLocaleDateString("en-US",{weekday:"short"});
   const time = next.tbd ? "" : " " + d.toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit"}).replace(":00","");
   const svc = next.svc ? (next.svc.id==="antenna" ? `<span class="gant" title="Free with an antenna">${ICON_ANTENNA}</span>` : miniLogo(svcById(baseId(next.svc))||next.svc)) : "";
-  return `<button class="card hrow hgrow ${next.ok?"":"miss"}" data-nav="sports" aria-label="Next game: ${esc(next.match)}, ${esc(day)}${esc(time)}. Open your games">
-    ${teamMark(next.tm)}<span class="hrowtxt"><b>${esc(next.match)}</b><span class="muted">${esc(day[0].toUpperCase()+day.slice(1))}${esc(time)}</span></span>${svc}<span class="hrowarr" aria-hidden="true">›</span></button>`;
+  return `<button class="card hrow hgrow ${next.ok?"":"miss"}" data-nav="sports" aria-label="Game: ${esc(next.match)}, ${esc(day)}${esc(time)}. Open your games">
+    ${teamMark(next.tm)}<span class="hrowtxt"><b>${esc(next.match)}</b><span class="muted">${esc(day[0].toUpperCase()+day.slice(1))}${esc(time)}</span></span>${svc}<span class="hrowarr" aria-hidden="true">›</span></button>`;}).join("") + extra;
 }
 function viewDashboard(){
   const P = curPlan();
