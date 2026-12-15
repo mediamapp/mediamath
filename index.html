@@ -408,6 +408,8 @@ body.shell .topbar .brand{flex:1}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar button{flex:1 1 0;min-width:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--muted);font:inherit;font-size:.68rem;font-weight:600;padding:6px 2px;border-radius:10px;cursor:pointer}
 .tabbar button.on{color:var(--accent)}
+.tabbar .tbico{position:relative;display:inline-flex}
+.tabbar .tbbadge{position:absolute;top:-4px;right:-9px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e5484d;color:#fff;font-size:.62rem;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 @media (max-width:860px){
   .shellgrid{grid-template-columns:1fr}
   .side{display:none}
@@ -6288,11 +6290,26 @@ function renderAccountChip(){
   const ini = initials(ME.name || ME.email) || "?";
   el.innerHTML = `<button class="acctchip" data-nav="${S.onboarded?"settings":""}" ${S.onboarded?"":"disabled"} aria-label="Account: ${esc(ME.name||ME.email)}"><span class="avatar">${esc(ini)}</span><span class="acname">${esc(firstName())}</span></button>`;
 }
+/* v81 (Chris, Dec 15): a small count on the Home tab while the To do card has sign-ups or cancels left.
+   Same rules as todoCard: sign up = this month's service you don't have yet; cancel = due within 2 days. */
+function todoCount(){
+  try {
+    if (!(S.titles.length || S.leagues.length)) return 0;
+    const P = curPlan(), now = nowServices(P), up = upcoming(P), today0 = +todayLocal();
+    const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
+    const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
+    const signs = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).length;
+    const cuts = up.cancels.filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
+    return signs + cuts;
+  } catch(e){ return 0; }
+}
 function renderTabbar(){
   const el = $("#tabbar"); if (!el) return;
   const on = ME && S.onboarded;
   el.hidden = !on; if (!on){ el.innerHTML = ""; return; }
-  el.innerHTML = NAV.filter(n=>n.v!=="settings").map(n=>`<button data-nav="${n.v}" class="${S.view===n.v?"on":""}" aria-current="${S.view===n.v?"page":"false"}">${navIcon(n)}<span>${n.short}</span></button>`).join("");
+  const nTodo = todoCount();
+  el.innerHTML = NAV.filter(n=>n.v!=="settings").map(n=>{ const b = n.v==="home" && nTodo ? nTodo : 0;
+    return `<button data-nav="${n.v}" class="${S.view===n.v?"on":""}" aria-current="${S.view===n.v?"page":"false"}"${b?` aria-label="${n.short}, ${b} to do"`:""}><span class="tbico">${navIcon(n)}${b?`<span class="tbbadge" aria-hidden="true">${b>9?"9+":b}</span>`:""}</span><span>${n.short}</span></button>`; }).join("");
 }
 
 /* ---------- Shell ---------- */
