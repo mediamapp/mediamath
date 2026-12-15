@@ -6539,7 +6539,7 @@ function viewDashboard(){
   const nowS = nowServices(P), up = upcoming(P);
   if (first) setTimeout(()=>{ S.firstRun = false; save(); }, 0);   // "Plan saved" greets you once; after that it's "Hi"
   // v77 (Batch 15, Chris Dec 14): Home is one screen, no scrolling. Depth lives in the other tabs.
-  return `<div class="home1">${hello + todoCard(P, nowS, up) + homeComboRow(P) + homePicksRow(P, nowS) + homeGameRow(P)}</div>`;
+  return `<div class="home1">${hello + todoCard(P, nowS, up) + homePicksRow(P, nowS) + homeGameRow(P)}</div>`;   // v83 (Chris, Dec 15): no combo row on Home; just To do, picks, games
 }
 
 /* ---------- Reminders page ---------- */
