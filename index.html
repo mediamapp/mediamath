@@ -408,6 +408,8 @@ body.shell .topbar .brand{flex:1}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar button{flex:1 1 0;min-width:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--muted);font:inherit;font-size:.68rem;font-weight:600;padding:6px 2px;border-radius:10px;cursor:pointer}
 .tabbar button.on{color:var(--accent)}
+.tabbar .tbico{position:relative;display:inline-flex}
+.tabbar .tbbadge{position:absolute;top:-4px;right:-9px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:.62rem;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 @media (max-width:860px){
   .shellgrid{grid-template-columns:1fr}
   .side{display:none}
@@ -2355,7 +2357,11 @@ function buildNeeds(S){
       // Follow my team: only the national games my team plays in, plus its local games
       if (lid==="nfl" && mine.some(t=>isInMarket(t,S))){
         // in-market Sunday afternoon games air on local CBS or FOX
-        lg.needs.filter(n=>n.id==="cbs"||n.id==="fox").forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday games`, mteam: mine.length===1 ? mine[0].id : null}));
+        /* v79 (Chris, Dec 14: Fox One $20/mo was added for a few Patriots games). Sunday afternoon games go to
+           the visiting team's conference network: an AFC team's games are mostly on CBS, an NFC team's on FOX.
+           Plan only on your team's network; the few on the other one are extras shown on the game row. */
+        const nets = new Set(mine.filter(t=>isInMarket(t,S)).map(t=>NFL_AFC.includes(t.code) ? "cbs" : "fox"));
+        lg.needs.filter(n=>nets.has(n.id)).forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday games`, mteam: mine.length===1 ? mine[0].id : null}));
       }
       needs.push(...teamGameNeeds(lid, mine, S));
     } else if ((!mine.length || TRACK_LEAGUES.includes(lid)) && leagueMainNeed(lg)){
@@ -2410,6 +2416,7 @@ function isFollowing(lid, S){ return canFollow(lid); }   // "whole league" was d
    they're additional games not default". Every league plans on ONE main service. Games on other channels show on
    your team's game rows with what adding them costs. WNBA: Prime Video (30 national games in 2026; ION's 50 are free
    over the air). College: ESPN carries the most. WWE: Raw on Netflix; Premium Live Events on ESPN are extra. */
+const NFL_AFC = ["BAL","BUF","CIN","CLE","DEN","HOU","IND","JAX","KC","LV","LAC","MIA","NE","NYJ","PIT","TEN"];
 const LEAGUE_MAIN = {nfl:"cbs", nba:"oom", mlb:"oom", nhl:"oom", epl:"pea", wnba:"prime", cfb:"espn", cbb:"espn", mls:"all", f1:"all", ufc:"all", wwe:"raw"};
 function leagueMainNeed(lg){
   const m = LEAGUE_MAIN[lg.id]; if (!m) return null;
@@ -4190,7 +4197,7 @@ function thisMonthCard(P){
     const right = kind==="cut" ? `<span class="ppwhen cut">${cd && +cd>+todayLocal() ? "by "+shortDay(cd) : "today"}</span>` : `<span class="mono ppprice">${money((s||svc).price||0)}</span>`;
     return `<li class="tdq ${done?"done":""}">${icoBadge(svc, done?"keep":kind)}<span class="tdqn"><b>${svcLabel(svc)}</b>${cb?`<span class="ppstar">★${cb.picks.length}</span>`:""}${done?`<span class="ppok">✓ Have it</span>`:""}</span>${right}${storeLink(svc)}</li>`; };
   const rows = [...c.added.map(id=>row(id,"add")), ...c.dropped.map(id=>row(id,"cut"))].join("");
-  const need = c.added.filter(id=>!have(baseId(svcById(id)||{id}))).length;
+  const need = c.added.filter(id=>{ const svc = svcById(id) || P.svcs.find(x=>x.id===id); return svc && !have(baseId(svc)); }).length;   // v80: same lookup as the rows
   // NEXT: the next months with changes, at most 3 icons
   const nx = [];
   for (let i=1; i<rot.months.length && nx.length<3; i++){
@@ -6283,11 +6290,26 @@ function renderAccountChip(){
   const ini = initials(ME.name || ME.email) || "?";
   el.innerHTML = `<button class="acctchip" data-nav="${S.onboarded?"settings":""}" ${S.onboarded?"":"disabled"} aria-label="Account: ${esc(ME.name||ME.email)}"><span class="avatar">${esc(ini)}</span><span class="acname">${esc(firstName())}</span></button>`;
 }
+/* v81 (Chris, Dec 15): a small count on the Home tab while the To do card has sign-ups or cancels left.
+   Same rules as todoCard: sign up = this month's service you don't have yet; cancel = due within 2 days. */
+function todoCount(){
+  try {
+    if (!(S.titles.length || S.leagues.length)) return 0;
+    const P = curPlan(), now = nowServices(P), up = upcoming(P), today0 = +todayLocal();
+    const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
+    const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
+    const signs = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).length;
+    const cuts = up.cancels.filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
+    return signs + cuts;
+  } catch(e){ return 0; }
+}
 function renderTabbar(){
   const el = $("#tabbar"); if (!el) return;
   const on = ME && S.onboarded;
   el.hidden = !on; if (!on){ el.innerHTML = ""; return; }
-  el.innerHTML = NAV.filter(n=>n.v!=="settings").map(n=>`<button data-nav="${n.v}" class="${S.view===n.v?"on":""}" aria-current="${S.view===n.v?"page":"false"}">${navIcon(n)}<span>${n.short}</span></button>`).join("");
+  const nTodo = todoCount();
+  el.innerHTML = NAV.filter(n=>n.v!=="settings").map(n=>{ const b = n.v==="home" && nTodo ? nTodo : 0;
+    return `<button data-nav="${n.v}" class="${S.view===n.v?"on":""}" aria-current="${S.view===n.v?"page":"false"}"${b?` aria-label="${n.short}, ${b} to do"`:""}><span class="tbico">${navIcon(n)}${b?`<span class="tbbadge" aria-hidden="true">${b>9?"9+":b}</span>`:""}</span><span>${n.short}</span></button>`; }).join("");
 }
 
 /* ---------- Shell ---------- */
@@ -7255,16 +7277,23 @@ function teamSheetHTML(lid){
 }
 /* v78: college teams. Hundreds of schools, so the sheet loads ESPN's list once (cached 30 days) and searches it. */
 const COLLEGE_LIST = {};
+/* v79: built-in schools (ESPN ids), so search works even when ESPN's full list can't load (Chris saw
+   "couldn't load the school list" on the live site). Power conferences + well-known programs. */
+const COLLEGE_BUILTIN = {
+  cfb: `333|ALA|Alabama|Crimson Tide;2|AUB|Auburn|Tigers;8|ARK|Arkansas|Razorbacks;12|ARIZ|Arizona|Wildcats;9|ASU|Arizona State|Sun Devils;239|BAY|Baylor|Bears;252|BYU|BYU|Cougars;68|BOIS|Boise State|Broncos;103|BC|Boston College|Eagles;25|CAL|California|Golden Bears;228|CLEM|Clemson|Tigers;38|COLO|Colorado|Buffaloes;36|CSU|Colorado State|Rams;57|FLA|Florida|Gators;52|FSU|Florida State|Seminoles;61|UGA|Georgia|Bulldogs;59|GT|Georgia Tech|Yellow Jackets;356|ILL|Illinois|Fighting Illini;84|IU|Indiana|Hoosiers;2294|IOWA|Iowa|Hawkeyes;66|ISU|Iowa State|Cyclones;2305|KU|Kansas|Jayhawks;2306|KSU|Kansas State|Wildcats;96|UK|Kentucky|Wildcats;99|LSU|LSU|Tigers;97|LOU|Louisville|Cardinals;2390|MIA|Miami|Hurricanes;130|MICH|Michigan|Wolverines;127|MSU|Michigan State|Spartans;135|MINN|Minnesota|Golden Gophers;344|MSST|Mississippi State|Bulldogs;142|MIZ|Missouri|Tigers;152|NCST|NC State|Wolfpack;153|UNC|North Carolina|Tar Heels;158|NEB|Nebraska|Cornhuskers;77|NU|Northwestern|Wildcats;87|ND|Notre Dame|Fighting Irish;194|OSU|Ohio State|Buckeyes;201|OU|Oklahoma|Sooners;197|OKST|Oklahoma State|Cowboys;145|MISS|Ole Miss|Rebels;2483|ORE|Oregon|Ducks;204|ORST|Oregon State|Beavers;213|PSU|Penn State|Nittany Lions;221|PITT|Pittsburgh|Panthers;2509|PUR|Purdue|Boilermakers;164|RUTG|Rutgers|Scarlet Knights;2567|SMU|SMU|Mustangs;2579|SC|South Carolina|Gamecocks;24|STAN|Stanford|Cardinal;183|SYR|Syracuse|Orange;2628|TCU|TCU|Horned Frogs;2633|TENN|Tennessee|Volunteers;251|TEX|Texas|Longhorns;245|TA&M|Texas A&M|Aggies;2641|TTU|Texas Tech|Red Raiders;2116|UCF|UCF|Knights;26|UCLA|UCLA|Bruins;30|USC|USC|Trojans;254|UTAH|Utah|Utes;238|VAN|Vanderbilt|Commodores;258|UVA|Virginia|Cavaliers;259|VT|Virginia Tech|Hokies;154|WAKE|Wake Forest|Demon Deacons;264|WASH|Washington|Huskies;265|WSU|Washington State|Cougars;277|WVU|West Virginia|Mountaineers;275|WIS|Wisconsin|Badgers;120|MD|Maryland|Terrapins;2132|CIN|Cincinnati|Bearcats;248|HOU|Houston|Cougars;150|DUKE|Duke|Blue Devils;235|MEM|Memphis|Tigers;349|ARMY|Army|Black Knights;2426|NAVY|Navy|Midshipmen;2005|AF|Air Force|Falcons;41|CONN|UConn|Huskies;2655|TULN|Tulane|Green Wave;21|SDSU|San Diego State|Aztecs;2439|UNLV|UNLV|Rebels;278|FRES|Fresno State|Bulldogs;2335|LIB|Liberty|Flames;2649|TOL|Toledo|Rockets;256|JMU|James Madison|Dukes;2026|APP|App State|Mountaineers;276|MRSH|Marshall|Thundering Herd;5|UAB|UAB|Blazers;2636|UTSA|UTSA|Roadrunners;249|UNT|North Texas|Mean Green;151|ECU|East Carolina|Pirates;2226|FAU|Florida Atlantic|Owls`,
+  cbb: `333|ALA|Alabama|Crimson Tide;2|AUB|Auburn|Tigers;8|ARK|Arkansas|Razorbacks;12|ARIZ|Arizona|Wildcats;9|ASU|Arizona State|Sun Devils;239|BAY|Baylor|Bears;252|BYU|BYU|Cougars;68|BOIS|Boise State|Broncos;103|BC|Boston College|Eagles;25|CAL|California|Golden Bears;228|CLEM|Clemson|Tigers;38|COLO|Colorado|Buffaloes;36|CSU|Colorado State|Rams;57|FLA|Florida|Gators;52|FSU|Florida State|Seminoles;61|UGA|Georgia|Bulldogs;59|GT|Georgia Tech|Yellow Jackets;356|ILL|Illinois|Fighting Illini;84|IU|Indiana|Hoosiers;2294|IOWA|Iowa|Hawkeyes;66|ISU|Iowa State|Cyclones;2305|KU|Kansas|Jayhawks;2306|KSU|Kansas State|Wildcats;96|UK|Kentucky|Wildcats;99|LSU|LSU|Tigers;97|LOU|Louisville|Cardinals;2390|MIA|Miami|Hurricanes;130|MICH|Michigan|Wolverines;127|MSU|Michigan State|Spartans;135|MINN|Minnesota|Golden Gophers;344|MSST|Mississippi State|Bulldogs;142|MIZ|Missouri|Tigers;152|NCST|NC State|Wolfpack;153|UNC|North Carolina|Tar Heels;158|NEB|Nebraska|Cornhuskers;77|NU|Northwestern|Wildcats;87|ND|Notre Dame|Fighting Irish;194|OSU|Ohio State|Buckeyes;201|OU|Oklahoma|Sooners;197|OKST|Oklahoma State|Cowboys;145|MISS|Ole Miss|Rebels;2483|ORE|Oregon|Ducks;204|ORST|Oregon State|Beavers;213|PSU|Penn State|Nittany Lions;221|PITT|Pittsburgh|Panthers;2509|PUR|Purdue|Boilermakers;164|RUTG|Rutgers|Scarlet Knights;2567|SMU|SMU|Mustangs;2579|SC|South Carolina|Gamecocks;24|STAN|Stanford|Cardinal;183|SYR|Syracuse|Orange;2628|TCU|TCU|Horned Frogs;2633|TENN|Tennessee|Volunteers;251|TEX|Texas|Longhorns;245|TA&M|Texas A&M|Aggies;2641|TTU|Texas Tech|Red Raiders;2116|UCF|UCF|Knights;26|UCLA|UCLA|Bruins;30|USC|USC|Trojans;254|UTAH|Utah|Utes;238|VAN|Vanderbilt|Commodores;258|UVA|Virginia|Cavaliers;259|VT|Virginia Tech|Hokies;154|WAKE|Wake Forest|Demon Deacons;264|WASH|Washington|Huskies;265|WSU|Washington State|Cougars;277|WVU|West Virginia|Mountaineers;275|WIS|Wisconsin|Badgers;120|MD|Maryland|Terrapins;2132|CIN|Cincinnati|Bearcats;248|HOU|Houston|Cougars;150|DUKE|Duke|Blue Devils;235|MEM|Memphis|Tigers;349|ARMY|Army|Black Knights;2426|NAVY|Navy|Midshipmen;2005|AF|Air Force|Falcons;41|CONN|UConn|Huskies;2655|TULN|Tulane|Green Wave;21|SDSU|San Diego State|Aztecs;2439|UNLV|UNLV|Rebels;278|FRES|Fresno State|Bulldogs;2335|LIB|Liberty|Flames;2649|TOL|Toledo|Rockets;256|JMU|James Madison|Dukes;2026|APP|App State|Mountaineers;276|MRSH|Marshall|Thundering Herd;5|UAB|UAB|Blazers;2636|UTSA|UTSA|Roadrunners;249|UNT|North Texas|Mean Green;151|ECU|East Carolina|Pirates;2226|FAU|Florida Atlantic|Owls;2250|GONZ|Gonzaga|Bulldogs;222|VILL|Villanova|Wildcats;156|CREI|Creighton|Bluejays;269|MARQ|Marquette|Golden Eagles;2086|BUT|Butler|Bulldogs;2752|XAV|Xavier|Musketeers;2599|SJU|St. John's|Red Storm;46|GTWN|Georgetown|Hoyas;2507|PROV|Providence|Friars;2550|HALL|Seton Hall|Pirates;305|DEP|DePaul|Blue Demons`
+};
+function collegeBuiltin(lid){ return COLLEGE_BUILTIN[lid].split(";").map(x=>{ const [espn,code,loc,nick] = x.split("|"); return {espn, code, name:`${loc} ${nick}`, short:loc}; }); }
 function loadCollege(lid){
-  if (COLLEGE_LIST[lid]) return;
+  if (Array.isArray(COLLEGE_LIST[lid]) && COLLEGE_LIST[lid].length > 200) return;
   try { const c = JSON.parse(localStorage.getItem("channelmath_cteams_"+lid)||"null"); if (c && Date.now()-c.at < 30*864e5){ COLLEGE_LIST[lid] = c.list; return; } } catch(e){}
-  COLLEGE_LIST[lid] = "busy";
-  fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SPORT[lid]}/teams?limit=1000`).then(r=>{ if (!r.ok) throw 0; return r.json(); }).then(j=>{
-    const list = (((j.sports||[])[0]||{}).leagues||[{}])[0].teams.map(x=>x.team).filter(t=>t && t.id)
+  COLLEGE_LIST[lid] = collegeBuiltin(lid);   // usable right away; ESPN's full list replaces it when it loads
+  fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SPORT[lid]}/teams?limit=900`).then(r=>{ if (!r.ok) throw 0; return r.json(); }).then(j=>{
+    const list = ((((j.sports||[])[0]||{}).leagues||[{}])[0].teams||[]).map(x=>x.team).filter(t=>t && t.id)
       .map(t=>({espn:String(t.id), code:t.abbreviation||"", name:t.displayName||t.location||"", short:t.location||t.shortDisplayName||t.displayName||""}));
-    COLLEGE_LIST[lid] = list;
-    try { localStorage.setItem("channelmath_cteams_"+lid, JSON.stringify({at:Date.now(), list})); } catch(e){}
-  }).catch(()=>{ COLLEGE_LIST[lid] = "err"; }).finally(()=>{ if (teamSheet===lid) collegeRows(lid, ($("#tsq")||{}).value||""); });
+    if (list.length > 200){ const ids = new Set(list.map(t=>t.espn)); COLLEGE_LIST[lid] = [...list, ...collegeBuiltin(lid).filter(t=>!ids.has(t.espn))]; }
+    if (list.length > 200) try { localStorage.setItem("channelmath_cteams_"+lid, JSON.stringify({at:Date.now(), list})); } catch(e){}
+  }).catch(()=>{})   // keep the built-in list.finally(()=>{ if (teamSheet===lid) collegeRows(lid, ($("#tsq")||{}).value||""); });
 }
 function collegeRowsHTML(lid, q){
   const mine = S.teams.filter(t=>t.startsWith(lid+":")).map(teamById).filter(Boolean);
