@@ -1991,6 +1991,12 @@ main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--acce
 @media (min-width:700px){.welso{margin:0}.mhero{border-radius:28px}}
 main .tdq a.sogo.sogo{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:5px 10px 5px 12px;border-radius:999px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-size:.84rem;font-weight:800;text-decoration:none!important;white-space:nowrap}
 main .tdq a.sogo.sogo svg{width:14px;height:14px}
+.socp{flex:none;font-size:.85rem;color:var(--muted)}
+.socant{margin-top:8px}.socant summary{list-style:none;display:inline-flex;align-items:center;gap:6px;width:auto;cursor:pointer}
+.socant summary::-webkit-details-marker{display:none}
+.socant summary svg{width:16px;height:16px}
+.socanth{margin-top:8px;color:var(--muted);line-height:1.45}.socanth p{margin:0 0 4px}.socanth ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:3px}.socanth b{color:var(--ink);display:inline-block;min-width:62px}
+.socant summary .qsvg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 </style>
 
 <div class="top">
@@ -3987,6 +3993,7 @@ function viewSetup(){
    Settings keeps the list form (viewSetup).
    ============================================================ */
 const QI = {
+  help:`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/>`,
   pin:`<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>`,
   antenna:`<path d="M12 12v9M8 21h8M12 12 7 3M12 12l5-9"/><circle cx="12" cy="12" r="1.5"/>`,
   ads:`<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M9.5 14l2-6h1l2 6M10.2 12h3.6"/>`,
@@ -5171,13 +5178,13 @@ const soList = p => soNoAds() ? p.noads : p.ads;
 /* v86: Entertainment Plus dropped (a YouTube TV add-on, not sold alone); Spotify + Hulu is student only (see SO_DISCOUNTS.student).
    signup = the bundle's own sign-up page, linked from "Do this". */
 const SO_BUNDLES = [
-  {id:"b_dh",    name:"Disney+ & Hulu",                 parts:["disney","hulu"], ads:12.99, noads:21.99, disney:true, url:"https://www.disneyplus.com", signup:"https://www.hulu.com/disney-hulu-bundle"},
-  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",        parts:["disney","hulu","hbomax"], ads:21.99, noads:34.99, disney:true, url:"https://www.disneyplus.com", signup:"https://www.disneyplus.com/welcome/disney-hulu-max-bundle"},
-  {id:"b_trio",  name:"Disney+, Hulu & ESPN Select",    parts:["disney","hulu","espnselect"], ads:21.99, noads:32.99, disney:true, url:"https://www.disneyplus.com", signup:"https://www.hulu.com/disney-hulu-espn-select-bundle"},
-  {id:"b_dhe",   name:"Disney+, Hulu & ESPN Unlimited", parts:["disney","hulu","espn","espnselect"], ads:35.99, noads:44.99, disney:true, url:"https://www.espn.com", signup:"https://www.disneyplus.com/welcome/disney-hulu-espn-bundle"},
-  {id:"b_espnfox", name:"ESPN Unlimited + Fox One",     parts:["espn","espnselect","foxone"], ads:39.99, noads:39.99, url:"https://www.espn.com", signup:"https://plus.espn.com/foxone"},
-  {id:"b_atpk",  name:"Apple TV + Peacock",             parts:["appletv","peacock"], ads:17.99, noads:22.99, url:"https://www.peacocktv.com/bundle/apple-tv", signup:"https://www.peacocktv.com/bundle/apple-tv", note:"No ads tier = Peacock Premium Plus"},
-  {id:"apple_one", name:"Apple One",                    parts:["appletv","applemusic"], ads:21.95, noads:21.95, url:"https://www.apple.com/apple-one/", signup:"https://www.apple.com/apple-one/", note:"Also Apple Arcade and 50GB iCloud"},
+  {id:"b_dh",    name:"Disney+ & Hulu",                 parts:["disney","hulu"], ads:12.99, noads:21.99, disney:true, movesIn:["disney","hulu"], url:"https://www.disneyplus.com", signup:"https://www.hulu.com/disney-hulu-bundle"},
+  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",        parts:["disney","hulu","hbomax"], ads:21.99, noads:34.99, disney:true, movesIn:["disney","hulu"], url:"https://www.disneyplus.com", signup:"https://www.disneyplus.com/welcome/disney-hulu-max-bundle"},
+  {id:"b_trio",  name:"Disney+, Hulu & ESPN Select",    parts:["disney","hulu","espnselect"], ads:21.99, noads:32.99, disney:true, movesIn:["disney","hulu","espnselect"], url:"https://www.disneyplus.com", signup:"https://www.hulu.com/disney-hulu-espn-select-bundle"},
+  {id:"b_dhe",   name:"Disney+, Hulu & ESPN Unlimited", parts:["disney","hulu","espn","espnselect"], ads:35.99, noads:44.99, disney:true, movesIn:["disney","hulu","espn","espnselect"], url:"https://www.espn.com", signup:"https://www.disneyplus.com/welcome/disney-hulu-espn-bundle"},
+  {id:"b_espnfox", name:"ESPN Unlimited + Fox One",     parts:["espn","espnselect","foxone"], ads:39.99, noads:39.99, movesIn:["espn","espnselect"], url:"https://www.espn.com", signup:"https://plus.espn.com/foxone"},
+  {id:"b_atpk",  name:"Apple TV + Peacock",             parts:["appletv","peacock"], ads:17.99, noads:22.99, movesIn:["peacock"], url:"https://www.peacocktv.com/bundle/apple-tv", signup:"https://www.peacocktv.com/bundle/apple-tv", note:"No ads tier = Peacock Premium Plus"},
+  {id:"apple_one", name:"Apple One",                    parts:["appletv","applemusic"], ads:21.95, noads:21.95, movesIn:["appletv","applemusic"], url:"https://www.apple.com/apple-one/", signup:"https://www.apple.com/apple-one/", note:"Also Apple Arcade and 50GB iCloud"},
 ];
 /* bills and memberships. free = included at no extra cost; price = what the perk costs a month.
    pick: the member picks ONE of the listed options. ads:true = ad tier only. */
@@ -5292,6 +5299,7 @@ function soOfferLabel(o){
   return {name:o.name, tag:""};
 }
 const SO_GO_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`;
+const soNames = ids => { const n = ids.map(id=>soSvc(id).name); return n.length<2 ? n.join("") : n.slice(0,-1).join(", ")+" and "+n[n.length-1]; };
 function soAction(o){
   if (o.kind==="bundle") return {text:`Get the ${o.name} bundle`, verb:"Switch"};
   if (o.kind==="perk") return {text:`${o.name} with ${o.bill.name}`, verb:o.price>0 ? "Add" : "Claim"};
@@ -5428,9 +5436,16 @@ function soResultsHTML(home){
   const aftRows = r.chosen.map(o=>{ const l = soOfferLabel(o);
     return `<div class="soar">${soTile(o.parts, 32)}<span class="soan"><b>${esc(l.name)}</b>${l.tag?`<small>${esc(l.tag)}</small>`:""}</span><span class="num">${o.price>0.004 ? money(o.price) : "$0"}</span></div>`; }).join("")
     + r.credits.map(c=>`<div class="soar cred"><span class="socr">${qIcon("card")}</span><span class="soan"><b>${esc(c.card.name)}</b><small>Card credit</small></span><span class="num">−${money(c.back)}</span></div>`).join("");
-  const acts = r.chosen.map(o=>({o, a:soAction(o)})).filter(x=>x.a);
-  const todo = acts.map(({o,a})=>{ const k = o.id, isDone = done.includes(k);
-    return `<li class="tdq ${isDone?"sodone":""}">${soTile(o.parts, 30)}<span class="tdqn"><b>${esc(a.text)}</b></span>${o.signup?`<a class="sogo" href="${esc(o.signup)}" target="_blank" rel="noopener" aria-label="${a.verb}: ${esc(a.text)}, opens the sign-up page">${a.verb}${SO_GO_ICON}</a>`:`<span class="tdact add">${a.verb}</span>`}<button class="tdcirc ${isDone?"ticked":""}" data-sodone="${esc(k)}" aria-pressed="${isDone}" aria-label="${esc(a.text)}: ${isDone?"done":"mark done"}"></button></li>`; }).join("");
+  /* v87 (Chris: keep it simple): after each bundle, one Cancel row per plan it replaces that won't move in by itself.
+     Perks, yearly and student prices switch inside the same account, so they get no cancel rows. */
+  const acts = [], moved = [];
+  r.chosen.forEach(o=>{ const a = soAction(o); if (!a) return; acts.push({o, a});
+    if (o.kind!=="bundle") return;
+    o.parts.filter(p=>U.includes(p)).forEach(p=>{ if ((o.b.movesIn||[]).includes(p)){ if (!moved.includes(p)) moved.push(p); return; }
+      const sv = soSvc(p); acts.push({o:{id:"cancel:"+p, parts:[p], cancel:true}, a:{text:`Cancel ${sv.name}`, verb:"Cancel"}, sv}); }); });
+  const todo = acts.map(({o,a,sv})=>{ const k = o.id, isDone = done.includes(k);
+    if (o.cancel) return `<li class="tdq ${isDone?"sodone":""}">${soTile(o.parts, 30)}<span class="tdqn"><b>${esc(sv.name)}</b></span><span class="num socp">${money(soList(sv)??sv.ads)}</span><span class="tdact cut">Cancel</span><button class="tdcirc ${isDone?"ticked":""}" data-sodone="${esc(k)}" aria-pressed="${isDone}" aria-label="${esc(a.text)}: ${isDone?"done":"mark done"}"></button></li>`;
+    return `<li class="tdq ${isDone?"sodone":""}">${soTile(o.parts, 30)}<span class="tdqn"><b>${esc(o.kind==="bundle" ? o.name : a.text)}</b></span>${o.signup?`<a class="sogo" href="${esc(o.signup)}" target="_blank" rel="noopener" aria-label="${a.verb}: ${esc(a.text)}, opens the sign-up page">${a.verb}${SO_GO_ICON}</a>`:`<span class="tdact add">${a.verb}</span>`}<button class="tdcirc ${isDone?"ticked":""}" data-sodone="${esc(k)}" aria-pressed="${isDone}" aria-label="${esc(a.text)}: ${isDone?"done":"mark done"}"></button></li>`; }).join("");
   const left = acts.filter(x=>!done.includes(x.o.id)).length;
   const more = soMore(S, r), mshow = more.slice(0,6);
   const moreList = mshow.map(m=>`<li class="somore">${m.title ? `<span class="soan"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span>` : ""}<span class="sosv">−${money(m.save)}/mo</span>
@@ -5447,7 +5462,8 @@ function soResultsHTML(home){
       <div class="socol aft"><p class="sock">Cheapest</p>${aftRows}<p class="soct"><b class="num">${money(r.net)}</b></p></div>
     </div>
     ${acts.length ? `<div class="card todo sotodo"><div class="tdhead"><h2>Do this</h2><span class="tdbadge">${left ? `${left} to do` : "✓ Done"}</span></div><ul class="tdqs">${todo}</ul>
-      <p class="small muted sonote">Start the new plan first, then cancel the ones it replaces so you're never without a show.</p></div>`
+      <p class="small muted sonote">Switch first, then cancel. You keep watching until each old plan runs out.${moved.length ? ` ${esc(soNames(moved))} move${moved.length>1?"":"s"} into the bundle by ${moved.length>1?"themselves":"itself"}.` : ""}</p>
+      ${acts.some(x=>x.o.cancel) ? `<details class="socant"><summary class="btn small">${qIcon("help")}Can't find cancel?</summary><div class="small socanth"><p>Start in the service's own app or website, under Account.</p><p>Not there? You may have signed up on your phone or TV:</p><ul><li><b>iPhone</b> Settings › your name › Subscriptions</li><li><b>Android</b> Play Store › your picture › Subscriptions</li><li><b>Roku</b> my.roku.com › Subscriptions</li></ul></div></details>` : ""}</div>`
       : `<div class="card sotodo"><p class="small muted" style="margin:0">Nothing to change. Paying for each one on its own is already the lowest price.</p></div>`}
     ${mshow.length ? `<details class="somores" ${soMoreOpen?"open":""}><summary><span>Could be even less</span><span class="socnt">${mshow.length} more deal${mshow.length>1?"s":""} ›</span></summary><ul>${moreList}</ul></details>` : ""}
     <div class="sobtns">
