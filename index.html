@@ -1989,6 +1989,8 @@ main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--acce
 .sobi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sohave{flex:none;font-size:.82rem;min-height:36px;padding:6px 12px}.sobtns .btn{width:100%;justify-content:center}
 @media (min-width:700px){.welso{margin:0}.mhero{border-radius:28px}}
+main .tdq a.sogo.sogo{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:5px 10px 5px 12px;border-radius:999px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-size:.84rem;font-weight:800;text-decoration:none!important;white-space:nowrap}
+main .tdq a.sogo.sogo svg{width:14px;height:14px}
 </style>
 
 <div class="top">
@@ -4556,7 +4558,7 @@ const BUNDLE_PARTS = {b_dh:["disney","hulu"], b_trio:["disney","hulu","espn"], b
   yttv_st:["yttv","sundayticket"], hululive:["hulu"], sling_ob:["sling_o","sling_b"], espnselect:["espn"]};
 /* a letter tile as an image, for a bundle part that has no real logo (keeps every part visible) */
 function letterLogoUrl(k){
-  const sv = SERVICES.find(x=>x.id===k); if (!sv) return null;
+  const sv = SERVICES.find(x=>x.id===k) || (typeof SO_EXTRA!=="undefined" && SO_EXTRA.find(x=>x.id===k)); if (!sv) return null;
   const t = initials(sv.name.replace(/\s*\(.*\)$/,""));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${sv.color}"/><text x="20" y="26" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">${t}</text></svg>`;
   return "data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g,"%27");
@@ -4566,12 +4568,13 @@ const LOGO_SITE = {nesn:"nesn.com", snp:"sportsnetpittsburgh.com", schn:"spaceci
   monumental:"monumentalsportsnetwork.com", msg:"msgnetworks.com", yes:"yesnetwork.com", sny:"sny.tv", masn:"masnsports.com", snla:"spectrumsportsnetla.com",
   spectrum:"spectrumsportsnet.com", marquee:"marqueesportsnetwork.com", dsn:"mlb.com", rsn_tex:"bzzr.com", kings:"dazn.com",
   nbcs_bos:"nbcsportsboston.com", nbcs_phi:"nbcsportsphiladelphia.com", nbcs_ba:"nbcsportsbayarea.com", nbcs_ca:"nbcsportsbayarea.com",
-  sundayticket:"nfl.com", nbalp:"nba.com", mlbtv:"mlb.com", mlblocal:"mlb.com", mlbboth:"mlb.com", foxone:"foxone.com"};
+  sundayticket:"nfl.com", nbalp:"nba.com", mlbtv:"mlb.com", mlblocal:"mlb.com", mlbboth:"mlb.com", foxone:"foxone.com",
+  spotify:"spotify.com", applemusic:"music.apple.com", starz:"starz.com"};   // v86: Service only mode extras
 const siteIcon = d => d ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128` : null;
 function partLogoUrl(k){
   if (RL[k]) return `https://image.tmdb.org/t/p/w92${RL[k]}`;
   if (k.startsWith("net:")) return siteIcon(LOGO_SITE[k.slice(4)]);
-  const sv = SERVICES.find(x=>x.id===k); if (!sv || sv.kind==="free" || sv.kind==="league") return null;
+  const sv = SERVICES.find(x=>x.id===k) || (typeof SO_EXTRA!=="undefined" && SO_EXTRA.find(x=>x.id===k)); if (!sv || sv.kind==="free" || sv.kind==="league") return null;
   if (LOGO_SITE[k]) return siteIcon(LOGO_SITE[k]);
   if (sv.net && LOGO_SITE[sv.net]) return siteIcon(LOGO_SITE[sv.net]);
   try { return siteIcon(new URL(sv.url).hostname.replace(/^www\./,"")); } catch(e){ return null; }
@@ -5165,16 +5168,16 @@ const soSvc = id => SO_EXTRA.find(s=>s.id===id) || svcById(id);
 const soNoAds = () => S.ads==="noads";
 const soList = p => soNoAds() ? p.noads : p.ads;
 /* bundles anyone can buy. ads/noads = price at that tier; null = not sold at that tier */
+/* v86: Entertainment Plus dropped (a YouTube TV add-on, not sold alone); Spotify + Hulu is student only (see SO_DISCOUNTS.student).
+   signup = the bundle's own sign-up page, linked from "Do this". */
 const SO_BUNDLES = [
-  {id:"b_dh",    name:"Disney+ & Hulu",                 parts:["disney","hulu"], ads:12.99, noads:21.99, disney:true, url:"https://www.disneyplus.com"},
-  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",        parts:["disney","hulu","hbomax"], ads:21.99, noads:34.99, disney:true, url:"https://www.disneyplus.com"},
-  {id:"b_trio",  name:"Disney+, Hulu & ESPN Select",    parts:["disney","hulu","espnselect"], ads:21.99, noads:32.99, disney:true, url:"https://www.disneyplus.com"},
-  {id:"b_dhe",   name:"Disney+, Hulu & ESPN Unlimited", parts:["disney","hulu","espn","espnselect"], ads:35.99, noads:44.99, disney:true, url:"https://www.espn.com"},
-  {id:"b_espnfox", name:"ESPN Unlimited + Fox One",     parts:["espn","espnselect","foxone"], ads:39.99, noads:39.99, url:"https://www.espn.com"},
-  {id:"b_atpk",  name:"Apple TV + Peacock",             parts:["appletv","peacock"], ads:17.99, noads:22.99, url:"https://www.peacocktv.com/bundle/apple-tv", note:"No ads tier = Peacock Premium Plus"},
-  {id:"yt_ent",  name:"Entertainment Plus on YouTube",  parts:["hbomax","paramount","starz"], ads:29.99, noads:29.99, url:"https://tv.youtube.com/channels", note:"HBO Max (no ads), Paramount+ and Starz, in YouTube Primetime Channels"},
-  {id:"apple_one", name:"Apple One",                    parts:["appletv","applemusic"], ads:21.95, noads:21.95, url:"https://www.apple.com/apple-one/", note:"Also Apple Arcade and 50GB iCloud"},
-  {id:"spot_hulu", name:"Spotify Premium + Hulu",       parts:["spotify","hulu"], ads:12.99, noads:null, url:"https://www.spotify.com/us/premium/", note:"Hulu with ads"},
+  {id:"b_dh",    name:"Disney+ & Hulu",                 parts:["disney","hulu"], ads:12.99, noads:21.99, disney:true, url:"https://www.disneyplus.com", signup:"https://www.hulu.com/disney-hulu-bundle"},
+  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",        parts:["disney","hulu","hbomax"], ads:21.99, noads:34.99, disney:true, url:"https://www.disneyplus.com", signup:"https://www.disneyplus.com/welcome/disney-hulu-max-bundle"},
+  {id:"b_trio",  name:"Disney+, Hulu & ESPN Select",    parts:["disney","hulu","espnselect"], ads:21.99, noads:32.99, disney:true, url:"https://www.disneyplus.com", signup:"https://www.hulu.com/disney-hulu-espn-select-bundle"},
+  {id:"b_dhe",   name:"Disney+, Hulu & ESPN Unlimited", parts:["disney","hulu","espn","espnselect"], ads:35.99, noads:44.99, disney:true, url:"https://www.espn.com", signup:"https://www.disneyplus.com/welcome/disney-hulu-espn-bundle"},
+  {id:"b_espnfox", name:"ESPN Unlimited + Fox One",     parts:["espn","espnselect","foxone"], ads:39.99, noads:39.99, url:"https://www.espn.com", signup:"https://plus.espn.com/foxone"},
+  {id:"b_atpk",  name:"Apple TV + Peacock",             parts:["appletv","peacock"], ads:17.99, noads:22.99, url:"https://www.peacocktv.com/bundle/apple-tv", signup:"https://www.peacocktv.com/bundle/apple-tv", note:"No ads tier = Peacock Premium Plus"},
+  {id:"apple_one", name:"Apple One",                    parts:["appletv","applemusic"], ads:21.95, noads:21.95, url:"https://www.apple.com/apple-one/", signup:"https://www.apple.com/apple-one/", note:"Also Apple Arcade and 50GB iCloud"},
 ];
 /* bills and memberships. free = included at no extra cost; price = what the perk costs a month.
    pick: the member picks ONE of the listed options. ads:true = ad tier only. */
@@ -5200,7 +5203,7 @@ const SO_BILLS = [
 const SO_YEARLY = {appletv:{ads:119, noads:119}, disney:{ads:null, noads:214.99}, hbomax:{ads:109.99, noads:184.99}, peacock:{ads:129.99, noads:199.99}, paramount:{ads:89.99, noads:139.99}};
 /* student / military / teacher prices (monthly). parts>1 = a discounted bundle. Sources differ a little: shown as "about". */
 const SO_DISCOUNTS = {
-  student:[{parts:["hulu"], price:1.99, ads:true}, {parts:["spotify","hulu"], price:6.99, ads:true}, {parts:["disney","hulu"], price:6.49, ads:true},
+  student:[{parts:["hulu"], price:1.99, ads:true, signup:"https://www.hulu.com/student"}, {parts:["spotify","hulu"], price:6.99, ads:true, signup:"https://www.spotify.com/us/student/"}, {parts:["disney","hulu"], price:6.49, ads:true, signup:"https://www.hulu.com/student"},
            {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hbomax"], price:5.49, ads:true}, {parts:["peacock"], price:7, ads:true},
            {parts:["applemusic","appletv"], price:6.99}, {parts:["prime"], price:7.49}],
   military:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hulu"], price:9.37, ads:true}],
@@ -5225,13 +5228,13 @@ function soOffers(st){
     const y = SO_YEARLY[id], yp = y && (noads ? y.noads : y.ads);
     if (st.soYear===true && yp) out.push({kind:"yearly", id:id+"@yr", parts:[id], price:yp/12, year:yp, name:s.name, svc:s, direct:true}); });
   SO_BUNDLES.forEach(b=>{ const price = noads ? b.noads : b.ads; if (price==null || !inU(b.parts)) return;
-    out.push({kind:"bundle", id:b.id, parts:b.parts, price, name:b.name, svc:{id:b.id, name:b.name, color:"#2b6b5d", url:b.url}, b, direct:true, disney:!!b.disney}); });
+    out.push({kind:"bundle", id:b.id, parts:b.parts, price, name:b.name, svc:{id:b.id, name:b.name, color:"#2b6b5d", url:b.url}, b, signup:b.signup||null, direct:true, disney:!!b.disney}); });
   (st.soBills||[]).forEach(bid=>{ const bill = SO_BILLS.find(x=>x.id===bid); if (!bill) return;
     bill.offers.forEach((o,i)=>{ if (!inU(o.parts) || (o.ads && noads)) return;
       out.push({kind:"perk", id:bid+":"+i, parts:o.parts, price:o.price, name:o.parts.map(p=>(soSvc(p)||{name:p}).name).join(" + "), bill, group:bill.pick?bid:null, note:o.note||bill.note||"", svc:soSvc(o.parts[0])}); }); });
   if (st.soWho && SO_DISCOUNTS[st.soWho]) SO_DISCOUNTS[st.soWho].forEach((d,i)=>{ if (!inU(d.parts) || (d.ads && noads)) return;
     const price = d.price!=null ? d.price : (noads ? d.noads : d.ads); if (price==null) return;
-    out.push({kind:"disc", id:st.soWho+":"+i, parts:d.parts, price, name:d.parts.map(p=>(soSvc(p)||{name:p}).name).join(" + "), who:st.soWho, svc:soSvc(d.parts[0]), direct:true}); });
+    out.push({kind:"disc", id:st.soWho+":"+i, parts:d.parts, price, name:d.parts.map(p=>(soSvc(p)||{name:p}).name).join(" + "), who:st.soWho, svc:soSvc(d.parts[0]), direct:true, signup:d.signup||null}); });
   return out;
 }
 /* exact cheapest cover of the picked services (bitmask DP; pick-one perks tried one option at a time) */
@@ -5277,6 +5280,8 @@ function soMore(st, base){
 const soTile = (ids, size) => {
   const parts = ids.map(soSvc).filter(Boolean);
   if (parts.length===1) return `<span class="sotile" style="--sz:${size||36}px">${logo(parts[0])}</span>`;
+  if (realLogosOn()){ const key = "so:"+ids.join("+"); BUNDLE_PARTS[key] = ids;   // v86 (Chris): bundles show each service's real logo
+    return `<span class="sotile" style="--sz:${size||36}px">${logo({id:key, name:parts.map(s=>s.name).join(" + "), color:parts[0].color})}</span>`; }
   return `<span class="sobund n${Math.min(parts.length,3)}" style="--sz:${size||36}px" aria-hidden="true">${parts.slice(0,3).map(s=>`<i style="background:${s.color}">${esc(initials(s.name.replace(/\s*\(.*\)$/,"")))}</i>`).join("")}</span>`;
 };
 function soOfferLabel(o){
@@ -5286,6 +5291,7 @@ function soOfferLabel(o){
   if (o.kind==="disc") return {name:o.name, tag:`${SO_WHO[o.who]} price`};
   return {name:o.name, tag:""};
 }
+const SO_GO_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`;
 function soAction(o){
   if (o.kind==="bundle") return {text:`Get the ${o.name} bundle`, verb:"Switch"};
   if (o.kind==="perk") return {text:`${o.name} with ${o.bill.name}`, verb:o.price>0 ? "Add" : "Claim"};
@@ -5424,7 +5430,7 @@ function soResultsHTML(home){
     + r.credits.map(c=>`<div class="soar cred"><span class="socr">${qIcon("card")}</span><span class="soan"><b>${esc(c.card.name)}</b><small>Card credit</small></span><span class="num">−${money(c.back)}</span></div>`).join("");
   const acts = r.chosen.map(o=>({o, a:soAction(o)})).filter(x=>x.a);
   const todo = acts.map(({o,a})=>{ const k = o.id, isDone = done.includes(k);
-    return `<li class="tdq ${isDone?"sodone":""}">${soTile(o.parts, 30)}<span class="tdqn"><b>${esc(a.text)}</b></span><span class="tdact add">${a.verb}</span><button class="tdcirc ${isDone?"ticked":""}" data-sodone="${esc(k)}" aria-pressed="${isDone}" aria-label="${esc(a.text)}: ${isDone?"done":"mark done"}"></button></li>`; }).join("");
+    return `<li class="tdq ${isDone?"sodone":""}">${soTile(o.parts, 30)}<span class="tdqn"><b>${esc(a.text)}</b></span>${o.signup?`<a class="sogo" href="${esc(o.signup)}" target="_blank" rel="noopener" aria-label="${a.verb}: ${esc(a.text)}, opens the sign-up page">${a.verb}${SO_GO_ICON}</a>`:`<span class="tdact add">${a.verb}</span>`}<button class="tdcirc ${isDone?"ticked":""}" data-sodone="${esc(k)}" aria-pressed="${isDone}" aria-label="${esc(a.text)}: ${isDone?"done":"mark done"}"></button></li>`; }).join("");
   const left = acts.filter(x=>!done.includes(x.o.id)).length;
   const more = soMore(S, r), mshow = more.slice(0,6);
   const moreList = mshow.map(m=>`<li class="somore">${m.title ? `<span class="soan"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span>` : ""}<span class="sosv">−${money(m.save)}/mo</span>
