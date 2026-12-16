@@ -4018,8 +4018,8 @@ const qIcon = (k, cls) => `<svg class="${cls||"qsvg"}" viewBox="0 0 24 24" aria-
    ============================================================ */
 const PERKS = [
   {id:"tmobile",  name:"T-Mobile",     inc:[{svc:"netflix", note:"Experience More & Beyond plans, with ads"}, {svc:"hulu", note:"Experience Beyond plan, with ads"}]},
-  {id:"verizon",  name:"Verizon",      inc:[{svc:"netflix", share:5, note:"$10/mo perk: Netflix + HBO Max, with ads", off:true}, {svc:"hbomax", share:5, note:"$10/mo perk: Netflix + HBO Max, with ads", off:true},
-                                            {svc:"disney", share:5, note:"$10/mo perk: Disney+, Hulu, ESPN+", off:true}, {svc:"hulu", share:5, note:"$10/mo perk: Disney+, Hulu, ESPN+", off:true}]},
+  {id:"verizon",  name:"Verizon",      inc:[{svc:"netflix", share:6.5, note:"$13/mo perk: Netflix + HBO Max, with ads", off:true}, {svc:"hbomax", share:6.5, note:"$13/mo perk: Netflix + HBO Max, with ads", off:true},
+                                            {svc:"disney", share:6, note:"$12/mo perk: Disney+, Hulu, ESPN Select", off:true}, {svc:"hulu", share:6, note:"$12/mo perk: Disney+, Hulu, ESPN Select", off:true}]},   // v85: prices checked Dec 16, 2026
   {id:"xfinity",  name:"Xfinity",      inc:[{svc:"netflix", share:6, note:"StreamSaver $18/mo: Netflix, Peacock, Apple TV", off:true}, {svc:"peacock", share:6, note:"StreamSaver $18/mo", off:true}, {svc:"appletv", share:6, note:"StreamSaver $18/mo", off:true}]},
   {id:"spectrum", name:"Spectrum",     inc:["hbomax","hulu","disney","paramount","peacock"].map(svc=>({svc, note:"Spectrum TV Signature and up, with ads"}))},
   {id:"walmart",  name:"Walmart+",     inc:[{svc:"peacock", note:"Pick one: Peacock or Paramount+, with ads"}, {svc:"paramount", note:"Pick one: Peacock or Paramount+, with ads", off:true}]},
