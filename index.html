@@ -1904,6 +1904,91 @@ main a:not(.btn):hover,.sheet a:not(.btn):hover{text-decoration-color:var(--acce
 .mlhead{display:flex;align-items:center;gap:8px;font-size:1rem;margin:0}
 .mlhave{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.55rem;font-weight:900}
 .mln{margin-left:auto;font-size:.85rem}
+/* ---------- v85 Service only mode ---------- */
+.welso{display:grid;gap:0;margin:-4px -16px 0}
+.mswitch{position:relative;margin:4px 16px 0;height:56px;border-radius:999px;background:#0a1014;border:1px solid var(--line);display:flex;padding:5px}
+.mswitch .mthumb{position:absolute;top:5px;left:5px;width:calc(50% - 5px);height:44px;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,#4c8dff);box-shadow:0 6px 18px -6px #8b5cf6;transition:left .25s ease,background .25s}
+.mswitch.r .mthumb{left:50%;background:linear-gradient(135deg,#3cc5a8,#f2b24c);box-shadow:0 6px 18px -6px #3cc5a8}
+.mswitch button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:1rem;color:var(--muted);border-radius:999px}
+.mswitch button.on{color:#fff}.mswitch.r button.on{color:#06231d}
+.mswitch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.msico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mhero{margin-top:16px;padding:22px 20px 20px;border-radius:28px 28px 0 0;overflow:hidden}
+.mhero.mshows{background:linear-gradient(180deg,#3b1f86 0%,#1e1648 62%,var(--bg) 100%)}
+.mhero.msvc{background:linear-gradient(180deg,#127a64 0%,#0f3b34 60%,var(--bg) 100%)}
+.mhero h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,9vw,2.6rem);line-height:1.04;letter-spacing:-.02em;margin:0}
+.mkick{margin:0 0 6px;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffffffb3}
+.msub{color:#dfe8eecc;margin:14px 0 0;font-size:.95rem}
+.hstrip{display:flex;gap:10px;margin:20px -20px 0;padding:6px 20px;transform:rotate(-4deg);overflow:hidden}
+.hstripi{position:relative;flex:none;width:96px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#2a2350;box-shadow:0 14px 26px -10px #000}
+.hstripi img{width:100%;height:100%;object-fit:cover;display:block}
+.hstripi .wfall{display:none}.hstripi.noimg .wfall{display:grid;position:absolute;inset:0;place-items:center;padding:6px;text-align:center;font-weight:800;font-size:.78rem}
+.hcal{display:flex;gap:6px;margin-top:22px}
+.hcal span{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:#ffffff14;color:#ffffff80;font-weight:700;font-size:.8rem}
+.hcal span.on{background:#8b5cf6;color:#fff}
+.hflyrow{display:flex;justify-content:space-between;margin:22px 4px 0}
+.hfly{transform:translateY(calc(var(--i) * 3px)) rotate(calc((var(--i) - 2) * 6deg))}
+.hfly .logo{width:46px;height:46px;font-size:.85rem;border-radius:12px;box-shadow:0 6px 14px -6px #000}
+.hprice{display:flex;align-items:center;gap:10px;margin-top:20px;background:#fffffff0;border-radius:20px;padding:14px 16px;color:#06231d}
+.hprice s{font-size:1.25rem;font-weight:700;color:#b5433a}
+.hprice b{font-family:var(--f-display);font-size:2.5rem;line-height:1}
+.hprice span{font-weight:700;color:#3b5a52;margin-left:-6px}
+.harr{width:24px;height:24px;fill:none;stroke:#06231d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hbund{display:grid;gap:8px;margin-top:12px}
+.hbrow{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:9px 12px;font-weight:700;font-size:.92rem}
+.hbrow span:not(.sobund):not(.sotile){flex:1;min-width:0}
+.sotile{display:inline-flex;flex:none}.sotile .logo{width:var(--sz);height:var(--sz);font-size:calc(var(--sz) * .32);border-radius:calc(var(--sz) * .26)}
+.sobund{flex:none;width:var(--sz);height:var(--sz);border-radius:calc(var(--sz) * .26);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 4px 10px -4px #0009}
+.sobund i{display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;font-size:calc(var(--sz) * .24);letter-spacing:-.02em}
+.sobund.n3 i:last-child{grid-column:span 2}
+.sopick{padding-bottom:12px}
+.qstepn{margin:4px 0 6px;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sopick .qtitle{margin-top:0}
+.sogrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sopt{padding:12px 4px 10px}.sopt .logo{width:40px;height:40px}
+.sohead{margin:18px 0 8px;font-weight:800}
+.socta{background:var(--bg);border-top:1px solid var(--line)}
+.socta .qbtns{display:flex;gap:10px}.socta .qbtns .btn{flex:1}
+.sosum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left}
+.sosum b{font-size:1.35rem}.sosum small{font-size:.8rem;color:var(--muted);font-weight:600}
+.sokind{margin:14px 0 8px;font-weight:800;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sokind:first-child{margin-top:4px}
+.sobill{grid-template-columns:repeat(3,minmax(0,1fr))}.sobill .qtile{min-height:52px;justify-content:center;padding:8px 6px}.sobill .qtile b{font-size:.8rem}
+.sores{display:grid;gap:12px}
+.sohero{border-radius:22px;padding:16px 18px;background:linear-gradient(135deg,#127a64,#0f3b34)}
+.sobig{display:flex;align-items:baseline;gap:6px}
+.sobig b{font-family:var(--f-display);font-size:3.1rem;line-height:1}
+.sobig span{color:#dfe8eecc;font-weight:700}
+.sogold{display:inline-block;margin-top:8px;background:var(--save);color:#2a1a00;font-weight:900;border-radius:999px;padding:6px 13px;font-size:.95rem;transform:rotate(-2deg)}
+.sook{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:800;color:#dff7f0}
+.sook svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6}
+.soba{display:flex;align-items:stretch;gap:6px}
+.socol{flex:0 0 104px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 10px;display:flex;flex-direction:column}
+.socol.aft{flex:1 1 auto;border-color:#2b6b5d;background:linear-gradient(180deg,#163b34,var(--surface))}
+.sock{margin:0 0 6px;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sonr{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;font-size:.85rem;color:var(--muted)}
+.sonr .mlogo{flex:none}.sonn{flex:1;min-width:0;overflow-wrap:anywhere}
+.soar{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:.84rem;font-weight:800}
+.soan{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.soan b{font-size:.88rem;line-height:1.25}.soan small{font-size:.7rem;color:var(--muted);font-weight:600}
+.soar.cred .num{color:var(--accent)}
+.socr svg{width:28px;height:28px;fill:none;stroke:var(--accent);stroke-width:1.8}
+.soct{margin:auto 0 0;padding-top:6px;border-top:1px solid var(--line);text-align:right;font-size:1rem}
+.soct s{color:var(--warn);font-weight:800}.soct b{color:var(--accent)}
+.somid{display:grid;place-items:center}.somid svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sotodo .tdq.sodone b{color:var(--muted);text-decoration:line-through}
+.sonote{margin:8px 0 0}
+.somores{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.somores summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:800}
+.somores summary::-webkit-details-marker{display:none}
+.socnt{color:var(--save);font-size:.9rem}
+.somores ul{list-style:none;margin:0;padding:0 16px 8px}
+.somore{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sosv{font-weight:800;color:var(--save);font-size:.9rem;white-space:nowrap}
+.sobtns{display:grid;gap:8px}
+.sobi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sohave{flex:none;font-size:.82rem;min-height:36px;padding:6px 12px}.sobtns .btn{width:100%;justify-content:center}
+@media (min-width:700px){.welso{margin:0}.mhero{border-radius:28px}}
 </style>
 
 <div class="top">
@@ -3124,7 +3209,7 @@ function buildICS(list){
    UI: 4-step onboarding + results. Plain JS, no framework.
    ============================================================ */
 const STEPS = ["Shows & movies","Sports","Quick questions"];   // then Your plan (3) and Month by month (4)
-const DEFAULT = ()=>({step:-1, titles:[], leagues:[], teams:[], zip:"", ads:"ads", antenna:false, own:[], off:[], market:{}, tab:"plan", q:"", filter:"all", openLeague:null, custom:[], tmdbOpen:false, sort:"popular", watch:{}, chosen:"rotate", done:[], genre:null, omdbOpen:false, order:"popular", alerts:{}, watchMonth:{}, catchMode:"balanced", follow:{}, maxGame:10, keepGames:[], onboarded:false, view:"home", subs:{}, watched:{}});
+const DEFAULT = ()=>({step:-1, titles:[], leagues:[], teams:[], zip:"", ads:"ads", antenna:false, own:[], off:[], market:{}, tab:"plan", q:"", filter:"all", openLeague:null, custom:[], tmdbOpen:false, sort:"popular", watch:{}, chosen:"rotate", done:[], genre:null, omdbOpen:false, order:"popular", alerts:{}, watchMonth:{}, catchMode:"balanced", follow:{}, maxGame:10, keepGames:[], onboarded:false, view:"home", subs:{}, watched:{}, mode:"shows", soSvcs:[], soBills:[], soWho:null, soYear:null, soCards:[], soDone:[]});
 let S = DEFAULT();
 
 /* ---------- Accounts (prototype: stored on this device only; passwords are not checked) ---------- */
@@ -3185,6 +3270,7 @@ function go(step){
     if (!ME){ openSaveSheet(); return; }
     S.onboarded = true; S.firstRun = true; setView("home");
   } else if (step===3 && S.step===2){           // area → plan: a short "doing the math" moment first
+    if (S.mode==="svc"){ S.step = 3; save(); render(); window.scrollTo({top:0}); return; }   // v85: no "doing the math" list for services
     if (zipNeeded() && !zipOk()){ zipMissing(); return; }
     save(); runMath(()=>{ S.step = 3; S.tab = "plan"; save(); render(); window.scrollTo({top:0}); }); return;
   } else {
@@ -3200,7 +3286,7 @@ function nav(v){ if (v!=="home") S.firstRun = false; if (v==="sports") sportsEdi
 /* ---------- Top progress ---------- */
 function renderSteps(){
   const el = $("#steps");
-  if (S.step<0 || S.step===2 || S.onboarded || AUTH){ el.innerHTML=""; return; }
+  if (S.mode==="svc" || S.step<0 || S.step===2 || S.onboarded || AUTH){ el.innerHTML=""; return; }
   if (S.step>=3){ el.innerHTML = `<div class="rsteps" role="group" aria-label="Your plan"><button class="${S.step===3?"on":""}" data-go="3" aria-current="${S.step===3?"page":"false"}">Your plan</button><button class="${S.step===4?"on":""}" data-go="4" aria-current="${S.step===4?"page":"false"}">All months</button><button data-go="0">Edit picks</button></div>`; return; }
   el.innerHTML = `<div class="progress3"><span class="small muted">Step ${S.step+1} of 3 · ${esc(STEPS[S.step])}</span>
     <div class="pbar" role="progressbar" aria-label="Setup progress" aria-valuenow="${S.step+1}" aria-valuemin="0" aria-valuemax="3">${STEPS.map((n,i)=>`<button class="${i<=S.step?"on":""}" data-go="${i}" ${i>S.step?"disabled":""} aria-label="${esc(n)}"></button>`).join("")}</div></div>`;
@@ -3210,7 +3296,7 @@ function hasAnything(){ return S.titles.length || S.leagues.length; }
 /* ---------- Footer ---------- */
 function renderFooter(){
   const f = $("#footer");
-  if (S.step<0 || S.step===2 || S.onboarded || AUTH){ f.hidden=true; return; }
+  if (S.mode==="svc" || S.step<0 || S.step===2 || S.onboarded || AUTH){ f.hidden=true; return; }
   f.hidden=false;
   const n = S.titles.length, l = S.leagues.length, t = S.teams.length;
   const parts = [];
@@ -3990,6 +4076,7 @@ document.addEventListener("click", e=>{
 
 const WATCH_WORDS = {5:"About an episode a night", 10:"One or two episodes a night", 20:"Movies and binges most nights"};
 function qList(){
+  if (S.mode==="svc") return soQList();
   const l = [];
   if (S.titles.some(id=>{ const t = titleById(id); return t && t.type==="show"; })) l.push("rewatch");   // v71
   if (S.leagues.length){ l.push("zip"); l.push("antenna"); }
@@ -4022,7 +4109,7 @@ function viewQuestions(){
   const head = `<div class="qhead"><button class="qback" data-qback aria-label="Back">‹</button><div class="qdots" role="progressbar" aria-label="Question ${S.qi+1} of ${n}" aria-valuenow="${S.qi+1}" aria-valuemin="1" aria-valuemax="${n}">${dots}</div><span class="qcnt">${S.qi+1} of ${n}</span></div>`;
   const pillG = t => `<span class="qpill g">${t}</span>`, pillY = t => `<span class="qpill y">${t}</span>`;
   let ic = "", q = "", why = "", body = "", tip = "", foot = "Tap an answer to keep going";
-  { const pq = perkQuestion(k, qa); if (pq){ ic = pq.ic; q = pq.q; why = pq.why; body = pq.body; if (pq.foot) foot = pq.foot; } }
+  { const pq = perkQuestion(k, qa) || soQuestion(k); if (pq){ ic = pq.ic; q = pq.q; why = pq.why; body = pq.body; if (pq.foot) foot = pq.foot; } }
   if (k==="rewatch"){ const r = viewRewatch(); ic = ""; q = "Any shows you rewatch?"; why = r.why; body = r.body; foot = r.foot; }
   if (k==="zip"){
     const zs = zipStatus(), ok = zipOk(), st = ok ? zipToState(S.zip) : "";
@@ -4105,7 +4192,7 @@ function qGo(delta){
   S.qi = (S.qi||0) + delta;
   const body = document.querySelector(".qbody"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const next = () => {
-    if (S.qi < 0){ S.qi = 0; save(); go(1); return; }
+    if (S.qi < 0){ S.qi = 0; save(); go(S.mode==="svc" ? 0 : 1); return; }
     if (S.qi >= list.length){ S.qi = list.length-1; save(); go(3); return; }
     qDir = delta; save(); render(); qDir = 0; window.scrollTo({top:0});
   };
@@ -5057,7 +5144,334 @@ function welCtaText(){
   const n = S.titles.length + S.leagues.length;
   return n ? `Next: add more shows · ${n} picked` : "Get started";
 }
+/* ============================================================
+   v85 SERVICE ONLY MODE (Chris, Dec 16, 2026)
+   People pick services (no shows or sports). We find the cheapest way to pay
+   for all of them: bundles, bill perks, memberships, yearly plans, student /
+   military / teacher prices and card credits. Prices from the Dec 16 deep dive
+   (https://claude.ai/artifact/SvHYuxmQXhRKbRmArJsttA). The Saturday weekly report
+   re-checks SO_EXTRA, SO_BUNDLES, SO_BILLS, SO_YEARLY, SO_DISCOUNTS, SO_CARDS.
+   ============================================================ */
+const SO_AS_OF = "Dec 16, 2026";
+/* services the app doesn't plan with, only used here (music services unlock bundles) */
+const SO_EXTRA = [
+  {id:"starz",      name:"Starz",        ads:10.99, noads:10.99, color:"#111111", url:"https://www.starz.com"},
+  {id:"spotify",    name:"Spotify Premium", ads:12.99, noads:12.99, color:"#1db954", url:"https://www.spotify.com/us/premium/", music:true},
+  {id:"applemusic", name:"Apple Music",  ads:11.99, noads:11.99, color:"#fa2d48", url:"https://www.apple.com/apple-music/", music:true},
+];
+const SO_PICK = ["netflix","hulu","disney","hbomax","peacock","paramount","appletv","prime","espnselect","espn","foxone","crunchyroll","starz"];
+const SO_MUSIC = ["spotify","applemusic"];
+const soSvc = id => SO_EXTRA.find(s=>s.id===id) || svcById(id);
+const soNoAds = () => S.ads==="noads";
+const soList = p => soNoAds() ? p.noads : p.ads;
+/* bundles anyone can buy. ads/noads = price at that tier; null = not sold at that tier */
+const SO_BUNDLES = [
+  {id:"b_dh",    name:"Disney+ & Hulu",                 parts:["disney","hulu"], ads:12.99, noads:21.99, disney:true, url:"https://www.disneyplus.com"},
+  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",        parts:["disney","hulu","hbomax"], ads:21.99, noads:34.99, disney:true, url:"https://www.disneyplus.com"},
+  {id:"b_trio",  name:"Disney+, Hulu & ESPN Select",    parts:["disney","hulu","espnselect"], ads:21.99, noads:32.99, disney:true, url:"https://www.disneyplus.com"},
+  {id:"b_dhe",   name:"Disney+, Hulu & ESPN Unlimited", parts:["disney","hulu","espn","espnselect"], ads:35.99, noads:44.99, disney:true, url:"https://www.espn.com"},
+  {id:"b_espnfox", name:"ESPN Unlimited + Fox One",     parts:["espn","espnselect","foxone"], ads:39.99, noads:39.99, url:"https://www.espn.com"},
+  {id:"b_atpk",  name:"Apple TV + Peacock",             parts:["appletv","peacock"], ads:17.99, noads:22.99, url:"https://www.peacocktv.com/bundle/apple-tv", note:"No ads tier = Peacock Premium Plus"},
+  {id:"yt_ent",  name:"Entertainment Plus on YouTube",  parts:["hbomax","paramount","starz"], ads:29.99, noads:29.99, url:"https://tv.youtube.com/channels", note:"HBO Max (no ads), Paramount+ and Starz, in YouTube Primetime Channels"},
+  {id:"apple_one", name:"Apple One",                    parts:["appletv","applemusic"], ads:21.95, noads:21.95, url:"https://www.apple.com/apple-one/", note:"Also Apple Arcade and 50GB iCloud"},
+  {id:"spot_hulu", name:"Spotify Premium + Hulu",       parts:["spotify","hulu"], ads:12.99, noads:null, url:"https://www.spotify.com/us/premium/", note:"Hulu with ads"},
+];
+/* bills and memberships. free = included at no extra cost; price = what the perk costs a month.
+   pick: the member picks ONE of the listed options. ads:true = ad tier only. */
+const SO_BILLS = [
+  {id:"tmobile",  name:"T-Mobile",     kind:"phone", offers:[{parts:["netflix"], price:0, ads:true, note:"Experience More and Beyond plans"}, {parts:["hulu"], price:0, ads:true, note:"Experience Beyond plan"}]},
+  {id:"verizon",  name:"Verizon",      kind:"phone", offers:[{parts:["netflix","hbomax"], price:13, ads:true, note:"myPlan perk"}, {parts:["disney","hulu","espnselect"], price:12, ads:true, note:"myPlan perk"},
+                                                          {parts:["appletv","applemusic"], price:15, note:"Apple One perk"}, {parts:["foxone"], price:15, note:"myPlan perk"}]},
+  {id:"xfinity",  name:"Xfinity",      kind:"home",  offers:[{parts:["netflix","peacock","appletv"], price:18, ads:true, note:"StreamSaver"}]},
+  {id:"spectrum", name:"Spectrum",     kind:"home",  offers:["hbomax","hulu","disney","paramount","peacock"].map(p=>({parts:[p], price:0, ads:true, note:"TV Select Signature and up"}))},
+  {id:"cricket",  name:"Cricket",      kind:"phone", offers:[{parts:["hbomax"], price:0, ads:true, note:"Supreme Unlimited plan"}]},
+  {id:"total",    name:"Total Wireless", kind:"phone", offers:[{parts:["disney"], price:0, note:"Total 5G+ Unlimited plan"}]},
+  {id:"usmobile", name:"US Mobile",    kind:"phone", pick:true, offers:[{parts:["netflix"], price:0, ads:true}, {parts:["hbomax"], price:0, ads:true}, {parts:["disney","hulu"], price:0, ads:true}, {parts:["appletv"], price:0}], note:"Unlimited Premium, 3+ lines, pick one"},
+  {id:"metro",    name:"Metro",        kind:"phone", offers:[{parts:["prime"], price:0, ads:true, note:"Unlimited 5G plan"}]},
+  {id:"frontier", name:"Frontier Fiber", kind:"home", offers:[{parts:["netflix"], price:0, note:"Netflix internet plan"}]},
+  {id:"walmart",  name:"Walmart+",     kind:"member", pick:true, offers:[{parts:["peacock"], price:0, ads:true}, {parts:["paramount"], price:0, ads:true}], note:"Pick Peacock or Paramount+"},
+  {id:"samsclub", name:"Sam's Club Plus", kind:"member", pick:true, offers:[{parts:["peacock"], price:0, ads:true}, {parts:["paramount"], price:0, ads:true}], note:"Includes Walmart+"},
+  {id:"instacart",name:"Instacart+",   kind:"member", offers:[{parts:["peacock"], price:0, ads:true}]},
+  {id:"kroger",   name:"Kroger Boost", kind:"member", pick:true, offers:[{parts:["disney"], price:0, ads:true}, {parts:["hulu"], price:0, ads:true}, {parts:["espnselect"], price:0}], note:"Pick one"},
+  {id:"dashpass", name:"DashPass",     kind:"member", offers:[{parts:["hbomax"], price:0, ads:true, note:"Yearly DashPass"}]},
+  {id:"amazon",   name:"Amazon Prime", kind:"member", offers:[{parts:["prime"], price:0, ads:true}]},
+];
+/* yearly plans: price per year at each tier (null = none) */
+const SO_YEARLY = {appletv:{ads:119, noads:119}, disney:{ads:null, noads:214.99}, hbomax:{ads:109.99, noads:184.99}, peacock:{ads:129.99, noads:199.99}, paramount:{ads:89.99, noads:139.99}};
+/* student / military / teacher prices (monthly). parts>1 = a discounted bundle. Sources differ a little: shown as "about". */
+const SO_DISCOUNTS = {
+  student:[{parts:["hulu"], price:1.99, ads:true}, {parts:["spotify","hulu"], price:6.99, ads:true}, {parts:["disney","hulu"], price:6.49, ads:true},
+           {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hbomax"], price:5.49, ads:true}, {parts:["peacock"], price:7, ads:true},
+           {parts:["applemusic","appletv"], price:6.99}, {parts:["prime"], price:7.49}],
+  military:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hulu"], price:9.37, ads:true}],
+  teacher:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}],
+};
+const SO_WHO = {student:"Student", military:"Military or veteran", teacher:"Teacher"};
+/* card statement credits: up to cap a month back on these services, paid directly */
+const SO_CARDS = [
+  {id:"amexplat", name:"Amex Platinum", cap:25, parts:["disney","hulu","espn","espnselect","paramount","peacock"]},
+  {id:"amexbcp",  name:"Amex Blue Cash Preferred", cap:10, parts:["disney","hulu","espn","espnselect"]},
+  {id:"amexbce",  name:"Amex Blue Cash Everyday", cap:7, parts:["disney","hulu","espn","espnselect"]},
+  {id:"mcpeacock",name:"Mastercard World Elite", cap:3, parts:["peacock"], noadsOnly:true},
+];
+BUNDLE_PARTS.b_atpk = ["appletv","peacock"]; BUNDLE_PARTS.yt_ent = ["hbomax","paramount","starz"]; BUNDLE_PARTS.apple_one = ["appletv","applemusic"]; BUNDLE_PARTS.spot_hulu = ["spotify","hulu"];
+
+/* every way to pay for one or more of the picked services, for the current answers */
+function soOffers(st){
+  const U = st.soSvcs||[], noads = st.ads==="noads", out = [];
+  const inU = parts => parts.some(p=>U.includes(p));
+  U.forEach(id=>{ const s = soSvc(id); if (!s) return;
+    const price = noads ? s.noads : s.ads; if (price!=null) out.push({kind:"single", id, parts:[id], price, name:s.name, svc:s, direct:true});
+    const y = SO_YEARLY[id], yp = y && (noads ? y.noads : y.ads);
+    if (st.soYear===true && yp) out.push({kind:"yearly", id:id+"@yr", parts:[id], price:yp/12, year:yp, name:s.name, svc:s, direct:true}); });
+  SO_BUNDLES.forEach(b=>{ const price = noads ? b.noads : b.ads; if (price==null || !inU(b.parts)) return;
+    out.push({kind:"bundle", id:b.id, parts:b.parts, price, name:b.name, svc:{id:b.id, name:b.name, color:"#2b6b5d", url:b.url}, b, direct:true, disney:!!b.disney}); });
+  (st.soBills||[]).forEach(bid=>{ const bill = SO_BILLS.find(x=>x.id===bid); if (!bill) return;
+    bill.offers.forEach((o,i)=>{ if (!inU(o.parts) || (o.ads && noads)) return;
+      out.push({kind:"perk", id:bid+":"+i, parts:o.parts, price:o.price, name:o.parts.map(p=>(soSvc(p)||{name:p}).name).join(" + "), bill, group:bill.pick?bid:null, note:o.note||bill.note||"", svc:soSvc(o.parts[0])}); }); });
+  if (st.soWho && SO_DISCOUNTS[st.soWho]) SO_DISCOUNTS[st.soWho].forEach((d,i)=>{ if (!inU(d.parts) || (d.ads && noads)) return;
+    const price = d.price!=null ? d.price : (noads ? d.noads : d.ads); if (price==null) return;
+    out.push({kind:"disc", id:st.soWho+":"+i, parts:d.parts, price, name:d.parts.map(p=>(soSvc(p)||{name:p}).name).join(" + "), who:st.soWho, svc:soSvc(d.parts[0]), direct:true}); });
+  return out;
+}
+/* exact cheapest cover of the picked services (bitmask DP; pick-one perks tried one option at a time) */
+function soSolve(st){
+  const U = (st.soSvcs||[]).filter(id=>soSvc(id)), n = U.length;
+  if (!n) return {U, chosen:[], total:0, before:0, credits:[], net:0};
+  const all = soOffers({...st, soSvcs:U});
+  const groups = [...new Set(all.filter(o=>o.group).map(o=>o.group))];
+  let combos = [[]];
+  groups.forEach(g=>{ const opts = all.filter(o=>o.group===g); combos = combos.flatMap(c=>[...opts.map(o=>[...c, o.id]), [...c]]); });
+  const full = (1<<n)-1; let best = null;
+  for (const keep of combos){
+    const offers = all.filter(o=>!o.group || keep.includes(o.id)).map(o=>({o, m:o.parts.reduce((m,p)=>{ const i = U.indexOf(p); return i<0 ? m : m|(1<<i); },0)})).filter(x=>x.m);
+    const dp = new Array(full+1).fill(Infinity), via = new Array(full+1).fill(null); dp[0] = 0;
+    for (let m=0; m<=full; m++){ if (dp[m]===Infinity) continue;
+      for (const x of offers){ const nm = m|x.m; if (nm===m) continue; const c = dp[m]+x.o.price;
+        if (c < dp[nm]-1e-9 || (Math.abs(c-dp[nm])<1e-9 && via[nm] && via[nm].x.o.kind!=="single" && x.o.kind==="single")){ dp[nm] = c; via[nm] = {from:m, x}; } } }
+    if (dp[full] < Infinity && (!best || dp[full] < best.total-1e-9)){
+      const chosen = []; let m = full; while (m){ const v = via[m]; chosen.push(v.x.o); m = v.from; }
+      best = {total:dp[full], chosen:chosen.reverse()};
+    }
+  }
+  const before = U.reduce((a,id)=>{ const s = soSvc(id); return a + ((st.ads==="noads" ? s.noads : s.ads) ?? s.ads ?? 0); }, 0);
+  // card credits: money back on what you pay those services directly
+  const credits = [];
+  (st.soCards||[]).forEach(cid=>{ const c = SO_CARDS.find(x=>x.id===cid); if (!c || (c.noadsOnly && st.ads!=="noads")) return;
+    const spend = best.chosen.filter(o=>o.direct && (o.disney || o.parts.every(p=>c.parts.includes(p)))).reduce((a,o)=>a+o.price,0);
+    const back = Math.min(c.cap, spend); if (back>0.005) credits.push({card:c, back}); });
+  const cred = credits.reduce((a,c)=>a+c.back,0);
+  return {U, chosen:best.chosen, total:best.total, before, credits, net:Math.max(0, best.total-cred)};
+}
+/* deals that would lower the price with a different answer ("Could be even less") */
+function soMore(st, base){
+  const out = [], tryIt = (patch, row) => { const r = soSolve({...st, ...patch}); const sv = base.net - r.net; if (sv>0.49) out.push({...row, save:sv}); };
+  if (st.soYear!==true) tryIt({soYear:true}, {key:"year", title:"Pay for a year up front", sub:"Yearly plans", act:"soyear"});
+  if (!st.soWho) Object.keys(SO_DISCOUNTS).forEach(w=>tryIt({soWho:w}, {key:"who:"+w, title:`${SO_WHO[w]} prices`, sub:w==="student"?"College students":"With verification", act:"sowho", v:w}));
+  SO_BILLS.filter(b=>!(st.soBills||[]).includes(b.id)).forEach(b=>tryIt({soBills:[...(st.soBills||[]), b.id]}, {key:"bill:"+b.id, title:b.name, sub:b.kind==="member"?"Membership":b.kind==="phone"?"Phone plan":"Internet or TV", act:"sobill", v:b.id}));
+  SO_CARDS.filter(c=>!(st.soCards||[]).includes(c.id)).forEach(c=>tryIt({soCards:[...(st.soCards||[]), c.id]}, {key:"card:"+c.id, title:c.name, sub:`Up to ${money0(c.cap)}/mo back. Pay the service directly`, act:"socard", v:c.id}));
+  return out.sort((a,b)=>b.save-a.save);
+}
+
+/* ---------- tiles and labels ---------- */
+const soTile = (ids, size) => {
+  const parts = ids.map(soSvc).filter(Boolean);
+  if (parts.length===1) return `<span class="sotile" style="--sz:${size||36}px">${logo(parts[0])}</span>`;
+  return `<span class="sobund n${Math.min(parts.length,3)}" style="--sz:${size||36}px" aria-hidden="true">${parts.slice(0,3).map(s=>`<i style="background:${s.color}">${esc(initials(s.name.replace(/\s*\(.*\)$/,"")))}</i>`).join("")}</span>`;
+};
+function soOfferLabel(o){
+  if (o.kind==="bundle") return {name:o.name, tag:"Bundle"};
+  if (o.kind==="perk") return {name:o.name, tag:`With ${o.bill.name}`};
+  if (o.kind==="yearly") return {name:o.name, tag:`Yearly ${money0(o.year)}`};
+  if (o.kind==="disc") return {name:o.name, tag:`${SO_WHO[o.who]} price`};
+  return {name:o.name, tag:""};
+}
+function soAction(o){
+  if (o.kind==="bundle") return {text:`Get the ${o.name} bundle`, verb:"Switch"};
+  if (o.kind==="perk") return {text:`${o.name} with ${o.bill.name}`, verb:o.price>0 ? "Add" : "Claim"};
+  if (o.kind==="yearly") return {text:`Pay ${o.name} yearly`, verb:"Switch"};
+  if (o.kind==="disc") return {text:`${o.name} ${SO_WHO[o.who].toLowerCase()} price`, verb:"Claim"};
+  return null;
+}
+
+/* ---------- first screen: the big switch and a colorful hero ---------- */
+const SO_EXAMPLE = ["hulu","disney","hbomax","appletv","peacock"];
+function modeSwitch(){
+  const svc = S.mode==="svc";
+  return `<div class="mswitch ${svc?"r":""}" role="radiogroup" aria-label="What should we save you money on?">
+    <span class="mthumb" aria-hidden="true"></span>
+    <button role="radio" aria-checked="${!svc}" class="${svc?"":"on"}" data-somode="shows">${qIcon("tv","msico")}My shows</button>
+    <button role="radio" aria-checked="${svc}" class="${svc?"on":""}" data-somode="svc"><svg class="msico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>My services</button>
+  </div>`;
+}
+function showsHero(){
+  const strip = WELCOME_POSTERS.slice(0,5).map(x=>`<span class="hstripi">${welPosterImg(x)}</span>`).join("");
+  const now = new Date(), mons = [0,1,2,3,4,5].map(i=>new Date(now.getFullYear(), now.getMonth()+i, 1).toLocaleDateString("en-US",{month:"short"}));
+  return `<div class="mhero mshows">
+    <p class="mkick">Pick what you love</p><h1>Only pay when<br>your shows are on</h1>
+    <div class="hstrip" aria-hidden="true">${strip}</div>
+    <div class="hcal" aria-hidden="true">${mons.map((m,i)=>`<span class="${[0,1,3].includes(i)?"on":""}">${m}</span>`).join("")}</div>
+    <p class="msub">Sign up for a month when your show is on. Pay $0 the other months. We tell you when to cancel.</p>
+  </div>`;
+}
+function svcHero(){
+  const r = soSolve({...S, soSvcs:SO_EXAMPLE, ads:"ads", soBills:[], soWho:null, soYear:null, soCards:[]});
+  const logos = SO_EXAMPLE.map((id,i)=>`<span class="hfly" style="--i:${i}">${logo(soSvc(id))}</span>`).join("");
+  const rows = r.chosen.map(o=>`<div class="hbrow">${soTile(o.parts, 30)}<span>${esc(o.name)}</span><b class="num">${money(o.price)}</b></div>`).join("");
+  return `<div class="mhero msvc">
+    <p class="mkick">Keep every service</p><h1>Same services.<br>Way less.</h1>
+    <div class="hflyrow" aria-hidden="true">${logos}</div>
+    <div class="hprice"><s class="num">${money(r.before)}</s>${qIcon("swap","harr")}<b class="num">${money(r.total)}</b><span>/mo</span></div>
+    <div class="hbund">${rows}</div>
+    <p class="msub">Example: 5 services bought one by one, then the same 5 in bundles. We also check your phone, internet and card perks.</p>
+  </div>`;
+}
+function welPosterImg(x){ return `<img src="${WEL_IMG(x.path)}" alt="" loading="eager" onerror="this.parentNode.classList.add('noimg')"><span class="wfall">${esc(x.t.title)}</span>`; }
+function viewWelcomeSvc(){
+  return `<section class="welso fade">${modeSwitch()}${svcHero()}</section>
+  <div class="wcta"><button class="btn primary big" data-act="start" id="welgo">${(S.soSvcs||[]).length ? "Continue" : "Find my cheapest way"}</button>
+    <ol class="wsteps small" aria-label="The steps"><li class="on">Services</li><li>A few questions</li><li>Your price</li></ol>
+    <p class="small muted">Free. No account needed. Already have one? <button class="linkish" data-act="signin">Sign in</button></p></div>
+  <p class="muted small wfine">Prototype. Prices are US list prices as of ${SO_AS_OF}. Always confirm on the provider's site before you switch.</p>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-somode]"); if (!b) return;
+  if (S.mode === b.dataset.somode) return;
+  S.mode = b.dataset.somode; S.step = -1; save(); render(); window.scrollTo({top:0});
+});
+
+/* ---------- step 1: pick services ---------- */
+function viewSvcPick(){
+  const U = S.soSvcs||[], tile = id => { const s = soSvc(id); if (!s) return ""; const on = U.includes(id), p = soList(s);
+    return `<button class="qtile sopt ${on?"on":""}" data-sosvc="${id}" aria-pressed="${on}">${logo(s)}<b>${esc(SVC_SHORT[id]||s.name.replace(/ Premium$/,""))}</b><small class="mono">${p!=null?money(p):""}</small>${on?`<i class="qck" aria-hidden="true">✓</i>`:""}</button>`; };
+  const r = soSolve(S);
+  return `<section class="sopick fade">
+    <p class="qstepn">Your services</p>
+    <h1 class="qtitle">Which services do you want?</h1>
+    <p class="qwhy">Tap the ones you pay for now, or want to. Prices ${soNoAds()?"without":"with"} ads.</p>
+    <div class="qgrid sogrid">${SO_PICK.map(tile).join("")}</div>
+    <p class="sohead">Music <span class="muted small">Some bundles include it</span></p>
+    <div class="qgrid sogrid">${SO_MUSIC.map(tile).join("")}</div>
+  </section>
+  <div class="wcta socta"><div class="sosum"><span class="muted">${U.length ? `${U.length} service${U.length>1?"s":""}, paid one by one` : "Nothing picked yet"}</span>${U.length?`<b class="num">${money(r.before)}<small>/mo</small></b>`:""}</div>
+    <div class="qbtns"><button class="btn ghost" data-go="-1">Back</button><button class="btn primary" data-go="2" ${U.length?"":"disabled"}>Next</button></div></div>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-sosvc]"); if (!b) return;
+  S.soSvcs = toggleIn(S.soSvcs||[], b.dataset.sosvc); S.soDone = []; save(); keepScrollRender();
+});
+
+/* ---------- step 2: the questions, one per screen (same flow as onboarding) ---------- */
+function soQList(){ return ["soads","sobills","sowho","soyear"]; }
+function soQuestion(k){
+  const qa = S.qa||{}, pillG = t => `<span class="qpill g">${t}</span>`, pillY = t => `<span class="qpill y">${t}</span>`;
+  if (k==="soads"){
+    const a = soSolve({...S, ads:"ads"}).net, b = soSolve({...S, ads:"noads"}).net, extra = b - a, cur = qa.soads ? S.ads : null;
+    return {ic:"ads", q:"Okay with ads?", why:"Ad plans cost the least, and most phone and store perks only include the ad plan.",
+      body:`<div class="qopts">
+        ${qOpt(`data-soans="ads" data-v="ads"`, "check", "Ads are fine", "Short breaks, lowest price", pillG("Lowest price"), cur==="ads")}
+        ${qOpt(`data-soans="ads" data-v="noads"`, "noads", "No ads", "Ad-free plans", extra>=0.5 ? pillY(`+${money0(extra)}/mo`) : "", cur==="noads")}</div>`};
+  }
+  if (k==="sobills"){
+    const has = S.soBills||[], kinds = [["phone","Phone plan"],["home","Internet or TV"],["member","Memberships"]];
+    return {ic:"perk", q:"Do any of your bills include streaming?", why:"Phone plans, internet and memberships often come with a service. Tap all you have.",
+      body:kinds.map(([k,label])=>`<p class="sokind">${label}</p><div class="qgrid sobill">${SO_BILLS.filter(b=>b.kind===k).map(b=>{ const on = has.includes(b.id);
+        return `<button class="qtile ${on?"on":""}" data-sobill="${b.id}" aria-pressed="${on}"><b>${esc(b.name)}</b>${on?`<i class="qck" aria-hidden="true">✓</i>`:""}</button>`; }).join("")}</div>`).join(""),
+      foot:`<div class="qbtns"><button class="btn ghost" data-sobilldone="none">None of these</button><button class="btn primary" data-sobilldone="done" ${has.length?"":"disabled"}>Done${has.length?` · ${has.length} picked`:""}</button></div>`};
+  }
+  if (k==="sowho"){
+    const cur = qa.sowho ? (S.soWho||"none") : null, sv = w => { const s = soSolve({...S, soWho:null}).net - soSolve({...S, soWho:w}).net; return s>=0.5 ? pillG(`Saves ${money0(s)}/mo`) : ""; };
+    return {ic:"card", q:"Do any of these fit you?", why:"Students, military and teachers get real discounts. You'll verify with the service.",
+      body:`<div class="qopts">
+        ${qOpt(`data-soans="who" data-v="student"`, "check", "Student", "College or grad school", sv("student"), cur==="student")}
+        ${qOpt(`data-soans="who" data-v="military"`, "check", "Military or veteran", "", sv("military"), cur==="military")}
+        ${qOpt(`data-soans="who" data-v="teacher"`, "check", "Teacher", "", sv("teacher"), cur==="teacher")}
+        ${qOpt(`data-soans="who" data-v="none"`, "x", "None of these", "", "", cur==="none")}</div>`};
+  }
+  if (k==="soyear"){
+    const s = soSolve({...S, soYear:false}).net - soSolve({...S, soYear:true}).net, cur = qa.soyear ? (S.soYear?"yes":"no") : null;
+    return {ic:"cal", q:"Okay paying for a year up front?", why:"Some services give you about 2 months free when you pay for the year. Only worth it for ones you keep all year.",
+      body:`<div class="qopts">
+        ${qOpt(`data-soans="year" data-v="yes"`, "check", "Yes, if it's cheaper", "We'll only use it where it saves", s>=0.5 ? pillG(`Saves ${money0(s*12)}/yr`) : "", cur==="yes")}
+        ${qOpt(`data-soans="year" data-v="no"`, "x", "Monthly only", "", "", cur==="no")}</div>`,
+      foot:"Last one. Your price is next."};
+  }
+  return null;
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-soans],[data-sobilldone],.qscreen [data-sobill]"); if (!t) return;
+  const qa = {...(S.qa||{})};
+  if (t.dataset.sobill){ S.soBills = toggleIn(S.soBills||[], t.dataset.sobill); save(); render(); return; }
+  if (t.dataset.sobilldone){ if (t.dataset.sobilldone==="none") S.soBills = []; qa.sobills = true; S.qa = qa; save(); qGo(1); return; }
+  const k = t.dataset.soans, v = t.dataset.v;
+  if (k==="ads"){ S.ads = v; qa.soads = true; }
+  if (k==="who"){ S.soWho = v==="none" ? null : v; qa.sowho = true; }
+  if (k==="year"){ S.soYear = v==="yes"; qa.soyear = true; }
+  S.qa = qa; S.soDone = [];
+  t.classList.add("on"); t.parentElement && t.parentElement.querySelectorAll(".qopt").forEach(o=>{ if (o!==t) o.classList.remove("on"); });
+  save(); setTimeout(()=>qGo(1), 180);
+});
+
+/* ---------- step 3: results (R1, before and after) ---------- */
+let soMoreOpen = false;
+function soResultsHTML(home){
+  const r = soSolve(S), U = r.U;
+  if (!U.length) return `<div class="empty">Pick at least one service.<br><br><button class="btn primary" data-go="0">Pick services</button></div>`;
+  const save = r.before - r.net, done = S.soDone||[];
+  const nowRows = U.map(id=>{ const s = soSvc(id); return `<div class="sonr">${miniLogo(s)}<span class="num">${money(soList(s)??s.ads)}</span></div>`; }).join("");
+  const aftRows = r.chosen.map(o=>{ const l = soOfferLabel(o);
+    return `<div class="soar">${soTile(o.parts, 32)}<span class="soan"><b>${esc(l.name)}</b>${l.tag?`<small>${esc(l.tag)}</small>`:""}</span><span class="num">${o.price>0.004 ? money(o.price) : "$0"}</span></div>`; }).join("")
+    + r.credits.map(c=>`<div class="soar cred"><span class="socr">${qIcon("card")}</span><span class="soan"><b>${esc(c.card.name)}</b><small>Card credit</small></span><span class="num">−${money(c.back)}</span></div>`).join("");
+  const acts = r.chosen.map(o=>({o, a:soAction(o)})).filter(x=>x.a);
+  const todo = acts.map(({o,a})=>{ const k = o.id, isDone = done.includes(k);
+    return `<li class="tdq ${isDone?"sodone":""}">${soTile(o.parts, 30)}<span class="tdqn"><b>${esc(a.text)}</b></span><span class="tdact add">${a.verb}</span><button class="tdcirc ${isDone?"ticked":""}" data-sodone="${esc(k)}" aria-pressed="${isDone}" aria-label="${esc(a.text)}: ${isDone?"done":"mark done"}"></button></li>`; }).join("");
+  const left = acts.filter(x=>!done.includes(x.o.id)).length;
+  const more = soMore(S, r), mshow = more.slice(0,6);
+  const moreList = mshow.map(m=>`<li class="somore">${m.title ? `<span class="soan"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span>` : ""}<span class="sosv">−${money(m.save)}/mo</span>
+      <button class="btn small sohave" data-somore="${m.act}" data-v="${esc(m.v||"")}">${m.act==="soyear"?"Use yearly":m.act==="sowho"?"That's me":"I have it"}</button></li>`).join("");
+  return `<section class="sores ${home?"":"fade"}">
+    <div class="sohero">
+      <p class="mkick">${U.length} service${U.length>1?"s":""}, the cheapest way</p>
+      <div class="sobig"><b class="num">${money(r.net)}</b><span>/mo</span></div>
+      ${save>0.49 ? `<span class="sogold">${money0(save*12)} back a year</span>` : `<span class="sook">${qIcon("check")}Already the lowest price</span>`}
+    </div>
+    <div class="soba">
+      <div class="socol now"><p class="sock">Now</p>${nowRows}<p class="soct"><s class="num">${money(r.before)}</s></p></div>
+      <div class="somid" aria-hidden="true">${qIcon("swap")}</div>
+      <div class="socol aft"><p class="sock">Cheapest</p>${aftRows}<p class="soct"><b class="num">${money(r.net)}</b></p></div>
+    </div>
+    ${acts.length ? `<div class="card todo sotodo"><div class="tdhead"><h2>Do this</h2><span class="tdbadge">${left ? `${left} to do` : "✓ Done"}</span></div><ul class="tdqs">${todo}</ul>
+      <p class="small muted sonote">Start the new plan first, then cancel the ones it replaces so you're never without a show.</p></div>`
+      : `<div class="card sotodo"><p class="small muted" style="margin:0">Nothing to change. Paying for each one on its own is already the lowest price.</p></div>`}
+    ${mshow.length ? `<details class="somores" ${soMoreOpen?"open":""}><summary><span>Could be even less</span><span class="socnt">${mshow.length} more deal${mshow.length>1?"s":""} ›</span></summary><ul>${moreList}</ul></details>` : ""}
+    <div class="sobtns">
+      ${home ? "" : `<button class="btn primary" data-go="5">${ME ? "Save" : "Save and get reminders"}</button>`}
+      <button class="btn" data-soedit>${qIcon("swap","sobi")}Change my services</button>
+      <button class="btn" data-somode="shows">${qIcon("tv","sobi")}Even cheaper: pick your shows</button>
+    </div>
+    <p class="note">US list prices as of ${SO_AS_OF}, before tax. Bill perks depend on your exact plan. Check each provider before you switch.</p>
+  </section>`;
+}
+function viewSvcResults(){ return soResultsHTML(false); }
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-sodone],[data-somore],[data-soedit],.somores summary"); if (!t) return;
+  if (t.matches(".somores summary")){ setTimeout(()=>{ soMoreOpen = !!(t.parentElement && t.parentElement.open); }, 0); return; }
+  if (t.hasAttribute("data-soedit")){ if (ME && S.onboarded){ S.onboarded = false; } S.step = 0; save(); render(); window.scrollTo({top:0}); return; }
+  if (t.dataset.sodone){ S.soDone = toggleIn(S.soDone||[], t.dataset.sodone); save(); keepScrollRender(); return; }
+  const a = t.dataset.somore, v = t.dataset.v;
+  if (a==="soyear") S.soYear = true;
+  if (a==="sowho") S.soWho = v;
+  if (a==="sobill") S.soBills = [...new Set([...(S.soBills||[]), v])];
+  if (a==="socard") S.soCards = [...new Set([...(S.soCards||[]), v])];
+  S.soDone = []; save(); keepScrollRender();
+});
+/* signed-in Home in Service only mode: the same result, plus a hello */
+function viewSvcHome(){
+  return `<section class="dhello fade"><h1>Hi, ${esc(firstName())}</h1><p class="muted">Your services, the cheapest way</p></section>${soResultsHTML(true)}`;
+}
+
 function viewWelcome(){
+  if (S.mode==="svc") return viewWelcomeSvc();
   const wall = WELCOME_POSTERS.map(x=>welPoster(x,false)).join("");
   const half = Math.ceil(WELCOME_POSTERS.length/2);   // each poster appears in one row only
   const rowA = WELCOME_POSTERS.slice(0,half).map(x=>welPoster(x,false)).join(""), rowB = WELCOME_POSTERS.slice(half).map(x=>welPoster(x,false)).join("");
@@ -5066,14 +5480,7 @@ function viewWelcome(){
   const {main} = simplePlan(P.needs, P.svcs);
   const all = main.cost*12, keep = all-rot.total, names = ex.titles.map(id=>TITLES.find(t=>t.id===id)).filter(Boolean).map(t=>t.title).join(" & ");
   const cont = !ME && hasAnything() && !S.titles.every(id=>WELCOME_POSTERS.some(x=>x.id===id));
-  return `<section class="wel fade">
-    <div class="wwall" aria-hidden="true"><div class="wrowm wideonly"><div class="wtrack">${wall}${wall}</div></div><div class="wrowm"><div class="wtrack">${rowA}${rowA}${rowA}</div></div><div class="wrowm rev"><div class="wtrack">${rowB}${rowB}${rowB}</div></div></div>
-    <div class="whead">
-      <p class="label">Netflix, Hulu, HBO Max, sports and more</p>
-      <h1>Watch what you love. <span>Pay way less.</span></h1>
-      <p class="lede">Tell us your shows and teams. We work out which streaming services to pay for each month, and remind you when to cancel.</p>
-    </div>
-  </section>
+  return `<section class="welso fade">${modeSwitch()}${showsHero()}</section>
   <section class="wstart" aria-labelledby="wsh">
     <div class="wsth"><span class="wstep">1</span><div><h2 id="wsh">Start here: tap what you watch</h2><p class="small muted">Just a few to get going. Next you'll add the rest of your shows, then your teams, then a little about you.</p></div></div>
     <div class="wgrid">${picks}</div>
@@ -5368,6 +5775,7 @@ function render(){
   captureRails();
   if (AUTH && !ME) app.innerHTML = viewAuth();
   else if (shell) app.innerHTML = viewShell();
+  else if (S.mode==="svc") app.innerHTML = S.step<0?viewWelcome(): S.step===0?viewSvcPick(): S.step===2?viewQuestions(): viewSvcResults();
   else app.innerHTML = S.step<0?viewWelcome(): S.step===0?viewTitles(): S.step===1?viewSports(): S.step===2?viewQuestions(): S.step===3?viewReveal(): viewResults();
   if (S.step===0 && !AUTH && (!shell || S.view==="shows")) rerenderTitleGrid();
   restoreRails(); refreshTeamSheet();
@@ -6531,6 +6939,7 @@ function homeGameRow(P){
     ${teamMark(next.tm)}<span class="hrowtxt"><b>${esc(next.match)}</b><span class="muted">${esc(day[0].toUpperCase()+day.slice(1))}${esc(time)}</span></span>${svc}<span class="hrowarr" aria-hidden="true">›</span></button>`;}).join("") + extra;
 }
 function viewDashboard(){
+  if (S.mode==="svc") return viewSvcHome();
   const P = curPlan();
   const hasPicks = S.titles.length || S.leagues.length;
   const now = new Date(), monthName = now.toLocaleDateString("en-US",{month:"long"});
@@ -7563,7 +7972,8 @@ function openSaveSheet(){
   const rem = buildReminders(S.chosen==="simple"?"simple":"rotate", P.rot, P.needs, P.svcs);
   const today = todayLocal(), up = rem.find(r=>r.date>today && r.svc);
   const nowSubs = rem.filter(r=>r.type==="sub" && r.svc && +r.date<=+today).map(r=>r.svc.name.replace(/ \(with ads\)$/,""));
-  const nextLine = nowSubs.length ? `Today: sign up for ${nowSubs.length<=2 ? nowSubs.join(" and ") : `${nowSubs.slice(0,2).join(", ")} and ${nowSubs.length-2} more`}. We'll remind you before every date after that` : up ? `Next reminder: ${up.type==="sub"?"subscribe to":"cancel"} ${up.svc.name.replace(/ \(with ads\)$/,"")} ${up.type==="sub"?"on":"by"} ${niceDay(isoLocal(up.date))}` : "A reminder before every date";
+  let nextLine = nowSubs.length ? `Today: sign up for ${nowSubs.length<=2 ? nowSubs.join(" and ") : `${nowSubs.slice(0,2).join(", ")} and ${nowSubs.length-2} more`}. We'll remind you before every date after that` : up ? `Next reminder: ${up.type==="sub"?"subscribe to":"cancel"} ${up.svc.name.replace(/ \(with ads\)$/,"")} ${up.type==="sub"?"on":"by"} ${niceDay(isoLocal(up.date))}` : "A reminder before every date";
+  if (S.mode==="svc"){ const r = soSolve(S); nextLine = `Your ${r.U.length} services for ${money(r.net)} a month, with a checklist to switch`; }   // v85
   showModal(`<div class="mbody savesheet">
     <button class="iconbtn sheetx" data-act="closemodal" aria-label="Close">✕</button>
     <div><h2 style="font-size:1.4rem;padding-right:40px">Save your plan</h2>
