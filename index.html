@@ -1471,7 +1471,7 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .mcombo .cbtag{font-size:.64rem;padding:2px 7px}
 .mcombo .cbsave{margin-left:0;font-size:.72rem}
 .cbpicks{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
-.cbpicksbig b{color:var(--accent)}
+.cbpicksbig b{color:var(--accent-ink)}
 .mchip{font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-left:6px;vertical-align:middle;white-space:nowrap}
 .rvcard.iscombo{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
 .rvcard .cbtag{margin-left:6px;vertical-align:middle;font-size:.62rem;padding:2px 7px}
@@ -2030,6 +2030,7 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .sotease{margin-top:10px!important;padding:10px 14px!important}
 .someter{margin-bottom:0}
 .soallset{margin:0;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--accent)}.soallset .sobi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.exnote{margin:12px 0 0}
 </style>
 
 <div class="top">
@@ -2487,7 +2488,7 @@ function buildNeeds(S){
            the visiting team's conference network: an AFC team's games are mostly on CBS, an NFC team's on FOX.
            Plan only on your team's network; the few on the other one are extras shown on the game row. */
         const nets = new Set(mine.filter(t=>isInMarket(t,S)).map(t=>NFL_AFC.includes(t.code) ? "cbs" : "fox"));
-        lg.needs.filter(n=>nets.has(n.id)).forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday games`, mteam: mine.length===1 ? mine[0].id : null}));
+        lg.needs.filter(n=>nets.has(n.id)).forEach(n=>needs.push({key:`lg:${lid}:${n.id}`, group:"lg:"+lid, groupLabel:lg.name, label:n.label.replace("Sunday games","Sunday afternoon games"), tokens:n.tokens, months:[9,10,11,12,1], kind:"sport", mlabel:`${mine.map(shortTeam).join(" & ")} Sunday afternoon games`, mteam: mine.length===1 ? mine[0].id : null}));
       }
       needs.push(...teamGameNeeds(lid, mine, S));
     } else if ((!mine.length || TRACK_LEAGUES.includes(lid)) && leagueMainNeed(lg)){
@@ -3364,7 +3365,7 @@ function exampleReceipt(){
   const {main} = simplePlan(P.needs, P.svcs);
   const n = main.chosen.filter(s=>s.price>0).length, names = ex.titles.map(id=>TITLES.find(t=>t.id===id)).filter(Boolean).map(t=>t.title).join(" & ");
   return `<div class="receipt" aria-label="Example result">
-    <span class="label" style="font-family:var(--f-body)">Example: a Bears fan in Chicago who watches ${esc(names)}</span>
+    <span class="label" style="font-family:var(--f-body)">Example: ${EXAMPLE.who.charAt(0).toLowerCase()+EXAMPLE.who.slice(1)} who watches ${esc(names)}</span>
     <div class="ln"><span>Keep all ${n} services</span><span>${money(main.cost)}/mo</span></div>
     <div class="ln muted"><span>All year</span><span>${money0(main.cost*12)}</span></div>
     <div class="ln tot"><span>Rotate by season</span><span>${money0(rot.total)}</span></div>
@@ -4387,7 +4388,7 @@ function combosCard(P){
   const C = combosFor(P); if (!C.list.length) return "";
   const rows = C.list.map((c,k)=>{ const id = c.i+"|"+baseId(c.svc), open = openCombos.has(id);
     return `<li class="ppcb ${open?"open":""}"><button class="ppcbrow" data-cbopen="${esc(id)}" aria-expanded="${open}">${logo(c.svc)}<span class="ppcbt"><b>${c.picks.length} picks</b> · ${esc(monthLong(c.m))}</span><span class="tchev" aria-hidden="true"></span></button>
-      ${open ? `<div class="ppcbbody">${comboPosters(c)}<p class="small">${esc(c.picks.map(x=>x.label).join(", "))}</p><p class="small muted">One ${svcLabel(c.svc)} month at ${money(c.price)} covers all ${c.picks.length}.</p></div>` : ""}</li>`; }).join("");
+      ${open ? `<div class="ppcbbody">${comboPosters(c)}<p class="small">${esc(c.picks.map(x=>x.label).join(", "))}</p><p class="small muted">One ${svcLabel(c.svc)} month at ${money(c.price)} covers ${c.picks.length===2?"both":"all "+c.picks.length}.</p></div>` : ""}</li>`; }).join("");
   return `<section class="card ppcombos">
     <div class="tdhead"><h2>Combos</h2><span class="cbsave cbpicks">${C.picks} picks</span></div>
     <ul class="ppcbs">${rows}</ul>
@@ -4723,7 +4724,7 @@ function viewResults(){
     <div class="total">
       <div><div class="big mono">${money0(rot.total)}<small> total</small></div>
       <p class="muted">${money(p0.total)} this month · ${money(peak.total)} in your most expensive month (${MONTH_NAMES[peak.m-1]}) · about ${money0(rot.total/12)} a month on average${unavailable}</p>${ownedLine(rot.total)}</div>
-      ${savings>1?`<div class="savebox">Rotating saves you<b class="mono">${money0(savings)}/yr</b><span class="small">${paid.length===1 ? "Keeping that service" : `Keeping all ${paid.length} services`} every month would be ${money(main.cost)}/mo</span></div>`:""}
+      ${savings>1?`<div class="savebox">Rotating saves you<b class="mono">${money0(savings)}/yr</b><span class="small">${paid.length===1 ? "Keeping that service" : (paid.length===2 ? "Keeping both services" : `Keeping all ${paid.length} services`)} every month would be ${money(main.cost)}/mo</span></div>`:""}
     </div>`
     : `<p class="label">Your plan · keep everything all year</p>
     <div class="total">
@@ -5532,7 +5533,7 @@ function viewWelcome(){
     <p class="small muted">Free. No account needed. Already have one? <button class="linkish" data-act="signin">Sign in</button></p></div>
   <section class="wsave" aria-label="Example savings">
     <p class="label">What a real plan looks like</p>
-    <p class="wsaveh">A Bears fan in Chicago who watches ${esc(names)} keeps <b>${money0(keep)}</b> a year.</p>
+    <p class="wsaveh">${EXAMPLE.who} who watches ${esc(names)} keeps <b>${money0(keep)}</b> a year.</p>
     <div class="wbars">
       <div class="wbar"><span>Pay for everything all year</span><i style="--w:100%"></i><b class="mono">${money0(all)}</b></div>
       <div class="wbar win"><span>Media Math plan: pay only when you watch</span><i style="--w:${Math.max(6,Math.round(rot.total/all*100))}%"></i><b class="mono">${money0(rot.total)}</b></div>
@@ -7943,7 +7944,7 @@ function monthActions(P){
     const cancel = rem.find(r=>r.type==="cancel" && r.svc && baseId(r.svc)===id && (!sub || r.date>=sub.date));
     const drivers = p0.active.filter(n=>n.tokens.some(t=>s.tokens.includes(t)));
     const sportLabel = n => {
-      if (n.mlabel) return `${n.mlabel} on ${n.key.split(":")[2].toUpperCase()}`;           // e.g. "Bears Sunday games on CBS"
+      if (n.mlabel) return `${n.mlabel} on ${n.key.split(":")[2].toUpperCase()}`;           // e.g. "Broncos Sunday afternoon games on CBS"
       if (n.game) return `${n.game.match} (${n.game.day})`;
       if (n.team) return `${shortTeam(teamById(n.team))} ${n.local?"local ":""}games`;
       return `${n.groupLabel}: ${n.label}`;
@@ -7985,7 +7986,7 @@ function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its 
   const H = preview ? "h3" : "h2";
   const head = rotate
     ? `<div class="rvhead"><b class="rvbig num">${money0(rot.total)}</b><span class="rvunit">total for the next 12 months</span></div>
-       <p class="rvsub">${save>1 ? `That's about <b>${money0(rot.total/12)} a month</b> on average. ${paidCount===1 ? "Keeping that service" : `Keeping all ${svcWord(paidCount)}`} every month would cost <b>${money0(year)}</b> a year.` : paidCount===0 ? `Everything you picked is on services you already pay for.` : `Rotating doesn't save anything here, so you keep the same ${paidCount===1 ? "service" : svcWord(paidCount)} all year.`}</p>
+       <p class="rvsub">${save>1 ? `That's about <b>${money0(rot.total/12)} a month</b> on average. ${paidCount===1 ? "Keeping that service" : (paidCount===2 ? "Keeping both services" : `Keeping all ${svcWord(paidCount)}`)} every month would cost <b>${money0(year)}</b> a year.` : paidCount===0 ? `Everything you picked is on services you already pay for.` : `Rotating doesn't save anything here, so you keep the same ${paidCount===1 ? "service" : svcWord(paidCount)} all year.`}</p>
        ${save>1 ? `<span class="rvsave">You keep ${money0(save)} a year</span>` : ""}${ownedLine(rot.total)}`
     : `<div class="rvhead"><b class="rvbig num">${money(main.cost)}</b><span class="rvunit">every month</span></div>
        <p class="rvsub">${paidCount ? svcWord(paidCount) : "Nothing new to pay for"} all year, <b>${money0(year)}</b> in total. Simple, but you pay in months you don't watch anything on them.</p>`;
@@ -8075,7 +8076,7 @@ function comboCard(c, opts={}){
   return `<div class="combo" style="--cc:${c.svc.color}">
     <div class="cbtop"><span class="cbtag">★ Combo</span><span class="cbwhen">${esc(opts.when || monthLong(c.m))}</span></div>
     <div class="cbmain">${comboPosters(c)}<div class="cbtxt"><b>${c.picks.length} picks, one ${esc(svcName_)} month</b><span>${esc(comboNames(c, 4))}</span></div></div>
-    <div class="cbfoot">${miniLogo(c.svc)}<span><b class="mono">${money(c.price)}</b> covers all ${c.picks.length}</span><span class="cbsave cbpicks">${c.picks.length} picks</span></div>
+    <div class="cbfoot">${miniLogo(c.svc)}<span><b class="mono">${money(c.price)}</b> covers ${c.picks.length===2?"both":"all "+c.picks.length}</span><span class="cbsave cbpicks">${c.picks.length} picks</span></div>
   </div>`;
 }
 function comboSection(P, preview){
@@ -8098,7 +8099,7 @@ function monthBars(rot){
 }
 
 /* ---------- Example plan: a quick, read-only look. No account, nothing saved. ---------- */
-const EXAMPLE = {titles:["t57","t12"], leagues:["nfl"], teams:["nfl:CHI"], zip:"60614"};
+const EXAMPLE = {titles:["t57","t12"], leagues:["f1"], teams:[], zip:"", who:"An F1 fan"};   // v89 (Chris): no NFL; F1 is all on one service (Apple TV)
 /* the example's plan, worked out exactly like a real one (the planner reads a few settings from S, so borrow it for a moment) */
 function examplePlan(){
   const keep = S; S = {...DEFAULT(), ...EXAMPLE};
@@ -8112,7 +8113,7 @@ function openExample(){
     html = `<div class="mbody pvsheet">
       <button class="iconbtn sheetx" data-act="closemodal" aria-label="Close preview">✕</button>
       <p class="label">Example plan</p>
-      <h2 style="font-size:1.25rem;padding-right:40px">A Bears fan in Chicago who watches ${esc(names.join(" and "))}</h2>
+      <h2 style="font-size:1.25rem;padding-right:40px">${EXAMPLE.who} who watches ${esc(names.join(" and "))}</h2>
       ${revealHTML(P, true, true)}
     </div>
     <div class="dfoot"><button class="btn ghost" data-act="closemodal">Close</button><button class="btn primary" data-act="start">Build my own plan</button></div>`;
