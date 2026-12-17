@@ -2031,6 +2031,10 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .someter{margin-bottom:0}
 .soallset{margin:0;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--accent)}.soallset .sobi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .exnote{margin:12px 0 0}
+.rsbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px 8px 8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;font-size:.88rem;color:var(--muted);font-weight:600}
+.rsbar .btn,.devcard~.card .btn[data-act=reset]{display:inline-flex;align-items:center;gap:6px;width:auto;white-space:nowrap;flex:none}
+.rsbar .sobi,[data-act=reset] .sobi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rssheet .rsgo{background:var(--warn);border-color:var(--warn);color:#2a0d07}
 </style>
 
 <div class="top">
@@ -3336,6 +3340,15 @@ function renderSteps(){
     <div class="pbar" role="progressbar" aria-label="Setup progress" aria-valuenow="${S.step+1}" aria-valuemin="0" aria-valuemax="3">${STEPS.map((n,i)=>`<button class="${i<=S.step?"on":""}" data-go="${i}" ${i>S.step?"disabled":""} aria-label="${esc(n)}"></button>`).join("")}</div></div>`;
 }
 function hasAnything(){ return S.titles.length || S.leagues.length; }
+/* v90 (Chris): a full restart. Anything the guest has picked or answered, in either mode */
+function hasChoices(){ return !!(S.titles.length || S.leagues.length || (S.teams||[]).length || (S.soSvcs||[]).length || (S.soBills||[]).length || S.zip || Object.keys(S.qa||{}).length); }
+const restartBar = () => !ME && hasChoices() ? `<div class="rsbar"><span>Your picks are saved.</span><button class="btn small" data-act="restart">${qIcon("restart","sobi")}Start over</button></div>` : "";
+function askRestart(){
+  showModal(`<div class="mbody rssheet"><h2 style="font-size:1.35rem">Start over?</h2>
+    <p class="muted">This clears everything you picked: shows, movies, teams, services and your answers.${ME ? " Your account stays." : ""}</p>
+    <div class="dfoot"><button class="btn ghost" data-act="closemodal" data-focus>Keep my picks</button><button class="btn primary rsgo" data-act="restartgo">Start over</button></div></div>`);
+}
+function doRestart(){ S = {...DEFAULT(), step:-1}; save(); closeModal(); render(); window.scrollTo({top:0}); toast("All cleared. Fresh start."); }
 
 /* ---------- Footer ---------- */
 function renderFooter(){
@@ -4029,6 +4042,7 @@ function viewSetup(){
    Settings keeps the list form (viewSetup).
    ============================================================ */
 const QI = {
+  restart:`<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>`,
   bell:`<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>`,
   help:`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/>`,
   pin:`<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>`,
@@ -5379,7 +5393,7 @@ function svcHero(){
 }
 function welPosterImg(x){ return `<img src="${WEL_IMG(x.path)}" alt="" loading="eager" onerror="this.parentNode.classList.add('noimg')"><span class="wfall">${esc(x.t.title)}</span>`; }
 function viewWelcomeSvc(){
-  return `<section class="welso fade">${modeSwitch()}${svcHero()}</section>
+  return `${restartBar()}<section class="welso fade">${modeSwitch()}${svcHero()}</section>
   <div class="wcta"><button class="btn primary big" data-act="start" id="welgo">${(S.soSvcs||[]).length ? "Continue" : "Find my cheapest way"}</button>
     <ol class="wsteps small" aria-label="The steps"><li class="on">Services</li><li>A few questions</li><li>Your price</li></ol>
     <p class="small muted">Free. No account needed. Already have one? <button class="linkish" data-act="signin">Sign in</button></p></div>
@@ -5522,7 +5536,7 @@ function viewWelcome(){
   const {main} = simplePlan(P.needs, P.svcs);
   const all = main.cost*12, keep = all-rot.total, names = ex.titles.map(id=>TITLES.find(t=>t.id===id)).filter(Boolean).map(t=>t.title).join(" & ");
   const cont = !ME && hasAnything() && !S.titles.every(id=>WELCOME_POSTERS.some(x=>x.id===id));
-  return `<section class="welso fade">${modeSwitch()}${showsHero()}</section>
+  return `${restartBar()}<section class="welso fade">${modeSwitch()}${showsHero()}</section>
   <section class="wstart" aria-labelledby="wsh">
     <div class="wsth"><span class="wstep">1</span><div><h2 id="wsh">Start here: tap what you watch</h2><p class="small muted">Just a few to get going. Next you'll add the rest of your shows, then your teams, then a little about you.</p></div></div>
     <div class="wgrid">${picks}</div>
@@ -5878,7 +5892,8 @@ document.addEventListener("click", e=>{
   if (d.act==="authswitch"){ AUTH = AUTH==="signup" ? "signin" : "signup"; authMsg=""; render(); return; }
   if (d.act==="authsubmit"){ submitAuth(); return; }
   if (d.act==="signout"){ signOut(); return; }
-  if (d.act==="reset"){ const keep = {...DEFAULT(), step:0}; S = keep; save(); render(); window.scrollTo({top:0}); toast("Picks cleared. Let's start again."); return; }
+  if (d.act==="reset" || d.act==="restart"){ askRestart(); return; }
+  if (d.act==="restartgo"){ doRestart(); return; }
   // --- titles step: picking, details, browsing
   if (d.title){ set({titles:toggleIn(S.titles,d.title), custom:S.custom.filter(c=>c.id!==d.title || !S.titles.includes(d.title))}, false); keepScrollRender(); return; }
   if (d.tmdb){ toggleTmdb(d.tmdb); return; }
@@ -7132,7 +7147,7 @@ function viewSettings(){
         <button class="btn small ghost" data-act="devtoggle">${isDev() ? "Hide the key button in the top bar" : "Show the key button in the top bar"}</button></div>
       <p class="small muted">Signed out? Add <span class="mono">#dev</span> to the end of the page address to show the key button.</p>
     </div>
-    <div class="card stack"><span class="label">Start over</span><p class="small muted">Clear every show, movie and sport you've picked and go through setup again. Your account stays.</p><div><button class="btn small ghost" data-act="reset">Clear my picks</button></div></div>`;
+    <div class="card stack"><span class="label">Start over</span><p class="small muted">Clear everything you've picked (shows, movies, teams, services and answers) and set up from the start. Your account stays.</p><div><button class="btn small" data-act="reset">${qIcon("restart","sobi")}Start over</button></div></div>`;
 }
 
 /* ============================================================
