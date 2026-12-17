@@ -2035,6 +2035,28 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .rsbar .btn,.devcard~.card .btn[data-act=reset]{display:inline-flex;align-items:center;gap:6px;width:auto;white-space:nowrap;flex:none}
 .rsbar .sobi,[data-act=reset] .sobi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rssheet .rsgo{background:var(--warn);border-color:var(--warn);color:#2a0d07}
+/* v91 (Chris): the first screen fits a phone without scrolling */
+.tpill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--accent);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.tpill .sobi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#acct{display:flex;gap:6px;align-items:center}
+@media (max-width:420px){ #acct .tpill span{display:none} #acct .tpill[data-act=restart]{padding:5px 9px} }
+@media (max-width:699px){
+  .welso{margin-top:-10px}
+  .mswitch{height:50px}.mswitch .mthumb{height:38px}
+  .mhero{margin-top:10px;padding:16px 18px 14px}
+  .mhero h1{font-size:clamp(1.7rem,min(8.5vw,4.6vh),2.5rem)}
+  .mkick{margin-bottom:4px}
+  .msub{margin-top:10px;font-size:.88rem;line-height:1.4}
+  .hstrip{margin-top:clamp(8px,1.8vh,20px);gap:8px}
+  .hstripi{width:clamp(58px,10.5vh,96px)}
+  .hcal{margin-top:clamp(8px,1.8vh,22px)}.hcal span{padding:6px 0}
+  .hflyrow{margin-top:clamp(8px,1.8vh,22px)}
+  .hfly .logo{width:clamp(36px,5.6vh,46px);height:clamp(36px,5.6vh,46px)}
+  .hprice{margin-top:clamp(8px,1.6vh,20px);padding:10px 14px}.hprice b{font-size:clamp(1.8rem,4.6vh,2.5rem)}
+  .wcta{padding-top:8px;gap:4px}.wcta .wsteps{margin:0}
+  .wcta .btn.big{min-height:50px}
+}
+@media (max-width:699px) and (max-height:700px){ .msub{display:none} }
 </style>
 
 <div class="top">
@@ -5393,10 +5415,10 @@ function svcHero(){
 }
 function welPosterImg(x){ return `<img src="${WEL_IMG(x.path)}" alt="" loading="eager" onerror="this.parentNode.classList.add('noimg')"><span class="wfall">${esc(x.t.title)}</span>`; }
 function viewWelcomeSvc(){
-  return `${restartBar()}<section class="welso fade">${modeSwitch()}${svcHero()}</section>
+  return `<section class="welso fade">${modeSwitch()}${svcHero()}</section>
   <div class="wcta"><button class="btn primary big" data-act="start" id="welgo">${(S.soSvcs||[]).length ? "Continue" : "Find my cheapest way"}</button>
     <ol class="wsteps small" aria-label="The steps"><li class="on">Services</li><li>A few questions</li><li>Your price</li></ol>
-    <p class="small muted">Free. No account needed. Already have one? <button class="linkish" data-act="signin">Sign in</button></p></div>
+    <p class="small muted">Free. No account needed.</p></div>
   <p class="muted small wfine">Prototype. Prices are US list prices as of ${SO_AS_OF}. Always confirm on the provider's site before you switch.</p>`;
 }
 document.addEventListener("click", e=>{
@@ -5536,7 +5558,7 @@ function viewWelcome(){
   const {main} = simplePlan(P.needs, P.svcs);
   const all = main.cost*12, keep = all-rot.total, names = ex.titles.map(id=>TITLES.find(t=>t.id===id)).filter(Boolean).map(t=>t.title).join(" & ");
   const cont = !ME && hasAnything() && !S.titles.every(id=>WELCOME_POSTERS.some(x=>x.id===id));
-  return `${restartBar()}<section class="welso fade">${modeSwitch()}${showsHero()}</section>
+  return `<section class="welso fade">${modeSwitch()}${showsHero()}</section>
   <section class="wstart" aria-labelledby="wsh">
     <div class="wsth"><span class="wstep">1</span><div><h2 id="wsh">Start here: tap what you watch</h2><p class="small muted">Just a few to get going. Next you'll add the rest of your shows, then your teams, then a little about you.</p></div></div>
     <div class="wgrid">${picks}</div>
@@ -5544,7 +5566,7 @@ function viewWelcome(){
   </section>
   <div class="wcta"><button class="btn primary big" data-act="start" id="welgo">${cont?"Continue my plan":welCtaText()}</button>
     <ol class="wsteps small" aria-label="The steps"><li class="on">Shows</li><li>Teams</li><li>Details</li><li>Your plan</li></ol>
-    <p class="small muted">Free. No account needed. Already have one? <button class="linkish" data-act="signin">Sign in</button></p></div>
+    <p class="small muted">Free. No account needed.</p></div>
   <section class="wsave" aria-label="Example savings">
     <p class="label">What a real plan looks like</p>
     <p class="wsaveh">${EXAMPLE.who} who watches ${esc(names)} keeps <b>${money0(keep)}</b> a year.</p>
@@ -6751,7 +6773,9 @@ function signOut(){
 /* ---------- Chrome: account chip (top bar) and tab bar (phones) ---------- */
 function renderAccountChip(){
   const el = $("#acct"); if (!el) return;
-  if (!ME){ el.innerHTML = ""; return; }
+  if (!ME){   // v91: on the first screen, Sign in (and Start over once something is picked) live up here so the screen fits a phone
+    el.innerHTML = S.step<0 && !AUTH ? `${hasChoices() ? `<button class="tpill" data-act="restart" aria-label="Start over">${qIcon("restart","sobi")}<span>Start over</span></button>` : ""}<button class="tpill" data-act="signin">Sign in</button>` : "";
+    return; }
   const ini = initials(ME.name || ME.email) || "?";
   el.innerHTML = `<button class="acctchip" data-nav="${S.onboarded?"settings":""}" ${S.onboarded?"":"disabled"} aria-label="Account: ${esc(ME.name||ME.email)}"><span class="avatar">${esc(ini)}</span><span class="acname">${esc(firstName())}</span></button>`;
 }
