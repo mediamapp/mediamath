@@ -2058,10 +2058,9 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 }
 @media (max-width:699px) and (max-height:700px){ .msub{display:none} }
 .welso{touch-action:pan-y}
-.welso.swl .mhero{animation:swl .28s ease-out}.welso.swr .mhero{animation:swr .28s ease-out}
-@keyframes swl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
-@keyframes swr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.welso.swl .mhero,.welso.swr .mhero{animation:none}}
+.mvp{overflow:hidden}
+.mtrack{display:flex;align-items:flex-start;will-change:transform}.mtrack.at1{transform:translateX(-100%)}
+.mpane{flex:0 0 100%;min-width:0}.mpane.mcoll{height:0;overflow:hidden}
 </style>
 
 <div class="top">
@@ -5420,8 +5419,7 @@ function svcHero(){
 }
 function welPosterImg(x){ return `<img src="${WEL_IMG(x.path)}" alt="" loading="eager" onerror="this.parentNode.classList.add('noimg')"><span class="wfall">${esc(x.t.title)}</span>`; }
 function viewWelcomeSvc(){
-  const sw = S.swipeDir ? " sw"+S.swipeDir : ""; S.swipeDir = null;
-  return `<section class="welso fade${sw}">${modeSwitch()}${svcHero()}</section>
+  return `<section class="welso fade">${modeSwitch()}${heroTrack()}</section>
   <div class="wcta"><button class="btn primary big" data-act="start" id="welgo">${(S.soSvcs||[]).length ? "Continue" : "Find my cheapest way"}</button>
     <ol class="wsteps small" aria-label="The steps"><li class="on">Services</li><li>A few questions</li><li>Your price</li></ol>
     <p class="small muted">Free. No account needed.</p></div>
@@ -5431,19 +5429,53 @@ document.addEventListener("click", e=>{
   const b = e.target.closest && e.target.closest("[data-somode]"); if (!b) return;
   if (S.mode === b.dataset.somode) return;
   if (ME && S.onboarded){ if (b.dataset.somode==="shows") openSoPreview(); else { S.mode = "svc"; setView("home"); save(); render(); } return; }
+  if (S.step<0 && document.querySelector(".mtrack")){ soSlideTo(b.dataset.somode); return; }   // v93: taps slide too
   S.mode = b.dataset.somode; S.step = -1; save(); render(); window.scrollTo({top:0});
 });
 
-/* v92 (Chris): on the first screen, swipe left/right on the switch or hero to change mode.
-   Only on .welso (never the poster picks below), only clearly sideways swipes, and the page itself never moves sideways. */
+/* v93 (Chris): the first-screen swipe follows your finger. Both heroes sit side by side in a track;
+   drag moves the track (and the switch's thumb) with you, release snaps to the nearer side. */
+function heroTrack(){
+  const svc = S.mode==="svc";
+  return `<div class="mvp"><div class="mtrack${svc?" at1":""}">
+    <div class="mpane${svc?" mcoll":""}" ${svc?'aria-hidden="true" inert':""}>${showsHero()}</div>
+    <div class="mpane${svc?"":" mcoll"}" ${svc?"":'aria-hidden="true" inert'}>${svcHero()}</div></div></div>`;
+}
+function soSlideTo(target, fromP){
+  const tr = document.querySelector(".mtrack"), th = document.querySelector(".mswitch .mthumb");
+  const done = ()=>{ if (S.mode!==target){ S.mode = target; S.step = -1; save(); } render(); };
+  if (!tr || matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
+  soOpenPanes(tr);
+  const p = target==="svc" ? 1 : 0;
+  if (fromP!=null){ tr.style.transition = "none"; tr.style.transform = `translateX(${-fromP*100}%)`; void tr.offsetWidth; }
+  tr.style.transition = "transform .26s cubic-bezier(.2,.8,.2,1)"; tr.style.transform = `translateX(${-p*100}%)`;
+  if (th){ th.style.transition = "left .26s cubic-bezier(.2,.8,.2,1)"; th.style.left = `calc(5px + ${p} * (50% - 5px))`; }
+  setTimeout(done, 270);
+}
+function soOpenPanes(tr){ const vp = tr.parentElement; if (!vp.style.height){ vp.style.height = vp.offsetHeight+"px"; tr.querySelectorAll(".mpane").forEach(x=>x.classList.remove("mcoll")); } }
 (function(){
-  let x0=null, y0=0, t0=0;
-  document.addEventListener("touchstart", e=>{ const w = e.target.closest && e.target.closest(".welso"); if (!w || S.step>=0 || (ME && S.onboarded) || e.touches.length>1){ x0=null; return; }
-    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, {passive:true});
-  document.addEventListener("touchend", e=>{ if (x0==null) return; const t = e.changedTouches[0], dx = t.clientX-x0, dy = t.clientY-y0; x0 = null;
-    if (Math.abs(dx)<50 || Math.abs(dx)<Math.abs(dy)*1.5 || Date.now()-t0>800) return;
-    const want = dx<0 ? "svc" : "shows"; if (S.mode===want) return;
-    S.mode = want; S.step = -1; S.swipeDir = dx<0 ? "l" : "r"; save(); render(); }, {passive:true});
+  let st = null;
+  document.addEventListener("touchstart", e=>{ st = null;
+    const w = e.target.closest && e.target.closest(".welso"); if (!w || S.step>=0 || (ME && S.onboarded) || e.touches.length>1) return;
+    const tr = w.querySelector(".mtrack"); if (!tr) return;
+    st = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now(), w:tr.parentElement.offsetWidth, base:S.mode==="svc"?1:0, lock:null, tr, th:w.querySelector(".mthumb"), p:null};
+  }, {passive:true});
+  document.addEventListener("touchmove", e=>{ if (!st) return;
+    const dx = e.touches[0].clientX-st.x, dy = e.touches[0].clientY-st.y;
+    if (!st.lock){ if (Math.abs(dx)<8 && Math.abs(dy)<8) return; st.lock = Math.abs(dx)>Math.abs(dy) ? "x" : "y"; if (st.lock==="x") soOpenPanes(st.tr); }
+    if (st.lock!=="x") return;
+    let p = st.base - dx/st.w;
+    if (p<0) p = p*0.25; if (p>1) p = 1+(p-1)*0.25;          // a little give past either end
+    st.p = p; st.tr.style.transition = "none"; st.tr.style.transform = `translateX(${-p*100}%)`;
+    if (st.th){ st.th.style.transition = "none"; st.th.style.left = `calc(5px + ${Math.max(0,Math.min(1,p))} * (50% - 5px))`; }
+  }, {passive:true});
+  const end = e=>{ if (!st || st.lock!=="x" || st.p==null){ st = null; return; }
+    const v = (st.p-st.base)/Math.max(1, Date.now()-st.t)*st.w;            // px per ms, toward services is +
+    let target = st.p>0.5 ? "svc" : "shows";
+    if (Math.abs(v)>0.45 && Math.abs(st.p-st.base)>0.08) target = v>0 ? "svc" : "shows";
+    const from = st.p; st = null; soSlideTo(target, from); };
+  document.addEventListener("touchend", end, {passive:true});
+  document.addEventListener("touchcancel", end, {passive:true});
 })();
 
 /* ---------- step 1: pick services ---------- */
@@ -5576,8 +5608,7 @@ function viewWelcome(){
   const {main} = simplePlan(P.needs, P.svcs);
   const all = main.cost*12, keep = all-rot.total, names = ex.titles.map(id=>TITLES.find(t=>t.id===id)).filter(Boolean).map(t=>t.title).join(" & ");
   const cont = !ME && hasAnything() && !S.titles.every(id=>WELCOME_POSTERS.some(x=>x.id===id));
-  const sw = S.swipeDir ? " sw"+S.swipeDir : ""; S.swipeDir = null;
-  return `<section class="welso fade${sw}">${modeSwitch()}${showsHero()}</section>
+  return `<section class="welso fade">${modeSwitch()}${heroTrack()}</section>
   <section class="wstart" aria-labelledby="wsh">
     <div class="wsth"><span class="wstep">1</span><div><h2 id="wsh">Start here: tap what you watch</h2><p class="small muted">Just a few to get going. Next you'll add the rest of your shows, then your teams, then a little about you.</p></div></div>
     <div class="wgrid">${picks}</div>
