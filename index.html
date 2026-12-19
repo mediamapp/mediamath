@@ -2058,10 +2058,9 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 }
 @media (max-width:699px) and (max-height:700px){ .msub{display:none} }
 .welso{touch-action:pan-y}
-.welso.swl .mhero{animation:swl .28s ease-out}.welso.swr .mhero{animation:swr .28s ease-out}
-@keyframes swl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
-@keyframes swr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.welso.swl .mhero,.welso.swr .mhero{animation:none}}
+.mvp{overflow:hidden}
+.mtrack{display:flex;align-items:flex-start;will-change:transform}.mtrack.at1{transform:translateX(-100%)}
+.mpane{flex:0 0 100%;min-width:0}.mpane.mcoll{height:0;overflow:hidden}
 </style>
 
 <div class="top">
@@ -2115,6 +2114,7 @@ const SERVICES = [
   {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
   {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket","nflhome"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
   {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espn","espnselect","fs1","tnt","usa","nflnet","hulu","disney","nflhome"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
+  {id:"sling_e", name:"Sling Essentials",     kind:"live", ads:24.99, noads:24.99, color:"#e8701a", tokens:["espntv"], note:"ESPN and ESPN2 only. A cheaper way to get Monday Night Football", url:"https://www.sling.com"},   // v94 (weekly report Dec 19)
   {id:"sling_o", name:"Sling Orange",         kind:"live", ads:45.99, noads:45.99, color:"#e8701a", tokens:["espn","tnt"], note:"ESPN, TNT, TBS. No local channels", url:"https://www.sling.com"},
   {id:"sling_b", name:"Sling Blue",           kind:"live", ads:45.99, noads:45.99, color:"#1a6fe8", tokens:["fs1","usa","nflnet"], note:"FS1, USA, NFL Network", url:"https://www.sling.com"},
   {id:"sling_ob",name:"Sling Orange + Blue",  kind:"live", ads:60.99, noads:60.99, color:"#e8701a", tokens:["espn","tnt","fs1","usa","nflnet"], url:"https://www.sling.com"},
@@ -2184,10 +2184,12 @@ const TITLES = [
 const ALL = [1,2,3,4,5,6,7,8,9,10,11,12];
 const LEAGUES = [
  {id:"nfl",name:"NFL",sub:"Pro football",months:[9,10,11,12,1,2],teamMode:"nfl",needs:[
-   {id:"cbs",label:"Sunday games on CBS",tokens:["cbs"]},
-   {id:"fox",label:"Sunday games on FOX",tokens:["fox"]},
-   {id:"snf",label:"Sunday Night Football (NBC)",tokens:["nbc"]},
-   {id:"mnf",label:"Monday Night Football (ESPN)",tokens:["espn"]},
+   /* v94 (weekly report Dec 19): February has only the Super Bowl (Feb 14, 2027, ESPN & ABC), so CBS, FOX and NBC stop after January */
+   {id:"cbs",label:"Sunday games on CBS",tokens:["cbs"],months:[9,10,11,12,1]},
+   {id:"fox",label:"Sunday games on FOX",tokens:["fox"],months:[9,10,11,12,1]},
+   {id:"snf",label:"Sunday Night Football (NBC)",tokens:["nbc"],months:[9,10,11,12,1]},
+   {id:"mnf",label:"Monday Night Football (ESPN)",tokens:["espn","espntv"],months:[9,10,11,12,1]},
+   {id:"sb",label:"Super Bowl (ESPN & ABC)",tokens:["espn","espntv","abc"],months:[2]},
    {id:"tnf",label:"Thursday Night Football (Prime Video)",tokens:["prime"],months:[9,10,11,12]},
    {id:"xmas",label:"Christmas Day games (Netflix)",tokens:["netflix"],months:[12]},
  ]},
@@ -2593,6 +2595,8 @@ function gameLabel(lid, g){
   const d = new Date(g[0]+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
   return {match:`${shortTeam(T(g[1]))} at ${shortTeam(T(g[2]))}`, date:d, net:NET_NAME[g[3]]||g[3]};
 }
+/* v94: pro games on the ESPN channel are also on Sling Essentials (ESPN, ESPN2). College games may be on ESPNU, SEC or ACC Network, which it lacks */
+const PRO_ESPN = ["nfl","nba","nhl","mlb","wnba"];
 function teamGameNeeds(lid, mine, S){
   const lg = leagueById(lid), codes = mine.map(t=>t.code);
   return teamGames(lid, codes).map(g=>{
@@ -2600,7 +2604,7 @@ function teamGameNeeds(lid, mine, S){
     /* v76: NFL rule: ESPN, Prime Video, Netflix, Peacock and NFL Network games are also shown on a local
        broadcast station in both teams' home markets. In-market, an antenna or live TV service covers them. */
     const homeTv = lid==="nfl" && mine.some(t=>(t.code===g[1]||t.code===g[2]) && isInMarket(t,S)) && !["cbs","fox","nbc","abc"].includes(g[3]);
-    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:[...(NET_TOKENS[g[3]]||[g[3]]), ...(homeTv?["nflhome"]:[])],
+    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:[...(NET_TOKENS[g[3]]||[g[3]]), ...(homeTv?["nflhome"]:[]), ...(g[3]==="espn" && PRO_ESPN.includes(lid) ? ["espntv"] : [])],
       months:[+g[0].slice(5,7)], kind:"sport", game:{lid, date:g[0], away:g[1], home:g[2], net:g[3], match:L.match, day:L.date, netName:L.net}, team:tm.id};
   });
 }
@@ -4621,7 +4625,7 @@ document.addEventListener("click", e=>{
 const realLogosOn = () => { try { return localStorage.getItem("channelmath_reallogos")==="1"; } catch(e){ return false; } };
 const RL_NAMES = {netflix:/^Netflix$/i, hulu:/^Hulu$/i, disney:/^Disney Plus$/i, hbomax:/^(HBO )?Max$/i, peacock:/^Peacock Premium$/i,
   paramount:/^Paramount ?(Plus|\+)/i, appletv:/^Apple TV( Plus|\+)?$/i, peacock_ads:/^Peacock Premium$/i, prime:/^Amazon Prime Video$/i, crunchyroll:/^Crunchyroll$/i,
-  yttv:/^YouTube TV$/i, sling_o:/^Sling TV$/i, sling_b:/^Sling TV$/i, fubo:/^fubo ?TV$/i, dtv:/^DIRECTV( STREAM)?$/i, espn:/^ESPN( Plus|\+)?$/i, espnselect:/^ESPN( Plus|\+)?$/i, foxone:/^Fox One$/i};
+  yttv:/^YouTube TV$/i, sling_e:/^Sling TV$/i, sling_o:/^Sling TV$/i, sling_b:/^Sling TV$/i, fubo:/^fubo ?TV$/i, dtv:/^DIRECTV( STREAM)?$/i, espn:/^ESPN( Plus|\+)?$/i, espnselect:/^ESPN( Plus|\+)?$/i, foxone:/^Fox One$/i};
 let RL = (()=>{ try { return JSON.parse(localStorage.getItem("channelmath_reallogos_map")||"{}"); } catch(e){ return {}; } })();
 let rlBusy = false;
 const RL_VER = "72";
@@ -5288,8 +5292,8 @@ const SO_BILLS = [
 const SO_YEARLY = {appletv:{ads:119, noads:119}, disney:{ads:null, noads:214.99}, hbomax:{ads:109.99, noads:184.99}, peacock:{ads:129.99, noads:199.99}, paramount:{ads:89.99, noads:139.99}};
 /* student / military / teacher prices (monthly). parts>1 = a discounted bundle. Sources differ a little: shown as "about". */
 const SO_DISCOUNTS = {
-  student:[{parts:["hulu"], price:1.99, ads:true, signup:"https://www.hulu.com/student"}, {parts:["spotify","hulu"], price:6.99, ads:true, signup:"https://www.spotify.com/us/student/"}, {parts:["disney","hulu"], price:6.49, ads:true, signup:"https://www.hulu.com/student"},
-           {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hbomax"], price:5.49, ads:true}, {parts:["peacock"], price:7, ads:true},
+  student:[{parts:["spotify","hulu"], price:6.99, ads:true, signup:"https://www.spotify.com/us/student/"}, {parts:["disney","hulu"], price:6.49, ads:true, signup:"https://www.hulu.com/student"},
+           {parts:["paramount"], ads:4.49, noads:7.00}, {parts:["hbomax"], price:5.49, ads:true}, {parts:["peacock"], price:7, ads:true},
            {parts:["applemusic","appletv"], price:6.99}, {parts:["prime"], price:7.49}],
   military:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hulu"], price:9.37, ads:true}],
   teacher:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}],
@@ -5420,8 +5424,7 @@ function svcHero(){
 }
 function welPosterImg(x){ return `<img src="${WEL_IMG(x.path)}" alt="" loading="eager" onerror="this.parentNode.classList.add('noimg')"><span class="wfall">${esc(x.t.title)}</span>`; }
 function viewWelcomeSvc(){
-  const sw = S.swipeDir ? " sw"+S.swipeDir : ""; S.swipeDir = null;
-  return `<section class="welso fade${sw}">${modeSwitch()}${svcHero()}</section>
+  return `<section class="welso fade">${modeSwitch()}${heroTrack()}</section>
   <div class="wcta"><button class="btn primary big" data-act="start" id="welgo">${(S.soSvcs||[]).length ? "Continue" : "Find my cheapest way"}</button>
     <ol class="wsteps small" aria-label="The steps"><li class="on">Services</li><li>A few questions</li><li>Your price</li></ol>
     <p class="small muted">Free. No account needed.</p></div>
@@ -5431,19 +5434,53 @@ document.addEventListener("click", e=>{
   const b = e.target.closest && e.target.closest("[data-somode]"); if (!b) return;
   if (S.mode === b.dataset.somode) return;
   if (ME && S.onboarded){ if (b.dataset.somode==="shows") openSoPreview(); else { S.mode = "svc"; setView("home"); save(); render(); } return; }
+  if (S.step<0 && document.querySelector(".mtrack")){ soSlideTo(b.dataset.somode); return; }   // v93: taps slide too
   S.mode = b.dataset.somode; S.step = -1; save(); render(); window.scrollTo({top:0});
 });
 
-/* v92 (Chris): on the first screen, swipe left/right on the switch or hero to change mode.
-   Only on .welso (never the poster picks below), only clearly sideways swipes, and the page itself never moves sideways. */
+/* v93 (Chris): the first-screen swipe follows your finger. Both heroes sit side by side in a track;
+   drag moves the track (and the switch's thumb) with you, release snaps to the nearer side. */
+function heroTrack(){
+  const svc = S.mode==="svc";
+  return `<div class="mvp"><div class="mtrack${svc?" at1":""}">
+    <div class="mpane${svc?" mcoll":""}" ${svc?'aria-hidden="true" inert':""}>${showsHero()}</div>
+    <div class="mpane${svc?"":" mcoll"}" ${svc?"":'aria-hidden="true" inert'}>${svcHero()}</div></div></div>`;
+}
+function soSlideTo(target, fromP){
+  const tr = document.querySelector(".mtrack"), th = document.querySelector(".mswitch .mthumb");
+  const done = ()=>{ if (S.mode!==target){ S.mode = target; S.step = -1; save(); } render(); };
+  if (!tr || matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
+  soOpenPanes(tr);
+  const p = target==="svc" ? 1 : 0;
+  if (fromP!=null){ tr.style.transition = "none"; tr.style.transform = `translateX(${-fromP*100}%)`; void tr.offsetWidth; }
+  tr.style.transition = "transform .26s cubic-bezier(.2,.8,.2,1)"; tr.style.transform = `translateX(${-p*100}%)`;
+  if (th){ th.style.transition = "left .26s cubic-bezier(.2,.8,.2,1)"; th.style.left = `calc(5px + ${p} * (50% - 5px))`; }
+  setTimeout(done, 270);
+}
+function soOpenPanes(tr){ const vp = tr.parentElement; if (!vp.style.height){ vp.style.height = vp.offsetHeight+"px"; tr.querySelectorAll(".mpane").forEach(x=>x.classList.remove("mcoll")); } }
 (function(){
-  let x0=null, y0=0, t0=0;
-  document.addEventListener("touchstart", e=>{ const w = e.target.closest && e.target.closest(".welso"); if (!w || S.step>=0 || (ME && S.onboarded) || e.touches.length>1){ x0=null; return; }
-    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, {passive:true});
-  document.addEventListener("touchend", e=>{ if (x0==null) return; const t = e.changedTouches[0], dx = t.clientX-x0, dy = t.clientY-y0; x0 = null;
-    if (Math.abs(dx)<50 || Math.abs(dx)<Math.abs(dy)*1.5 || Date.now()-t0>800) return;
-    const want = dx<0 ? "svc" : "shows"; if (S.mode===want) return;
-    S.mode = want; S.step = -1; S.swipeDir = dx<0 ? "l" : "r"; save(); render(); }, {passive:true});
+  let st = null;
+  document.addEventListener("touchstart", e=>{ st = null;
+    const w = e.target.closest && e.target.closest(".welso"); if (!w || S.step>=0 || (ME && S.onboarded) || e.touches.length>1) return;
+    const tr = w.querySelector(".mtrack"); if (!tr) return;
+    st = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now(), w:tr.parentElement.offsetWidth, base:S.mode==="svc"?1:0, lock:null, tr, th:w.querySelector(".mthumb"), p:null};
+  }, {passive:true});
+  document.addEventListener("touchmove", e=>{ if (!st) return;
+    const dx = e.touches[0].clientX-st.x, dy = e.touches[0].clientY-st.y;
+    if (!st.lock){ if (Math.abs(dx)<8 && Math.abs(dy)<8) return; st.lock = Math.abs(dx)>Math.abs(dy) ? "x" : "y"; if (st.lock==="x") soOpenPanes(st.tr); }
+    if (st.lock!=="x") return;
+    let p = st.base - dx/st.w;
+    if (p<0) p = p*0.25; if (p>1) p = 1+(p-1)*0.25;          // a little give past either end
+    st.p = p; st.tr.style.transition = "none"; st.tr.style.transform = `translateX(${-p*100}%)`;
+    if (st.th){ st.th.style.transition = "none"; st.th.style.left = `calc(5px + ${Math.max(0,Math.min(1,p))} * (50% - 5px))`; }
+  }, {passive:true});
+  const end = e=>{ if (!st || st.lock!=="x" || st.p==null){ st = null; return; }
+    const v = (st.p-st.base)/Math.max(1, Date.now()-st.t)*st.w;            // px per ms, toward services is +
+    let target = st.p>0.5 ? "svc" : "shows";
+    if (Math.abs(v)>0.45 && Math.abs(st.p-st.base)>0.08) target = v>0 ? "svc" : "shows";
+    const from = st.p; st = null; soSlideTo(target, from); };
+  document.addEventListener("touchend", end, {passive:true});
+  document.addEventListener("touchcancel", end, {passive:true});
 })();
 
 /* ---------- step 1: pick services ---------- */
@@ -5576,8 +5613,7 @@ function viewWelcome(){
   const {main} = simplePlan(P.needs, P.svcs);
   const all = main.cost*12, keep = all-rot.total, names = ex.titles.map(id=>TITLES.find(t=>t.id===id)).filter(Boolean).map(t=>t.title).join(" & ");
   const cont = !ME && hasAnything() && !S.titles.every(id=>WELCOME_POSTERS.some(x=>x.id===id));
-  const sw = S.swipeDir ? " sw"+S.swipeDir : ""; S.swipeDir = null;
-  return `<section class="welso fade${sw}">${modeSwitch()}${showsHero()}</section>
+  return `<section class="welso fade">${modeSwitch()}${heroTrack()}</section>
   <section class="wstart" aria-labelledby="wsh">
     <div class="wsth"><span class="wstep">1</span><div><h2 id="wsh">Start here: tap what you watch</h2><p class="small muted">Just a few to get going. Next you'll add the rest of your shows, then your teams, then a little about you.</p></div></div>
     <div class="wgrid">${picks}</div>
@@ -6972,7 +7008,7 @@ function upcoming(P){
 }
 /* v74 (Batch 7 items 2 and 5). Win-back offers seen when people start to cancel. Never promised: "may offer".
    Checked Dec 13, 2026 (SmartTVs.org May/Jun 2026, PCWorld). The Saturday price report keeps these current. */
-const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months"};
+const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months (Premium only)", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months (not for bundles)"};
 // services where cancelling keeps access until the paid month ends
 const KEEP_ACCESS = ["netflix","hulu","disney","hbomax","peacock","paramount","appletv"];
 let tdShowAll = false;
