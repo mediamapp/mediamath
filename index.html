@@ -2114,6 +2114,7 @@ const SERVICES = [
   {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
   {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket","nflhome"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
   {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espn","espnselect","fs1","tnt","usa","nflnet","hulu","disney","nflhome"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
+  {id:"sling_e", name:"Sling Essentials",     kind:"live", ads:24.99, noads:24.99, color:"#e8701a", tokens:["espntv"], note:"ESPN and ESPN2 only. A cheaper way to get Monday Night Football", url:"https://www.sling.com"},   // v94 (weekly report Dec 19)
   {id:"sling_o", name:"Sling Orange",         kind:"live", ads:45.99, noads:45.99, color:"#e8701a", tokens:["espn","tnt"], note:"ESPN, TNT, TBS. No local channels", url:"https://www.sling.com"},
   {id:"sling_b", name:"Sling Blue",           kind:"live", ads:45.99, noads:45.99, color:"#1a6fe8", tokens:["fs1","usa","nflnet"], note:"FS1, USA, NFL Network", url:"https://www.sling.com"},
   {id:"sling_ob",name:"Sling Orange + Blue",  kind:"live", ads:60.99, noads:60.99, color:"#e8701a", tokens:["espn","tnt","fs1","usa","nflnet"], url:"https://www.sling.com"},
@@ -2183,10 +2184,12 @@ const TITLES = [
 const ALL = [1,2,3,4,5,6,7,8,9,10,11,12];
 const LEAGUES = [
  {id:"nfl",name:"NFL",sub:"Pro football",months:[9,10,11,12,1,2],teamMode:"nfl",needs:[
-   {id:"cbs",label:"Sunday games on CBS",tokens:["cbs"]},
-   {id:"fox",label:"Sunday games on FOX",tokens:["fox"]},
-   {id:"snf",label:"Sunday Night Football (NBC)",tokens:["nbc"]},
-   {id:"mnf",label:"Monday Night Football (ESPN)",tokens:["espn"]},
+   /* v94 (weekly report Dec 19): February has only the Super Bowl (Feb 14, 2027, ESPN & ABC), so CBS, FOX and NBC stop after January */
+   {id:"cbs",label:"Sunday games on CBS",tokens:["cbs"],months:[9,10,11,12,1]},
+   {id:"fox",label:"Sunday games on FOX",tokens:["fox"],months:[9,10,11,12,1]},
+   {id:"snf",label:"Sunday Night Football (NBC)",tokens:["nbc"],months:[9,10,11,12,1]},
+   {id:"mnf",label:"Monday Night Football (ESPN)",tokens:["espn","espntv"],months:[9,10,11,12,1]},
+   {id:"sb",label:"Super Bowl (ESPN & ABC)",tokens:["espn","espntv","abc"],months:[2]},
    {id:"tnf",label:"Thursday Night Football (Prime Video)",tokens:["prime"],months:[9,10,11,12]},
    {id:"xmas",label:"Christmas Day games (Netflix)",tokens:["netflix"],months:[12]},
  ]},
@@ -2592,6 +2595,8 @@ function gameLabel(lid, g){
   const d = new Date(g[0]+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
   return {match:`${shortTeam(T(g[1]))} at ${shortTeam(T(g[2]))}`, date:d, net:NET_NAME[g[3]]||g[3]};
 }
+/* v94: pro games on the ESPN channel are also on Sling Essentials (ESPN, ESPN2). College games may be on ESPNU, SEC or ACC Network, which it lacks */
+const PRO_ESPN = ["nfl","nba","nhl","mlb","wnba"];
 function teamGameNeeds(lid, mine, S){
   const lg = leagueById(lid), codes = mine.map(t=>t.code);
   return teamGames(lid, codes).map(g=>{
@@ -2599,7 +2604,7 @@ function teamGameNeeds(lid, mine, S){
     /* v76: NFL rule: ESPN, Prime Video, Netflix, Peacock and NFL Network games are also shown on a local
        broadcast station in both teams' home markets. In-market, an antenna or live TV service covers them. */
     const homeTv = lid==="nfl" && mine.some(t=>(t.code===g[1]||t.code===g[2]) && isInMarket(t,S)) && !["cbs","fox","nbc","abc"].includes(g[3]);
-    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:[...(NET_TOKENS[g[3]]||[g[3]]), ...(homeTv?["nflhome"]:[])],
+    return {key:gameKey(lid,g), group:"lg:"+lid, groupLabel:lg.name, label:`${L.match} · ${L.date} · ${L.net}`, tokens:[...(NET_TOKENS[g[3]]||[g[3]]), ...(homeTv?["nflhome"]:[]), ...(g[3]==="espn" && PRO_ESPN.includes(lid) ? ["espntv"] : [])],
       months:[+g[0].slice(5,7)], kind:"sport", game:{lid, date:g[0], away:g[1], home:g[2], net:g[3], match:L.match, day:L.date, netName:L.net}, team:tm.id};
   });
 }
@@ -4620,7 +4625,7 @@ document.addEventListener("click", e=>{
 const realLogosOn = () => { try { return localStorage.getItem("channelmath_reallogos")==="1"; } catch(e){ return false; } };
 const RL_NAMES = {netflix:/^Netflix$/i, hulu:/^Hulu$/i, disney:/^Disney Plus$/i, hbomax:/^(HBO )?Max$/i, peacock:/^Peacock Premium$/i,
   paramount:/^Paramount ?(Plus|\+)/i, appletv:/^Apple TV( Plus|\+)?$/i, peacock_ads:/^Peacock Premium$/i, prime:/^Amazon Prime Video$/i, crunchyroll:/^Crunchyroll$/i,
-  yttv:/^YouTube TV$/i, sling_o:/^Sling TV$/i, sling_b:/^Sling TV$/i, fubo:/^fubo ?TV$/i, dtv:/^DIRECTV( STREAM)?$/i, espn:/^ESPN( Plus|\+)?$/i, espnselect:/^ESPN( Plus|\+)?$/i, foxone:/^Fox One$/i};
+  yttv:/^YouTube TV$/i, sling_e:/^Sling TV$/i, sling_o:/^Sling TV$/i, sling_b:/^Sling TV$/i, fubo:/^fubo ?TV$/i, dtv:/^DIRECTV( STREAM)?$/i, espn:/^ESPN( Plus|\+)?$/i, espnselect:/^ESPN( Plus|\+)?$/i, foxone:/^Fox One$/i};
 let RL = (()=>{ try { return JSON.parse(localStorage.getItem("channelmath_reallogos_map")||"{}"); } catch(e){ return {}; } })();
 let rlBusy = false;
 const RL_VER = "72";
@@ -5287,8 +5292,8 @@ const SO_BILLS = [
 const SO_YEARLY = {appletv:{ads:119, noads:119}, disney:{ads:null, noads:214.99}, hbomax:{ads:109.99, noads:184.99}, peacock:{ads:129.99, noads:199.99}, paramount:{ads:89.99, noads:139.99}};
 /* student / military / teacher prices (monthly). parts>1 = a discounted bundle. Sources differ a little: shown as "about". */
 const SO_DISCOUNTS = {
-  student:[{parts:["hulu"], price:1.99, ads:true, signup:"https://www.hulu.com/student"}, {parts:["spotify","hulu"], price:6.99, ads:true, signup:"https://www.spotify.com/us/student/"}, {parts:["disney","hulu"], price:6.49, ads:true, signup:"https://www.hulu.com/student"},
-           {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hbomax"], price:5.49, ads:true}, {parts:["peacock"], price:7, ads:true},
+  student:[{parts:["spotify","hulu"], price:6.99, ads:true, signup:"https://www.spotify.com/us/student/"}, {parts:["disney","hulu"], price:6.49, ads:true, signup:"https://www.hulu.com/student"},
+           {parts:["paramount"], ads:4.49, noads:7.00}, {parts:["hbomax"], price:5.49, ads:true}, {parts:["peacock"], price:7, ads:true},
            {parts:["applemusic","appletv"], price:6.99}, {parts:["prime"], price:7.49}],
   military:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}, {parts:["hulu"], price:9.37, ads:true}],
   teacher:[{parts:["peacock"], price:8, ads:true}, {parts:["paramount"], ads:4.50, noads:6.99}],
@@ -7003,7 +7008,7 @@ function upcoming(P){
 }
 /* v74 (Batch 7 items 2 and 5). Win-back offers seen when people start to cancel. Never promised: "may offer".
    Checked Dec 13, 2026 (SmartTVs.org May/Jun 2026, PCWorld). The Saturday price report keeps these current. */
-const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months"};
+const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months (Premium only)", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months (not for bundles)"};
 // services where cancelling keeps access until the paid month ends
 const KEEP_ACCESS = ["netflix","hulu","disney","hbomax","peacock","paramount","appletv"];
 let tdShowAll = false;
