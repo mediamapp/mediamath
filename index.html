@@ -1573,6 +1573,16 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.2;max-width:76px}
 .pbadge{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
 .mgpicks,.mgchg{white-space:normal;overflow:visible;text-overflow:clip}
+/* v97 check-in card + long show note */
+.ckin{display:grid;gap:10px;padding:12px 14px}
+.ckrow{display:flex;gap:14px;align-items:center}.ckrow > div{min-width:0}
+.ckart{width:46px;aspect-ratio:2/3;flex:none;border-radius:9px;overflow:hidden;background:linear-gradient(150deg,#2b3a44,#0b0f14)}
+.ckart img{width:100%;height:100%;object-fit:cover;display:block}.ckart .pfall{font-size:.68rem;padding:6px;overflow-wrap:anywhere}
+.ckin h2{font-size:1.2rem;margin:0}.ckin p{margin:3px 0 0;font-size:.92rem}.cknames{font-weight:600}
+.ckb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ckb .btn{flex-direction:column;justify-content:center;gap:0;min-height:52px;padding:6px 10px;border-radius:16px;line-height:1.25;text-align:center}
+.ckb small{font-weight:500;font-size:.8rem}
+.longnote{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;line-height:1.4;color:var(--muted);margin:10px 4px 0}.longnote b{color:var(--ink)}.longnote svg{flex:none;margin-top:1px}
 /* v71 rewatch screen + All year card */
 .rwgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rwtile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--surface);display:flex;flex-direction:column}
@@ -2710,9 +2720,15 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
   };
   const uncovered = [];
   // 1. shows the person placed by hand
-  titles.forEach(t=>{ const m = placed[t.titleId]; const i = m ? months.indexOf(+m) : -1; if (i>=0){ if (!put(i,t,false)) uncovered.push(t); } });
+  // v97: "Not yet" at the check-in keeps a show on its service from now through S.keepOn[id].ym
+  const keepTo = t => { const k = ((typeof S!=="undefined" && S.keepOn) || {})[t.titleId]; if (!k || startMonth!==NOW_MONTH) return -1;
+    const [y,m] = k.ym.split("-").map(Number), n = new Date(); return Math.min(11, (y-n.getFullYear())*12 + m-1-n.getMonth()); };
+  const kept = new Set();
+  titles.forEach(t=>{ const to = keepTo(t); if (to<0) return; const id = S.keepOn[t.titleId].svc, sv = opts(t).filter(x=>(x.baseId||x.id)===id); if (!sv.length) return;
+    kept.add(t); for (let i=0; i<=to; i++) putWith(i, t, sv.find(x=>has(i,x)) || sv[0], false); });
+  titles.forEach(t=>{ if (kept.has(t)) return; const m = placed[t.titleId]; const i = m ? months.indexOf(+m) : -1; if (i>=0){ if (!put(i,t,false)) uncovered.push(t); } });
   // 2. everything else, most expensive first, into the cheapest month with room
-  const auto = titles.filter(t=>!(placed[t.titleId] && months.includes(+placed[t.titleId])))
+  const auto = titles.filter(t=>!kept.has(t) && !(placed[t.titleId] && months.includes(+placed[t.titleId])))
     .map(t=>({t, p:Math.min(...opts(t).map(s=>s.price), Infinity)})).sort((a,b)=>b.p-a.p).map(x=>x.t);
   if (mode==="cheapest"){
     /* Cheapest spread: group shows that share a service into the same month so each
@@ -3177,7 +3193,10 @@ function buildReminders0(plan, rot, needs, svcs){
       if (b===11 && !binge) continue; // still needed at the end of the 12-month view
       let cancel, whyEnd;
       const showsB = lastDrivers.filter(n=>n.dated && n.air);
-      if (binge){ cancel = a===b ? plusDays(start, 25) : plusDays(monthEnd(b), -2); whyEnd = `Done catching up on ${catchNames.join(", ")}. Cancel before it renews`; }
+      if (binge){ cancel = a===b ? plusDays(start, 25) : plusDays(monthEnd(b), -2);
+        const rn = a===0 ? cancelBy(baseId(svc)) : null;   // v97: signed up already, so use their own renewal day
+        if (rn && (rn.getFullYear()-today.getFullYear())*12 + rn.getMonth()-today.getMonth() >= b) cancel = plusDays(rn, -2);
+        whyEnd = `Done catching up on ${catchNames.join(", ")}. Cancel before it renews`; }
       else if (showsB.length===lastDrivers.length && showsB.length){
         const finaleMode = showsB.every(n=>n.mode==="finale");
         const lastEnd = new Date(Math.max(...showsB.map(n=>+parseIso(n.air.end))));
@@ -3222,7 +3241,7 @@ function buildICS(list){
    UI: 4-step onboarding + results. Plain JS, no framework.
    ============================================================ */
 const STEPS = ["Shows & movies","Sports","Quick questions"];   // then Your plan (3) and Month by month (4)
-const DEFAULT = ()=>({step:-1, titles:[], leagues:[], teams:[], zip:"", ads:"ads", antenna:false, own:[], off:[], market:{}, tab:"plan", q:"", filter:"all", openLeague:null, custom:[], tmdbOpen:false, sort:"popular", watch:{}, chosen:"rotate", done:[], genre:null, omdbOpen:false, order:"popular", alerts:{}, watchMonth:{}, catchMode:"balanced", follow:{}, maxGame:10, keepGames:[], onboarded:false, view:"home", subs:{}, watched:{}, mode:"shows", soSvcs:[], soBills:[], soWho:null, soYear:null, soCards:[], soDone:[]});
+const DEFAULT = ()=>({step:-1, titles:[], leagues:[], teams:[], zip:"", ads:"ads", antenna:false, own:[], off:[], market:{}, tab:"plan", q:"", filter:"all", openLeague:null, custom:[], tmdbOpen:false, sort:"popular", watch:{}, chosen:"rotate", done:[], genre:null, omdbOpen:false, order:"popular", alerts:{}, watchMonth:{}, catchMode:"balanced", follow:{}, maxGame:10, keepGames:[], onboarded:false, view:"home", subs:{}, watched:{}, keepOn:{}, mode:"shows", soSvcs:[], soBills:[], soWho:null, soYear:null, soCards:[], soDone:[]});
 let S = DEFAULT();
 
 /* ---------- Accounts (prototype: stored on this device only; passwords are not checked) ---------- */
@@ -4425,6 +4444,7 @@ function monthSheetHTML(i){
   return `<div class="msheet" data-msi="${i}">
     <div class="mshead"><div><h2>${esc(monthLong(p.m))} ${yr}</h2>${delta||anyCombo?`<p class="mssub">${delta?`<span>${esc(delta)}</span>`:""}${anyCombo?`<span class="cbtag">★ combo</span>`:""}</p>`:""}</div><b class="mono mstot">${money(p.total)}</b></div>
     ${rows ? `<ul class="msrows">${rows}</ul>` : `<p class="muted">Nothing to pay this month.</p>`}
+    ${longNote(P, i)}
     ${own.length ? `<p class="small muted">Plus ${money(ownedMonthly())} for ${esc(andList(own.map(s=>s.name)))}, which you already pay.</p>` : ""}
     <div class="msnav">${i>0?`<button class="linkish" data-msheet="${i-1}">‹ ${MONTH_NAMES[rot.months[i-1].m-1]}</button>`:"<span></span>"}<button class="btn ghost small" data-act="closemodal">Close</button>${i<n-1?`<button class="linkish" data-msheet="${i+1}">${MONTH_NAMES[rot.months[i+1].m-1]} ›</button>`:"<span></span>"}</div>
   </div>`;
@@ -4467,7 +4487,7 @@ function planPage(P){
   const tab = ["months","shows","games"].includes(S.tab) ? S.tab : "plan";
   if (tab!=="plan") return `<div class="ppdetail fade">${planDetail(P, tab)}</div>`;
   return `<div class="ppage fade">
-    <div class="ppcol">${planHeader(P)}${allYearCard(P)}${thisMonthCard(P)}</div>
+    <div class="ppcol">${planHeader(P)}${allYearCard(P)}${thisMonthCard(P)}${longNote(P,0)}</div>
     <div class="ppcol">${yearCard(P)}${combosCard(P)}</div>
     <div class="ppwide">${planRows(P)}${skippedNote(P)}
       <details class="card hmanage"><summary><b>All subscriptions and dates</b><span class="small muted">Switches, dates and costs for every service</span></summary>${subsCard(P).replace(/^<section class="card dsubs">/, '<section class="dsubs">')}</details>
@@ -4670,7 +4690,7 @@ function zipMissing(){
 /* ---------- Plan (cached per state) ---------- */
 let planCache = {key:null, val:null};
 function curPlan(){
-  const key = JSON.stringify([S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
+  const key = JSON.stringify([S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
   if (planCache.key!==key) planCache = {key, val:planFor(S)};
   return planCache.val;
 }
@@ -4836,7 +4856,7 @@ function openTiming(id){
   const addAll = tOnce!=null && tAll!=null ? Math.max(0, tAll - tOnce) : 0;
   showModal(`<div class="mbody"><div class="row" style="gap:14px;align-items:flex-start;flex-wrap:nowrap">
       <span class="tposter">${posterHTML(t)}</span>
-      <div style="min-width:0"><h2 style="font-size:1.3rem">${esc(t.title)}</h2><p class="small muted">${esc(x.info)}</p></div></div>
+      <div style="min-width:0"><h2 style="font-size:1.3rem">${esc(t.title)}</h2><p class="small muted">${esc(x.info)}</p>${longMonths(id) ? `<p class="small muted">All of it may take ${longText(longMonths(id))}.</p>` : ""}</div></div>
     <div class="tchoices">
       ${opt("soon","Watch soon","A favorite. Plan it for this month, before everything else", true)}
       ${opt("live","As it airs", x.can ? `Pay ${x.liveSpan} while new episodes come out` : "Needs a scheduled new season", x.can)}
@@ -6784,7 +6804,8 @@ function todoCount(){
     const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
     const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
     const signs = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).length;
-    const cuts = up.cancels.filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
+    const asks = checkIns(P).map(c=>c.id), stops = stopIds();
+    const cuts = Math.min(1, asks.length) + [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
     return signs + cuts;
   } catch(e){ return 0; }
 }
@@ -6963,7 +6984,8 @@ function todoCard(P, now, up){
   const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
   const line = (r) => `<li>${svcDot(r.svc,"rdot")}<b>${esc(r.svc.name.replace(/\s*\(with ads\)$/,""))}</b><span>${fmtDay(r.date)} · ${days(r.date)}</span></li>`;
   const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
-  const cancelsAll = up.cancels.filter(dedupe);
+  const asks = checkIns(P).map(c=>c.id), stops = stopIds();
+  const cancelsAll = [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)||P.svcs.find(x=>x.id===id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe);
   const cancels = cancelsAll.filter(r=>haveIt(baseId(r.svc))).slice(0,3), hidCancels = cancelsAll.length && !cancels.length;   // no cancel dates for services you don't have yet
   const subs = up.subs.filter(dedupe).slice(0,3);
   const need = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).length;
@@ -7080,6 +7102,78 @@ function homeCombo(P){
     <div class="cblist">${show.map(c=>comboCard(c, {when: c.i===0 ? "This month" : monthLong(c.m)})).join("")}</div>
   </section>`;
 }
+/* ============================================================
+   v97 CHECK-IN BEFORE A SERVICE RENEWS (Chris, Dec 21). Long shows don't always fit in one month, so the plan
+   starts with one month and Home asks "Done with The Office?" in the last 3 days before the service renews.
+   Done: the show is finished and the service gets a Cancel row. Not yet: it stays one more month, then we ask again.
+   S.subs[id] = {..., for:[titleIds it was bought for], asked:"renewal date already answered", stop:"cancel before this date"}
+   S.keepOn[titleId] = {svc, ym:"2027-01"}
+   ============================================================ */
+function addMonths(d, n){ const x = new Date(d.getFullYear(), d.getMonth()+n, 1), last = new Date(x.getFullYear(), x.getMonth()+1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; }
+/* next monthly renewal, counted from the day they signed up */
+function nextRenewal(id){ const st = subState(id); if (!isActive(id) || !st.date) return null;
+  const from = parseIso(st.date), today = todayLocal(); let n = 1, d; while (+(d = addMonths(from, n)) < +today && n<600) n++; return {d, after:addMonths(from, n+1), iso:isoLocal(d)}; }
+/* the renewal to cancel before: this one, or the next one if they already chose to keep it */
+function cancelBy(id){ const r = nextRenewal(id); return !r ? null : subState(id).asked===r.iso ? r.after : r.d; }
+function checkIns(P){
+  const today = todayLocal(), out = [];
+  Object.keys(S.subs||{}).filter(isActive).forEach(id=>{
+    const st = subState(id), r = nextRenewal(id), svc = P.svcs.find(x=>x.id===id) || svcById(id); if (!r || !svc || st.stop || st.asked===r.iso) return;
+    const days = Math.round((+r.d - +today)/864e5); if (days>3) return;
+    const pay = plusDays(r.d, 14), ri = (pay.getFullYear()-today.getFullYear())*12 + pay.getMonth()-today.getMonth();   // the month this payment mostly covers
+    if (P.rot.months[ri] && P.rot.months[ri].chosen.some(x=>baseId(x)===id)) return;   // sports or new episodes need it anyway
+    const now = new Set(P.rot.months[0].catch.filter(c=>baseId(P.svcs.find(x=>x.id===c.svcId))===id).map(c=>c.titleId));
+    const shows = P.needs.filter(n=>n.kind==="title" && !n.dated && n.tokens.some(t=>svc.tokens.includes(t))
+      && ((st.for||[]).includes(n.titleId) || now.has(n.titleId) || (((S.watched||{})[n.titleId]||{}).status==="watching"))).map(n=>n.titleId);
+    if (shows.length) out.push({id, svc:svcById(id)||svc, price:svc.price, r, days, ri, ym:isoLocal(pay).slice(0,7), shows});
+  });
+  return out.sort((a,b)=>a.r.d-b.r.d);
+}
+function finishPatch(ids){ const watched = {...(S.watched||{})}, watchMonth = {...(S.watchMonth||{})}, keepOn = {...(S.keepOn||{})};
+  ids.forEach(id=>{ watched[id] = {...watched[id], status:"finished"}; delete watchMonth[id]; delete keepOn[id]; }); return {watched, watchMonth, keepOn}; }
+/* if these are finished, does something else in the plan use the service in the month it renews for? */
+function nextOnService(c){ const P = planWith(finishPatch(c.shows)), p = P && P.rot.months[c.ri]; if (!p || ![...p.chosen,...p.binge].some(x=>baseId(x)===c.id)) return "";
+  const n = p.catch.find(x=>baseId(P.svcs.find(z=>z.id===x.svcId))===c.id); return n ? n.label : "your plan"; }
+/* services they said they're done with, not cancelled yet */
+const stopIds = () => Object.keys(S.subs||{}).filter(id=>isActive(id) && subState(id).stop);
+function checkInCard(P){
+  const c = checkIns(P)[0]; if (!c) return "";
+  const names = c.shows.map(id=>(titleById(id)||{}).title||"this show"), nm = (SVC_SHORT[c.id]||c.svc.name).replace(/\s*\(with ads\)$/,""), one = names.length===1, next = nextOnService(c);
+  const when = c.days<=0 ? "today" : c.days===1 ? "tomorrow" : `in ${c.days} days`;
+  return `<section class="card ckin" aria-label="Check in on ${esc(nm)}">
+    <div class="ckrow"><span class="ckart" aria-hidden="true">${posterHTML(titleById(c.shows[0]))}</span><div><h2>${one ? `Done with ${esc(names[0])}?` : `Done with these ${names.length}?`}</h2>
+      ${one?"":`<p class="cknames">${esc(andList(names))}</p>`}<p class="muted">${esc(nm)} renews ${when}.</p></div></div>
+    <div class="ckb"><button class="btn primary" data-ckin="yes">Yes, done<small>${next ? `Keep ${esc(nm)} for ${esc(next)}` : `Cancel ${esc(nm)}`}</small></button>
+      <button class="btn" data-ckin="no">Not yet<small>Keep it, ${money(c.price)}</small></button></div></section>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-ckin]"); if (!b) return;
+  const c = checkIns(curPlan())[0]; if (!c) return;
+  const nm = (SVC_SHORT[c.id]||c.svc.name).replace(/\s*\(with ads\)$/,""), snap = JSON.stringify({subs:S.subs, watched:S.watched||{}, watchMonth:S.watchMonth||{}, keepOn:S.keepOn||{}, gamePairs:S.gamePairs||{}});
+  let msg;
+  if (b.dataset.ckin==="yes"){
+    const next = nextOnService(c), keepOn = {...(S.keepOn||{})};
+    c.shows.forEach(id=>{ setWatched(id, "finished"); delete keepOn[id]; }); S.keepOn = keepOn;
+    S.subs = {...S.subs, [c.id]:{...S.subs[c.id], ...(next ? {asked:c.r.iso} : {stop:c.r.iso})}};
+    msg = next ? `Finished. ${nm} stays for ${next}` : `Finished. Cancel ${nm} is on your list`;
+  } else {
+    const keepOn = {...(S.keepOn||{})}; c.shows.forEach(id=>{ keepOn[id] = {svc:c.id, ym:c.ym}; }); S.keepOn = keepOn;
+    S.subs = {...S.subs, [c.id]:{...S.subs[c.id], for:[...new Set([...(S.subs[c.id].for||[]), ...c.shows])], asked:c.r.iso}};
+    msg = `${nm} stays one more month`;
+  }
+  save(); keepScrollRender();
+  undoToast(msg, ()=>{ Object.assign(S, JSON.parse(snap)); save(); keepScrollRender(); });
+});
+/* Very long shows: total hours for everything out so far (episode counts from TVmaze, Dec 2026, times the usual
+   length without ads). Used only for the "may take 2 months" note; the plan itself starts with one month. */
+const LONG_HOURS = {"The Office":74, "Friends":87, "Parks and Recreation":46, "Suits":94, "Grey's Anatomy":335, "The Simpsons":294, "Family Guy":168,
+  "Law & Order: SVU":416, "The Handmaid's Tale":57, "Stranger Things":45, "Game of Thrones":70, "Yellowstone":46};
+function longMonths(id){ const t = titleById(id), h = t && t.type==="show" && !isAlways(id) ? LONG_HOURS[t.title] : 0; const n = h ? Math.ceil(h/monthHours()) : 1; return n>1 ? n : 0; }
+const longText = n => n>12 ? "more than a year" : n===12 ? "a year" : `about ${n} months`;
+function longNote(P, i){ const p = P.rot.months[i], ids = p.catch.map(c=>c.titleId).filter(longMonths); if (!ids.length) return "";
+  const id = ids.sort((a,b)=>longMonths(b)-longMonths(a))[0];
+  return `<p class="longnote">${qIcon("clock","sobi")}<span><b>${esc(titleById(id).title)}</b>${ids.length>1?` and ${ids.length-1} more`:""} may take ${ids.length>1?"longer than a month":longText(longMonths(id))}. We'll check in before it renews.</span></p>`; }
+
 /* ---- One-screen Home pieces (v77, Batch 15) ---- */
 function homeComboRow(P){
   const C = combosFor(P); if (!C.list.length) return "";
@@ -7140,7 +7234,7 @@ function viewDashboard(){
   const nowS = nowServices(P), up = upcoming(P);
   if (first) setTimeout(()=>{ S.firstRun = false; save(); }, 0);   // "Plan saved" greets you once; after that it's "Hi"
   // v77 (Batch 15, Chris Dec 14): Home is one screen, no scrolling. Depth lives in the other tabs.
-  return `<div class="home1">${hello + todoCard(P, nowS, up) + homePicksRow(P, nowS) + homeGameRow(P)}</div>`;   // v83 (Chris, Dec 15): no combo row on Home; just To do, picks, games
+  return `<div class="home1">${hello + checkInCard(P) + todoCard(P, nowS, up) + homePicksRow(P, nowS) + homeGameRow(P)}</div>`;   // v83 (Chris, Dec 15): no combo row on Home; just To do, picks, games
 }
 
 /* ---------- Reminders page ---------- */
@@ -7278,7 +7372,10 @@ function subsCard(P){
 function recordAction(id, type, key){
   // flipping the switch also clears the nearest pending reminder of that kind (look it up before the state changes)
   if (!key){ const r = pendingActions(curPlan()).find(x=>baseId(x.svc)===id && x.type===type); if (r) key = r.key; }
+  const bought = type==="sub" ? (()=>{ const P = curPlan(); return P.rot.months[0].catch.filter(c=>baseId(P.svcs.find(x=>x.id===c.svcId))===id).map(c=>c.titleId); })() : [];
   setSub(id, type==="sub" ? "active" : "canceled");
+  if (bought.length) S.subs[id].for = bought;
+  if (type==="cancel" && S.keepOn) S.keepOn = Object.fromEntries(Object.entries(S.keepOn).filter(([,k])=>k.svc!==id));
   const today = isoLocal(todayLocal()), other = type==="sub" ? ":c" : ":s";
   S.done = S.done.filter(k=>{ const [kid, kd] = k.split(":"); return !((kid===id || kid===id+"@live") && k.endsWith(other) && kd >= today); });
   if (key && !S.done.includes(key)) S.done = [...S.done, key];
@@ -7392,6 +7489,7 @@ function setWatched(id, v){
       snap: tt ? {title:tt.title, type:tt.type, year:tt.year||"", poster:tt.poster||(TMDB.posters||{})[id]||null} : prev.snap}; }
   const was = ((S.watched||{})[id]||{}).status;
   if (v==="finished"){   // finished: drop its month placement and any game pairing so the plan re-plans without it
+    if (S.keepOn && S.keepOn[id]){ S.keepOn = {...S.keepOn}; delete S.keepOn[id]; }
     delete wm[id];
     const gp = {...(S.gamePairs||{})}; Object.keys(gp).forEach(k=>{ if (gp[k]===id) delete gp[k]; }); S.gamePairs = gp;
   }
