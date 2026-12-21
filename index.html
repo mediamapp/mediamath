@@ -1578,17 +1578,15 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .rwtile{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--surface);display:flex;flex-direction:column}
 .rwtile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rwtile.on{border-color:var(--accent)}
-.rwimg{display:block;height:58px;overflow:hidden;position:relative}
+.rwimg{display:block;aspect-ratio:2/3;overflow:hidden;position:relative}
 .rwimg > *{width:100%;height:100%;object-fit:cover;display:block}
-.rwimg .poster{aspect-ratio:auto;height:100%;font-size:0}
-.rwsvc{top:4px;left:4px}
-.rwrep{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
-.rwrep .qsvg{width:15px;height:15px;stroke:var(--accent-ink);stroke-width:2.4}
-.rwname{font-size:.72rem;font-weight:700;padding:4px 6px 5px;line-height:1.2;overflow-wrap:break-word}
-.rwband{background:var(--accent);color:var(--accent-ink);font-size:.7rem;font-weight:800;text-align:center;padding:2px 0}
+.rwimg .pfall{font-size:.95rem;line-height:1.1;padding:10px;background:linear-gradient(150deg,#2b3a44,#0b0f14)}
+.rwname{flex:1;font-size:.8rem;font-weight:700;padding:7px 8px 7px;line-height:1.2;overflow-wrap:break-word}.rwname small{display:block;margin-top:2px;font-size:.72rem;font-weight:500;color:var(--muted)}
+.rwband{background:var(--chip);color:var(--muted);font-size:.74rem;font-weight:700;text-align:center;padding:4px 0}
+.rwtile.on .rwband{background:var(--accent);color:var(--accent-ink);font-weight:800}
 .rwbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;background:var(--surface)}
-.rwh,.rwr{display:grid;grid-template-columns:28px 1fr 74px 84px;align-items:center;gap:8px}
-.rwh{grid-template-columns:28px 1fr 74px 84px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rwh,.rwr{display:grid;grid-template-columns:28px 1fr 88px 84px;align-items:center;gap:8px}
+.rwh{grid-template-columns:28px 1fr 88px 84px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .rwh span:first-child{grid-column:1 / 3}
 .rwh .ay{color:var(--accent)}
 .rwh span:nth-child(2),.rwh span:nth-child(3){text-align:center}
@@ -1598,7 +1596,7 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .rwr > span{text-align:center;display:grid;line-height:1.15}.rwr > span small{font-size:.68rem;color:var(--muted)}
 .rwr > span.ay{background:var(--accent-soft);border-radius:9px;padding:3px 0}.rwr > span.ay small{color:var(--accent)}
 .rwr.tot{border-bottom:0}.rwr.tot > b{grid-column:1 / 3}
-.rwadd{margin:6px 0 0;text-align:center;font-size:.85rem;color:var(--muted)}.rwadd b{color:var(--save)}
+.rwadd{grid-column:1/-1;margin:0;text-align:center;font-size:.85rem;color:var(--muted)}.rwadd b{color:var(--save)}
 /* Plan: All year card */
 .ppalways .tdhead .qsvg{width:20px;height:20px;stroke:var(--accent);stroke-width:2}
 .ppalways .tdq{cursor:pointer}
@@ -4139,7 +4137,7 @@ function viewQuestions(){
   const pillG = t => `<span class="qpill g">${t}</span>`, pillY = t => `<span class="qpill y">${t}</span>`;
   let ic = "", q = "", why = "", body = "", tip = "", foot = "Tap an answer to keep going";
   { const pq = perkQuestion(k, qa) || soQuestion(k); if (pq){ ic = pq.ic; q = pq.q; why = pq.why; body = pq.body; if (pq.foot) foot = pq.foot; } }
-  if (k==="rewatch"){ const r = viewRewatch(); ic = ""; q = "Any shows you rewatch?"; why = r.why; body = r.body; foot = r.foot; }
+  if (k==="rewatch"){ const r = viewRewatch(); ic = ""; q = "Which shows do you want all year?"; why = r.why; body = r.body; foot = r.foot; }
   if (k==="zip"){
     const zs = zipStatus(), ok = zipOk(), st = ok ? zipToState(S.zip) : "";
     ic = "pin"; q = "What's your ZIP code?";
@@ -4524,25 +4522,30 @@ function rewatchCompare(){
   const now = curPlan(), base = planWith({watch: watchWithout(ids)}); if (!base) return null;
   const rows = keptServices(now).map(k=>{
     const id = baseId(k.svc), months = base.rot.months.filter(p=>[...p.chosen,...p.binge].some(s=>s.price>0 && baseId(s)===id)).length;
-    return {svc:k.svc, once: months*k.price, months, year: 12*k.price};
+    if (months) return {svc:k.svc, once: months*k.price, months, year: 12*k.price};
+    const via = ids.filter(t=>k.shows.includes((titleById(t)||{}).title)).map(t=>svcForTitle(base.rot, base.needs, t)).find(s=>s && s.price>0);
+    const vm = via ? base.rot.months.filter(p=>[...p.chosen,...p.binge].some(s=>s.id===via.id)).length : 0;
+    return {svc:k.svc, once: vm*(via?via.price:0), months: vm, bundle: vm>0, year: 12*k.price};
   });
   return {rows, once: base.rot.total, year: now.rot.total};
 }
 function viewRewatch(){
   const shows = S.titles.map(titleById).filter(t=>t && t.type==="show");
   const P = curPlan(), cmp = rewatchCompare(), n = keptShows().length;
-  const tiles = shows.map(t=>{ const on = isAlways(t.id), sv = svcForTitle(P.rot, P.needs, t.id);
-    return `<button class="rwtile ${on?"on":""}" data-rwpick="${esc(t.id)}" aria-pressed="${on}" aria-label="${esc(t.title)}${on?": kept all year":""}">
-      <span class="rwimg">${posterHTML(t)}</span>${sv?svcBadge(sv,"rwsvc"):""}
-      ${on?`<span class="rwrep">${qIcon("repeat")}</span>`:""}<span class="rwname">${esc(t.title)}</span>${on?`<span class="rwband">All year</span>`:""}</button>`; }).join("");
-  const box = cmp && cmp.rows.length ? `<div class="rwbox" role="table" aria-label="Cost: watch once compared with all year">
-      <div class="rwh" role="row"><span></span><span>Watch once</span><span class="ay">All year</span></div>
-      ${cmp.rows.map(r=>`<div class="rwr" role="row">${logo(r.svc)}<b>${svcLabel(r.svc)}</b><span><b class="mono">${money0(r.once)}</b><small>${r.months} month${r.months===1?"":"s"}</small></span><span class="ay"><b class="mono">${money0(r.year)}</b><small>12 months</small></span></div>`).join("")}
-      <div class="rwr tot" role="row"><b>Your year</b><span><b class="mono">${money0(cmp.once)}</b></span><span class="ay"><b class="mono">${money0(cmp.year)}</b></span></div>
-      <p class="rwadd">Rewatching anytime adds <b>${money0(Math.max(0, cmp.year-cmp.once))} a year</b></p></div>` : "";
-  return { why:"Tap the shows you rewatch. The rest get watched once, in their cheapest month.",
+  const tiles = shows.map(t=>{ const on = isAlways(t.id), sv = svcForTitle(P.rot, P.needs, t.id), own = t.svc||[];
+    // name the show's own service, even when the plan reaches it through a bundle
+    const sid = sv && own.includes(baseId(sv)) ? baseId(sv) : own[0], sn = SVC_SHORT[sid] || (svcById(sid)||sv||{}).name || "";
+    return `<button class="rwtile ${on?"on":""}" data-rwpick="${esc(t.id)}" aria-pressed="${on}" aria-label="${esc(t.title)}: ${on?"service kept all year":"service only in the months you watch it"}">
+      <span class="rwimg">${posterHTML(t)}</span>
+      <span class="rwname">${esc(t.title)}${sn?`<small>${esc(sn)}</small>`:""}</span><span class="rwband">${on?"All year":"Some months"}</span></button>`; }).join("");
+  const box = cmp && cmp.rows.length ? `<div class="rwbox" role="table" aria-label="Cost: some months compared with all year">
+      <div class="rwh" role="row"><span></span><span>Some months</span><span class="ay">All year</span></div>
+      ${cmp.rows.map(r=>`<div class="rwr" role="row">${logo(r.svc)}<b>${svcLabel(r.svc)}</b><span><b class="mono">${money0(r.once)}</b><small>${r.bundle?"in a bundle":`${r.months} month${r.months===1?"":"s"}`}</small></span><span class="ay"><b class="mono">${money0(r.year)}</b><small>12 months</small></span></div>`).join("")}
+      <div class="rwr tot" role="row"><b>Your year</b><span><b class="mono">${money0(cmp.once)}</b></span><span class="ay"><b class="mono">${money0(cmp.year)}</b></span></div></div>` : "";
+  const adds = cmp && cmp.rows.length ? `<p class="rwadd" aria-live="polite">Keeping ${n===1?"this show":`these ${n} shows`} all year adds <b>${money0(Math.max(0, cmp.year-cmp.once))}</b></p>` : "";
+  return { why:"Tap shows you put on again and again. We'll keep their service all 12 months. For the rest, you pay only in the months you watch.",
     body:`<div class="rwgrid">${tiles}</div>${box}`,
-    foot:`<div class="qbtns"><button class="btn ghost" data-rwdone="none">None</button><button class="btn primary" data-rwdone="next">Next${n?` · ${n} all year`:""}</button></div>` };
+    foot:`<div class="qbtns">${adds}<button class="btn ghost" data-rwdone="none">None</button><button class="btn primary" data-rwdone="next">Next${n?` · ${n} all year`:""}</button></div>` };
 }
 document.addEventListener("click", e=>{
   const t = e.target.closest && e.target.closest("[data-rwpick],[data-rwdone]"); if (!t) return;
