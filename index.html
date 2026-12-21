@@ -6963,7 +6963,8 @@ function upcoming(P){
   const today = +todayLocal();
   const rs = buildReminders(S.chosen, P.rot, P.needs, P.svcs).filter(r=>r.svc && (r.type==="sub"||r.type==="cancel") && !S.done.includes(r.key));
   const cancels = rs.filter(r=>r.type==="cancel" && +r.date>=today).sort((a,b)=>a.date-b.date);
-  const subs = rs.filter(r=>r.type==="sub" && +r.date>today).sort((a,b)=>a.date-b.date);
+  const keeps = r=>{ const id = baseId(r.svc), n = nextRenewal(id); return !!n && !subState(id).stop && subState(id).asked===n.iso && +r.date < +n.after; };
+  const subs = rs.filter(r=>r.type==="sub" && +r.date>today && !keeps(r)).sort((a,b)=>a.date-b.date);
   const nextCancel = {}; cancels.forEach(r=>{ const id = baseId(r.svc); if (!nextCancel[id]) nextCancel[id] = r.date; });
   return {cancels, subs, nextCancel};
 }
