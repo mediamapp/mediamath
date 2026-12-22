@@ -1592,6 +1592,8 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pgbars .free .pgst b{color:var(--muted);font-weight:500}.pgm{font-size:.74rem;color:var(--muted)}.pgbars .now .pgst i{background:var(--accent)}.pgbars .now .pgm{color:var(--accent);font-weight:800}
 .pgl{display:grid;gap:3px;justify-items:center;align-content:start}.pgl .mlogo{width:20px;height:20px;border-radius:6px;font-size:.5rem;margin:0}.pgl small{font-size:.68rem;color:var(--muted);font-weight:700}
 .pgwrap{display:grid;gap:14px;margin-bottom:-24px;min-width:0}.pgwrap > *{min-width:0}
+.pghave h2{font-size:1.12rem;margin:0}.pghave p{display:flex;align-items:center;gap:10px;margin:8px 0 0}.pghave p > span:nth-child(2){flex:1;min-width:0;display:grid;line-height:1.25}.pghave small{color:var(--muted);font-size:.82rem;font-weight:500}.pghave .num{flex:none}
+.pghl{display:flex;gap:4px;flex:none}.pghl .mlogo{width:26px;height:26px;border-radius:7px;margin:0}
 .pgnote{margin:0;text-align:center}
 @media (max-width:350px){.pgst b{font-size:.62rem}.pgbars{gap:2px}.pgrows li{gap:9px}.pgp{width:28px}}
 /* v97 check-in card + long show note */
@@ -1665,7 +1667,7 @@ body.qstep main{padding-bottom:12px}
 .pbadge.pbonly{padding:2px}
 .wbadge2 .rtiny{margin-left:-2px}
 .tsbadge{position:relative;overflow:hidden}
-.tsbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface, #16202a);padding:1px}
+.tsbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--surface, #16202a);padding:5px}
 
 /* ---- v74: Your games (Sports tab) ---- */
 .gamespage .gsub{margin:-4px 0 10px}
@@ -1692,14 +1694,14 @@ body.qstep main{padding-bottom:12px}
 .gadd{font:700 .8rem var(--f-body);color:var(--warn);border:1.5px solid var(--warn);background:none;border-radius:999px;padding:4px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
 button.gadd{cursor:pointer;min-height:30px}
 .gnone{font-size:.78rem;color:var(--muted)}
-.tmark{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 .6rem var(--f-display);letter-spacing:.02em;color:var(--ink);border:2px solid color-mix(in srgb,var(--muted) 60%,transparent);overflow:hidden}
-.tmark.sm{width:24px;height:24px;font-size:.5rem;border-width:1.5px}
+.tmark{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 .6rem var(--f-display);letter-spacing:.02em;color:var(--ink);border:2px solid color-mix(in srgb,var(--muted) 60%,transparent);overflow:hidden}
+.tmark.sm{width:18px;height:18px;font-size:.5rem;border-width:1.5px}
 .tmark.img{background:none;border:0}
 .tmark img{width:100%;height:100%;object-fit:contain}
 .gempty{color:var(--muted);margin:18px 0}
 .gfail{margin-top:14px}
 .gback{margin:0 0 8px}
-.tdgame .tmark{width:30px;height:30px}
+.tdgame .tmark{width:26px;height:26px}
 .tdkeep{margin-top:4px}
 .tddeal{flex-basis:100%;font-size:.76rem;color:var(--save)}
 /* ---- v74 trial: perks question ---- */
@@ -2013,6 +2015,7 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .lgrow.hasteam .lgcard{padding-bottom:0}
 .lgpick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:1px;min-height:36px;padding:4px 4px 8px;color:var(--accent);text-align:center}
 .lgpickname{min-width:0;font-size:.78rem;font-weight:700;line-height:1.15}
+.lgpickname img{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:4px}
 .lgchev{flex:none;width:12px;height:12px}
 .lgchev svg{display:block;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:360px){.lgpick{padding-inline:3px}.lgpickname{font-size:.68rem}.lgchev{display:none}}
@@ -3324,11 +3327,15 @@ function go(step){
   } else if (step>=5){                          // finishing: guests save the plan to a new account, members open the dashboard
     if (!ME){ openSaveSheet(); return; }
     S.onboarded = true; S.firstRun = true; setView("home");
+  } else if (S.editing && step===3 && S.step<2 && zipNeeded() && !zipOk()){   // v99: first sport added while editing, so only ZIP and antenna are asked
+    S.step = 2; S.qi = 0;
   } else if (step===3 && S.step===2){           // area → plan: a short "doing the math" moment first
     if (S.mode==="svc"){ S.step = 3; save(); render(); window.scrollTo({top:0}); return; }   // v85: no "doing the math" list for services
     if (zipNeeded() && !zipOk()){ zipMissing(); return; }
-    save(); runMath(()=>{ S.step = 3; S.tab = "plan"; save(); render(); window.scrollTo({top:0}); }); return;
+    save(); runMath(()=>{ S.step = 3; S.editing = false; S.tab = "plan"; save(); render(); window.scrollTo({top:0}); }); return;
   } else {
+    // v99 (Chris): Edit picks opens just the shows and sports pickers, no questions again
+    S.editing = S.mode!=="svc" && (step===0 || step===1) && (S.editing || S.step>=3);
     S.step = step;
     if (step===2) S.qi = 0;                     // v70: questions start at the first one
     if (step===3) S.tab = "plan";               // onboarding walks through Your plan, then Season rotation
@@ -3343,6 +3350,7 @@ function renderSteps(){
   const el = $("#steps");
   if (S.mode==="svc" || S.step<0 || S.step===2 || S.onboarded || AUTH){ el.innerHTML=""; return; }
   if (S.step>=3){ el.innerHTML = `<div class="rsteps" role="group" aria-label="Your plan"><button class="${S.step===3?"on":""}" data-go="3" aria-current="${S.step===3?"page":"false"}">Your plan</button><button class="${S.step===4?"on":""}" data-go="4" aria-current="${S.step===4?"page":"false"}">All months</button><button data-go="0">Edit picks</button></div>`; return; }
+  if (S.editing){ el.innerHTML = `<div class="rsteps" role="group" aria-label="Edit picks">${["Shows & movies","Sports"].map((n,i)=>`<button class="${S.step===i?"on":""}" data-go="${i}" aria-current="${S.step===i?"page":"false"}">${esc(n)}</button>`).join("")}</div>`; return; }
   el.innerHTML = `<div class="progress3"><span class="small muted">Step ${S.step+1} of 3 · ${esc(STEPS[S.step])}</span>
     <div class="pbar" role="progressbar" aria-label="Setup progress" aria-valuenow="${S.step+1}" aria-valuemin="0" aria-valuemax="3">${STEPS.map((n,i)=>`<button class="${i<=S.step?"on":""}" data-go="${i}" ${i>S.step?"disabled":""} aria-label="${esc(n)}"></button>`).join("")}</div></div>`;
 }
@@ -3373,11 +3381,11 @@ function renderFooter(){
   if (S.step>=3) label = "Free reminders before every date";
   $("#fcount").innerHTML = `<b>${esc(label)}</b>${names?`<span class="small muted fnames">${esc(names)}</span>`:""}`;
   const finish = ME ? "Finish setup" : "Save my plan";
-  const next = S.step===2 ? "See my plan" : S.step>=3 ? finish : ((S.step===0 && !n) || (S.step===1 && !l) ? "Skip" : "Next");
-  const target = S.step>=3 ? 5 : S.step+1;
+  const next = S.editing ? "Update my plan" : S.step===2 ? "See my plan" : S.step>=3 ? finish : ((S.step===0 && !n) || (S.step===1 && !l) ? "Skip" : "Next");
+  const target = S.editing ? 3 : S.step>=3 ? 5 : S.step+1;
   f.classList.toggle("results", S.step>=3);
-  const back = S.step===4 ? `<button class="btn ghost" data-go="3">Back</button>` : S.step===3 ? `<button class="btn ghost" data-go="4">All months</button>` : S.step>0 ? `<button class="btn ghost" data-go="${S.step-1}">Back</button>` : "";
-  $("#factions").innerHTML = `${back}<button class="btn primary" data-go="${target}" ${S.step>=2 && !hasAnything()?"disabled":""}>${next}</button>`;
+  const back = S.editing ? "" : S.step===4 ? `<button class="btn ghost" data-go="3">Back</button>` : S.step===3 ? `<button class="btn ghost" data-go="4">All months</button>` : S.step>0 ? `<button class="btn ghost" data-go="${S.step-1}">Back</button>` : "";
+  $("#factions").innerHTML = `${back}<button class="btn primary" data-go="${target}" ${(S.step>=2 || S.editing) && !hasAnything()?"disabled":""}>${next}</button>`;
 }
 
 function exampleReceipt(){
@@ -4144,6 +4152,7 @@ document.addEventListener("click", e=>{
 const WATCH_WORDS = {5:"About an episode a night", 10:"One or two episodes a night", 20:"Movies and binges most nights"};
 function qList(){
   if (S.mode==="svc") return soQList();
+  if (S.editing) return ["zip","antenna"];
   const l = [];
   if (S.titles.some(id=>{ const t = titleById(id); return t && t.type==="show"; })) l.push("rewatch");   // v71
   if (S.leagues.length){ l.push("zip"); l.push("antenna"); }
@@ -8143,7 +8152,6 @@ function planGlance(P){
   const nPaid = main.chosen.filter(x=>x.price>0 && !x.own).length, saves = save>1;
   const top = `<section class="fade"><h1 class="pgtop"><span class="pgbig num">${money0(rot.total)}</span>${saves ? `<s class="pgwas num" aria-hidden="true">${money0(year)}</s>` : ""}<span class="pgunit">for the year</span></h1>
     ${saves ? `<p class="pgsave"><span class="rvsave">You save ${money0(save)}</span><span class="muted">vs keeping ${nPaid===1 ? "it" : nPaid===2 ? "both" : `all ${nPaid}`} all year</span></p>` : ""}
-    ${ownedLine(null)}
     ${main.uncovered.length ? `<p class="small pgwarn">Not on any service we price: ${esc([...new Set(main.uncovered.map(n=>n.groupLabel))].join(", "))}</p>` : ""}</section>`;
   // what each service is for this month: a sport icon per league, then posters
   const pics = a => {
@@ -8164,7 +8172,12 @@ function planGlance(P){
     return `<span class="${i?"":"now"} ${p.total>0?"":"free"}"><span class="pgst"><b class="num">${money0(p.total)}</b><i style="height:${p.total>0 ? Math.max(6, Math.round(p.total/max*64)) : 3}px"></i></span><span class="pgm">${mon(p)[0]}</span><span class="pgl">${vis.map(miniLogo).join("")}${x.length>vis.length ? `<small>+${x.length-vis.length}</small>` : ""}</span></span>`; };
   const yearCard = first ? `<section class="card pgcard"><div class="pghead"><h2>Your year</h2></div>
     <div class="pgbars" role="img" aria-label="${esc(M.map(p=>`${mon(p)} ${money0(p.total)}${paid(p).length ? " on "+andList(paid(p).map(short)) : ""}`).join(", "))}">${M.map(bar).join("")}</div></section>` : "";
-  return `<div class="pgwrap">${top + start + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
+  const own = ownedSvcs(), mineL = own.filter(x=>!x.perk), perkL = own.filter(x=>x.perk), mineCost = mineL.reduce((a,x)=>a+(x.listPrice||0),0);
+  const havePics = l => `<span class="pghl" aria-hidden="true">${l.slice(0,3).map(miniLogo).join("")}</span>`;
+  const haveCard = own.length ? `<section class="card pgcard pghave"><h2>You already have</h2>
+    ${mineL.length ? `<p>${havePics(mineL)}<span><b>${esc(andList(mineL.map(short)))}</b><small>${rot.total>0 ? `Not part of the ${money0(rot.total)}` : "You keep paying for "+(mineL.length===1 ? "it" : "them")}</small></span><b class="num">${money(mineCost)}<small>/mo</small></b></p>` : ""}
+    ${perkL.map(x=>`<p>${havePics([x])}<span><b>${esc(short(x))}</b><small>Comes with ${esc(x.perk)}</small></span>${x.listPrice ? `<b class="num">${money(x.listPrice)}<small>/mo</small></b>` : ""}</p>`).join("")}</section>` : "";
+  return `<div class="pgwrap">${top + start + haveCard + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
 }
 const monthLong = m => new Date(2000, m-1, 1).toLocaleDateString("en-US", {month:"long"});
 function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its own headline above
