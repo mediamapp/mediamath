@@ -1596,6 +1596,22 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pghl{display:flex;gap:4px;flex:none}.pghl .mlogo{width:26px;height:26px;border-radius:7px;margin:0}
 .pgnote{margin:0;text-align:center}
 @media (max-width:350px){.pgst b{font-size:.62rem}.pgbars{gap:2px}.pgrows li{gap:9px}.pgp{width:28px}}
+/* v100 all months, one month at a time */
+.ambars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;text-align:center}
+.ambars button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-rows:80px 18px;gap:5px;justify-items:center;padding:4px 2px;border-radius:9px;min-width:0;-webkit-tap-highlight-color:transparent}
+.ambars button:focus-visible{outline:3px solid var(--accent);outline-offset:-1px}
+.ambars .free .pgst b{color:var(--muted);font-weight:500}.ambars .pgst i{width:84%}
+.ambars .on{background:var(--accent-soft)}.ambars .on .pgst i{background:var(--accent)}.ambars .on .pgm{color:var(--accent);font-weight:800}
+.amhead{display:flex;align-items:center;gap:10px}.amhead h2{flex:1;font-size:1.25rem;margin:0}.amhead .num{font-size:1.08rem}
+.amarr{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink)}
+.amarr:disabled{opacity:.35;cursor:default}.amarr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.amarr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.amwrap .pgrows li{flex-wrap:wrap;row-gap:8px}.amwrap .mico .mlogo{width:40px;height:40px;border-radius:10px;font-size:.9rem;margin:0}
+.amwrap .pgn small{display:grid}.amwrap .pgn .amadd{color:var(--accent);font-weight:700}.amwrap .amcut{color:var(--warn);font-weight:700}
+.amwrap button.pgp{border:0;padding:0;margin:0;font:inherit;cursor:pointer;color:var(--ink)}.amwrap button.pgp:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.amwrap button.pgmore{font-size:.82rem;font-weight:700;color:var(--muted)}
+.amall{flex:0 0 100%;flex-wrap:wrap}.amnone{margin:10px 0 2px}
+.ambtns{display:flex;gap:10px}.ambtns .btn{flex:1;justify-content:center;text-align:center;font-size:.92rem;padding-inline:10px}
+.ambk{display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}.ambk svg{width:16px;height:16px}
+@media (max-width:350px){.ambars .pgst b,.ambars .pgm{font-size:.62rem}.amwrap .pgrows li{gap:8px}}
 /* v97 check-in card + long show note */
 .ckin{display:grid;gap:10px;padding:12px 14px}
 .ckrow{display:flex;gap:14px;align-items:center}.ckrow > div{min-width:0}
@@ -3339,7 +3355,7 @@ function go(step){
     S.step = step;
     if (step===2) S.qi = 0;                     // v70: questions start at the first one
     if (step===3) S.tab = "plan";               // onboarding walks through Your plan, then Season rotation
-    if (step===4) S.tab = "rotate";
+    if (step===4){ S.tab = "rotate"; amMonth = 0; amPage = ""; amOpen = ""; }
   }
   save(); render(); window.scrollTo({top:0});
 }
@@ -4747,6 +4763,7 @@ function viewResults(){
   if (S.tab==="covered") body = coveredTab(needsAll, main, svcs, P);
   if (S.tab==="alts") body = altsTab(main, alts, needs);
   if (S.tab==="remind") body = remindTab(main, rot, needs, svcs, yearAlways);
+  if (onb && S.tab==="rotate") return monthsPage(P);     // v100
   if (onb) return `<section class="stack fade"><h1 class="pagetitle">Month by month</h1>
     <p class="muted">${money0(rot.total)} over the next 12 months${savings>1?`, ${money0(savings)} less than keeping everything`:""}. Click a month to jump to it, set when you'll watch each show, and choose which single games are worth it.</p></section>
   <div class="card">${body}</div>
@@ -8145,10 +8162,69 @@ function viewReveal(){
    the full price is crossed out beside it, savings are a small gold tag, then what to start with and the year.
    Everything else (dates, timing, combos) lives in All months.
    ============================================================ */
+const pgShort = x => SVC_SHORT[baseId(x)] || (x.kind==="local" && x.name.includes(" on ") ? x.name.split(" on ").pop() : x.name.replace(/ \(with ads\)$/,""));
+/* ============================================================
+   v100 ALL MONTHS, ONE MONTH AT A TIME (Chris picked 1, Dec 22). Tap a bar or an arrow; the card says what to
+   start, cancel and keep that month. A cancel shows in the month its date falls in. Tap a poster to change when
+   you watch it. Watch time and single games open as their own small pages (amPage) so nothing else is on screen.
+   ============================================================ */
+let amMonth = 0, amPage = "", amOpen = "";
+function monthsPage(P){
+  const rot = P.rot, M = rot.months, n = M.length;
+  const subPage = (title, html) => `<div class="fade"><button class="btn small ambk" data-ampage=""><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All months</button><h1 class="sr">${title}</h1>${html}</div>`;
+  const games = gamePicker(P);
+  if (amPage==="watch") return subPage("Watch time", spreadControl(rot, P.needs, pricedServices(S)));
+  if (amPage==="games" && games) return subPage("Choose games", games);
+  const i = amMonth = Math.max(0, Math.min(n-1, amMonth)), p = M[i], today = todayLocal();
+  const paid = q => q ? [...q.chosen, ...q.binge].filter((x,k,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===k) : [];
+  const now = paid(p), before = i ? paid(M[i-1]).map(baseId) : (S.ownMode==="flex" ? (S.own||[]).slice() : []);
+  const rem = buildReminders("rotate", rot, P.needs, P.svcs).filter(r=>r.svc);
+  const from = +monthStart(i), to = i<n-1 ? +monthStart(i+1) : Infinity;
+  const cutIn = id => rem.find(r=>r.type==="cancel" && baseId(r.svc)===id && +r.date>=(i ? from : 0) && +r.date<to);
+  const startOf = id => { const r = rem.find(r=>r.type==="sub" && baseId(r.svc)===id && +r.date>=from-3*864e5 && +r.date<to-3*864e5); return i===0 && (!r || +r.date<=+today) ? "Start today" : "Start "+shortDay(r ? r.date : monthStart(i)); };
+  // sport icons, then posters (each poster opens its timing sheet)
+  const pics = x => { const id = baseId(x), has = t => t.tokens.some(k=>x.tokens.includes(k)), mine = P.needs.filter(t=>t.months && t.months.includes(p.m) && has(t));
+    const lg = [...new Set(p.active.filter(t=>t.kind!=="title" && has(t)).map(t=>t.group.split(":")[1]))].map(l=>`<span class="pgp pgsp" role="img" aria-label="${esc((leagueById(l)||{}).name||"Sports")}">${leagueArt(l)}</span>`);
+    const ids = [...new Set([...mine.filter(t=>t.kind==="title" && t.dated).map(t=>t.titleId), ...p.catch.filter(c=>baseId({id:c.svcId})===id).map(c=>c.titleId)])];
+    const all = [...lg, ...ids.map(titleById).filter(Boolean).map(t=>`<button class="pgp" data-timing="${esc(t.id)}" aria-label="${esc(t.title)}. Change when you watch it">${posterHTML(t)}</button>`)];
+    if (!all.length) return ["",""];
+    if (all.length<=3) return [`<span class="pgps">${all.join("")}</span>`, ""];
+    const open = amOpen===i+"|"+id;
+    return [`<span class="pgps">${open ? "" : all.slice(0,2).join("")}<button class="pgp pgmore" data-amopen="${esc(i+"|"+id)}" aria-expanded="${open}" aria-label="${open?"Show fewer":`Show all ${all.length}`}">${open ? "−" : "+"+(all.length-2)}</button></span>`, open ? `<span class="pgps amall">${all.join("")}</span>` : ""]; };
+  const row = (x, kind, note, cls, price) => { const [a, b] = kind==="cut" ? ["",""] : pics(x);
+    return `<li>${icoBadge(svcById(baseId(x))||x, kind)}<span class="pgn"><b>${esc(pgShort(x))}</b><small class="${cls}">${note}</small></span>${a}${price ? `<b class="num pgpr">${money(price)}</b>` : ""}${b}</li>`; };
+  const tail = id => { const c = cutIn(id); return c ? `<span class="amcut">Cancel by ${shortDay(c.date)}</span>` : ""; };
+  const adds = now.filter(x=>!before.includes(baseId(x))), keeps = now.filter(x=>before.includes(baseId(x)));
+  const gone = [...new Set([...before, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!now.some(x=>baseId(x)===id));
+  const cuts = gone.map(id=>({id, svc:svcById(id)||P.svcs.find(x=>baseId(x)===id), c:cutIn(id)})).filter(g=>g.svc && (g.c || i===0)   // a cancel dated last month was already shown there
+    || g.svc && !rem.some(r=>r.type==="cancel" && baseId(r.svc)===g.id && +r.date<from && i && +r.date>=+monthStart(i-1)));
+  const have = [...p.chosen, ...p.binge].filter((x,k,a)=>x.own && a.findIndex(y=>baseId(y)===baseId(x))===k && pics(x)[0]);
+  const rows = [
+    ...adds.map(x=>row(x, flexHave(baseId(x)) && i===0 ? "keep" : "add", (flexHave(baseId(x)) && i===0 ? "Keep it" : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price)),
+    ...cuts.map(g=>row(g.svc, "cut", g.c ? (+g.c.date<=+today ? "Cancel today" : "Cancel by "+shortDay(g.c.date)) : i ? "Cancel before it renews" : "Cancel today", "amcut")),
+    ...keeps.map(x=>row(x, "keep", "Keep it"+tail(baseId(x)), "", x.price)),
+    ...have.map(x=>row(x, "keep", x.perk ? "Comes with "+esc(x.perk) : "You already have it", ""))].join("");
+  const max = Math.max(1, ...M.map(q=>q.total));
+  const bars = `<div class="ambars" role="group" aria-label="Pick a month">${M.map((q,k)=>`<button class="${k===i?"on":""} ${q.total>0?"":"free"}" data-ammonth="${k}" aria-pressed="${k===i}" aria-label="${esc(monthLong(q.m))}, ${money0(q.total)}"><span class="pgst"><b class="num">${money0(q.total)}</b><i style="height:${q.total>0 ? Math.max(6, Math.round(q.total/max*60)) : 3}px"></i></span><span class="pgm">${MONTH_NAMES[q.m-1]}</span></button>`).join("")}</div>`;
+  const arrow = (d, on, lab) => `<button class="amarr" data-ammonth="${i+d}" ${on?"":"disabled"} aria-label="${lab}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d<0 ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}"/></svg></button>`;
+  const hrs = {5:"A little", 10:"Some", 20:"A lot"}[weeklyHours()] || "";
+  return `<div class="pgwrap amwrap"><h1 class="sr">All months</h1>${bars}
+    <section class="card pgcard" aria-live="polite"><div class="amhead">${arrow(-1, i>0, "Previous month")}<h2>${esc(monthLong(p.m))}</h2><b class="num">${money(p.total)}</b>${arrow(1, i<n-1, "Next month")}</div>
+      ${rows ? `<ul class="pgrows">${rows}</ul>` : `<p class="muted amnone">Nothing to pay or do.</p>`}</section>
+    ${longNote(P, i)}
+    <div class="ambtns"><button class="btn" data-ampage="watch">Watch time${hrs ? `: ${hrs}` : ""}</button>${games ? `<button class="btn" data-ampage="games">Choose games</button>` : ""}</div></div>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-ammonth],[data-ampage],[data-amopen]"); if (!b) return; const d = b.dataset;
+  if (d.ammonth!==undefined){ const arr = b.classList.contains("amarr") ? b.getAttribute("aria-label") : ""; amMonth = +d.ammonth; amOpen = ""; keepScrollRender();
+    const f = document.querySelector(arr ? `.amarr[aria-label="${arr}"]` : `.ambars [data-ammonth="${amMonth}"]`); if (f) f.focus({preventScroll:true}); return; }
+  if (d.amopen!==undefined){ amOpen = amOpen===d.amopen ? "" : d.amopen; keepScrollRender(); return; }
+  amPage = d.ampage; render(); window.scrollTo({top:0});
+});
 function planGlance(P){
   const {main, year, rot, save} = planSummary(P), p0 = rot.months[0], acts = monthActions(P), M = rot.months;
   const mon = p => MONTH_NAMES[p.m-1], paid = p => [...p.chosen, ...p.binge].filter((x,i,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===i);
-  const short = x => SVC_SHORT[baseId(x)] || (x.kind==="local" && x.name.includes(" on ") ? x.name.split(" on ").pop() : x.name.replace(/ \(with ads\)$/,""));
+  const short = pgShort;
   const nPaid = main.chosen.filter(x=>x.price>0 && !x.own).length, saves = save>1;
   const top = `<section class="fade"><h1 class="pgtop"><span class="pgbig num">${money0(rot.total)}</span>${saves ? `<s class="pgwas num" aria-hidden="true">${money0(year)}</s>` : ""}<span class="pgunit">for the year</span></h1>
     ${saves ? `<p class="pgsave"><span class="rvsave">You save ${money0(save)}</span><span class="muted">vs keeping ${nPaid===1 ? "it" : nPaid===2 ? "both" : `all ${nPaid}`} all year</span></p>` : ""}
