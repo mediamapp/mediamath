@@ -1573,6 +1573,27 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.2;max-width:76px}
 .pbadge{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
 .mgpicks,.mgchg{white-space:normal;overflow:visible;text-overflow:clip}
+/* v98 plan at a glance */
+.pgtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0;font-weight:400;letter-spacing:0}
+.pgbig{font-family:var(--f-display);font-weight:800;font-size:clamp(3.4rem,17vw,4.3rem);line-height:1;letter-spacing:-.03em}
+.pgwas{font-family:var(--f-display);font-weight:700;font-size:1.5rem;color:var(--muted);text-decoration-thickness:2px}
+.pgunit{font-family:var(--f-body);color:var(--muted);font-size:1.02rem}
+.pgsave{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;font-size:.92rem}.pgsave .rvsave{margin:0;padding:6px 13px}
+.pgwarn{color:var(--warn);margin:8px 0 0}
+.pgcard{padding:14px 16px}.pghead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pghead h2{font-size:1.12rem;margin:0}
+.pgdrop{margin:8px 0 0;font-size:.92rem}.pgdrop b{color:var(--warn)}
+.pgrows{list-style:none;margin:4px 0 0;padding:0}.pgrows li{display:flex;align-items:center;gap:12px;padding:10px 0;min-width:0}.pgrows li:last-child{padding-bottom:2px}.pgrows li + li{border-top:1px solid var(--line)}
+.pgrows .logo{width:40px;height:40px;flex:none}.pgn{flex:1;min-width:0;display:grid;line-height:1.2;overflow-wrap:anywhere}.pgn small{color:var(--muted);font-size:.8rem}.pgpr{flex:none}
+.pgps{display:flex;gap:5px;flex:none}.pgp{--cut:var(--accent-soft);width:34px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,#2b3a44,#0b0f14)}
+.pgp img{width:100%;height:100%;object-fit:cover;display:block}.pgp .pfall{position:static;padding:2px;font-size:.46rem;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.pgsp{background:var(--accent-soft);color:var(--accent)}.pgsp svg{width:24px;height:24px}.pgmore{font-size:.82rem;font-weight:700;color:var(--muted);background:var(--chip)}
+.pgbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}.pgbars > span{display:grid;grid-template-rows:88px 16px auto;gap:5px;justify-items:center;min-width:0}
+.pgst{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;width:100%}.pgst b{font-size:.72rem}.pgst i{display:block;width:100%;max-width:40px;border-radius:5px;background:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+.pgbars .free .pgst b{color:var(--muted);font-weight:500}.pgm{font-size:.74rem;color:var(--muted)}.pgbars .now .pgst i{background:var(--accent)}.pgbars .now .pgm{color:var(--accent);font-weight:800}
+.pgl{display:grid;gap:3px;justify-items:center;align-content:start}.pgl .mlogo{width:20px;height:20px;border-radius:6px;font-size:.5rem;margin:0}.pgl small{font-size:.68rem;color:var(--muted);font-weight:700}
+.pgwrap{display:grid;gap:14px;margin-bottom:-24px;min-width:0}.pgwrap > *{min-width:0}
+.pgnote{margin:0;text-align:center}
+@media (max-width:350px){.pgst b{font-size:.62rem}.pgbars{gap:2px}.pgrows li{gap:9px}.pgp{width:28px}}
 /* v97 check-in card + long show note */
 .ckin{display:grid;gap:10px;padding:12px 14px}
 .ckrow{display:flex;gap:14px;align-items:center}.ckrow > div{min-width:0}
@@ -8108,7 +8129,42 @@ function nextMonthNote(P){
 function viewReveal(){
   const P = curPlan();
   if (!P.needsAll.length) return `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`;
-  return revealHTML(P, S.chosen!=="simple", false);
+  return S.chosen==="simple" ? revealHTML(P, false, false) : planGlance(P);
+}
+/* ============================================================
+   v98 PLAN AT A GLANCE (Chris, Dec 21: "too much text, dumb it down"). The first number is the real yearly cost,
+   the full price is crossed out beside it, savings are a small gold tag, then what to start with and the year.
+   Everything else (dates, timing, combos) lives in All months.
+   ============================================================ */
+function planGlance(P){
+  const {main, year, rot, save} = planSummary(P), p0 = rot.months[0], acts = monthActions(P), M = rot.months;
+  const mon = p => MONTH_NAMES[p.m-1], paid = p => [...p.chosen, ...p.binge].filter((x,i,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===i);
+  const short = x => SVC_SHORT[baseId(x)] || (x.kind==="local" && x.name.includes(" on ") ? x.name.split(" on ").pop() : x.name.replace(/ \(with ads\)$/,""));
+  const nPaid = main.chosen.filter(x=>x.price>0 && !x.own).length, saves = save>1;
+  const top = `<section class="fade"><h1 class="pgtop"><span class="pgbig num">${money0(rot.total)}</span>${saves ? `<s class="pgwas num" aria-hidden="true">${money0(year)}</s>` : ""}<span class="pgunit">for the year</span></h1>
+    ${saves ? `<p class="pgsave"><span class="rvsave">You save ${money0(save)}</span><span class="muted">vs keeping ${nPaid===1 ? "it" : nPaid===2 ? "both" : `all ${nPaid}`} all year</span></p>` : ""}
+    ${ownedLine(null)}
+    ${main.uncovered.length ? `<p class="small pgwarn">Not on any service we price: ${esc([...new Set(main.uncovered.map(n=>n.groupLabel))].join(", "))}</p>` : ""}</section>`;
+  // what each service is for this month: a sport icon per league, then posters
+  const pics = a => {
+    const mine = p0.active.filter(n=>n.tokens.some(t=>a.s.tokens.includes(t)));
+    const lg = [...new Set(mine.filter(n=>n.kind!=="title").map(n=>n.group.split(":")[1]))].map(id=>`<span class="pgp pgsp">${leagueArt(id)}</span>`);
+    const ids = [...new Set([...mine.filter(n=>n.kind==="title").map(n=>n.titleId), ...p0.catch.filter(c=>c.svcId===a.s.id).map(c=>c.titleId)])];
+    const all = [...lg, ...ids.map(titleById).filter(Boolean).map(t=>`<span class="pgp">${posterHTML(t)}</span>`)];
+    return `<span class="pgps" role="img" aria-label="${esc("For "+(a.forWhat.join(", ")||"your picks"))}">${all.length>3 ? all.slice(0,2).join("")+`<span class="pgp pgmore">+${all.length-2}</span>` : all.join("")}</span>`; };
+  const row = a => `<li>${logo(a.s)}<span class="pgn"><b>${esc(short(a.s))}</b>${a.have ? `<small>You have it</small>` : a.today ? "" : `<small>${esc(a.when)}</small>`}</span>${pics(a)}<b class="num pgpr">${money(a.s.price)}</b></li>`;
+  const need = acts.filter(a=>!a.have).length, shown = acts.length>4 ? acts.slice(0,3) : acts, more = acts.length - shown.length;
+  const drop = S.ownMode==="flex" ? (S.own||[]).filter(id=>!paid(p0).some(x=>baseId(x)===id)).map(svcById).filter(Boolean) : [];
+  const first = M.find(p=>p.total>0);
+  const start = `<section class="card pgcard"><div class="pghead"><h2>${need ? (need===1 ? "Start with this one" : `Start with these ${need}`) : acts.length ? `Your ${esc(monthLong(p0.m))}` : `Nothing to pay in ${esc(monthLong(p0.m))}`}</h2>${acts.length ? `<b class="num">${money(p0.total)}</b>` : ""}</div>
+    ${drop.length ? `<p class="pgdrop"><b>Cancel now:</b> ${esc(andList(drop.map(short)))}</p>` : ""}
+    ${acts.length ? `<ul class="pgrows">${shown.map(row).join("")}</ul>${more ? `<button class="btn small" data-go="4">+${more} more</button>` : ""}` : first ? `<p class="muted">You start paying in ${esc(monthLong(first.m))}.</p>` : ""}</section>`;
+  const max = Math.max(1, ...M.map(p=>p.total));
+  const bar = (p,i) => { const x = paid(p), vis = x.length>3 ? x.slice(0,2) : x;
+    return `<span class="${i?"":"now"} ${p.total>0?"":"free"}"><span class="pgst"><b class="num">${money0(p.total)}</b><i style="height:${p.total>0 ? Math.max(6, Math.round(p.total/max*64)) : 3}px"></i></span><span class="pgm">${mon(p)[0]}</span><span class="pgl">${vis.map(miniLogo).join("")}${x.length>vis.length ? `<small>+${x.length-vis.length}</small>` : ""}</span></span>`; };
+  const yearCard = first ? `<section class="card pgcard"><div class="pghead"><h2>Your year</h2></div>
+    <div class="pgbars" role="img" aria-label="${esc(M.map(p=>`${mon(p)} ${money0(p.total)}${paid(p).length ? " on "+andList(paid(p).map(short)) : ""}`).join(", "))}">${M.map(bar).join("")}</div></section>` : "";
+  return `<div class="pgwrap">${top + start + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
 }
 const monthLong = m => new Date(2000, m-1, 1).toLocaleDateString("en-US", {month:"long"});
 function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its own headline above
