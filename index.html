@@ -1506,7 +1506,7 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 @media (max-height:700px){ .qic{display:none} .qbody{padding-top:16px} .qopt{min-height:60px;padding:12px 14px} }
 /* v70 Plan page */
 .ppage{display:grid;gap:14px}
-.ppcol,.ppwide{display:grid;gap:14px;align-content:start;min-width:0}
+.ppcol,.ppwide{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;min-width:0}
 @media (min-width:900px){ .ppage{grid-template-columns:1fr 1fr;align-items:start} .ppwide{grid-column:1 / -1} }
 .ppage .card,.ppdetail .card{margin:0}
 .pphead .label{margin:0 0 4px}
@@ -1605,13 +1605,14 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .amhead{display:flex;align-items:center;gap:10px}.amhead h2{flex:1;font-size:1.25rem;margin:0}.amhead .num{font-size:1.08rem}
 .amarr{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink)}
 .amarr:disabled{opacity:.35;cursor:default}.amarr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.amarr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.amwrap .pgrows li{flex-wrap:wrap;row-gap:8px}.amwrap .mico .mlogo{width:40px;height:40px;border-radius:10px;font-size:.9rem;margin:0}
+.amwrap .pgrows li{flex-wrap:wrap;gap:8px 9px}.amwrap .mico .mlogo{width:40px;height:40px;border-radius:10px;font-size:.9rem;margin:0}
 .amwrap .pgn small{display:grid}.amwrap .pgn .amadd{color:var(--accent);font-weight:700}.amwrap .amcut{color:var(--warn);font-weight:700}
 .amwrap button.pgp{border:0;padding:0;margin:0;font:inherit;cursor:pointer;color:var(--ink)}.amwrap button.pgp:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.amwrap button.pgmore{font-size:.82rem;font-weight:700;color:var(--muted)}
+.amwrap .pgrows li .tdgo{margin-left:-4px}
 .amall{flex:0 0 100%;flex-wrap:wrap}.amnone{margin:10px 0 2px}
 .ambtns{display:flex;gap:10px}.ambtns .btn{flex:1;justify-content:center;text-align:center;font-size:.92rem;padding-inline:10px}
 .ambk{display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}.ambk svg{width:16px;height:16px}
-@media (max-width:350px){.ambars .pgst b,.ambars .pgm{font-size:.62rem}.amwrap .pgrows li{gap:8px}}
+@media (max-width:350px){.ambars .pgst b,.ambars .pgm{font-size:.62rem}.amwrap .pgrows li{gap:8px 6px}.amwrap .mico .mlogo{width:30px;height:30px;font-size:.7rem}.amwrap .pgp{width:24px}.amwrap .pgpr{font-size:.88rem}.amwrap .tdgo{width:28px;height:28px}.amwrap .pgn{font-size:.92rem}.amhead{gap:6px}.amhead h2{font-size:1.08rem}.amhead .num{font-size:.98rem}.amarr{width:34px;height:34px}}
 /* v97 check-in card + long show note */
 .ckin{display:grid;gap:10px;padding:12px 14px}
 .ckrow{display:flex;gap:14px;align-items:center}.ckrow > div{min-width:0}
@@ -3334,7 +3335,7 @@ function setView(v){
   if (!(v in VIEW_STEP)) v = "home";            // e.g. the old Reminders section
   if (S.mode==="svc" ? !["home","bills","deals","settings"].includes(v) : ["bills","deals"].includes(v)) v = "home";   // v88: each mode has its own tabs
   S.view = v; S.step = VIEW_STEP[v];
-  if (v==="plan") S.tab = "plan";              // v70: Plan always opens on its main page
+  if (v==="plan"){ S.tab = "plan"; amMonth = 0; amOpen = ""; }   // v70: Plan always opens on its main page
 }
 function go(step){
   if (ME && S.onboarded && S.mode==="svc" && step===0){ S.onboarded = false; S.step = 0; save(); render(); window.scrollTo({top:0}); return; }   // v88: edit services
@@ -4356,45 +4357,6 @@ const svcLabel = s => esc((SVC_SHORT[s.id]||s.name).replace(/\s*\(with ads\)$/,"
 const icoBadge = (svc, kind, small) => `<span class="mico ${kind} ${small?"sm":""}" aria-hidden="true">${miniLogo(svc)}${kind==="add"||kind==="cut"?`<i>${kind==="add"?"+":"−"}</i>`:""}</span>`;
 const storeLink = svc => { const host = svc.url ? svc.url.replace(/^https?:\/\/(www\.)?/,"").replace(/\/.*$/,"") : ""; return host ? `<a class="tdgo" href="${esc(svc.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(host)}">↗</a>` : ""; };
 
-function planHeader(P){
-  const {rot, save} = planSummary(P), p0 = rot.months[0], main = simplePlan(P.needs, P.svcs).main;
-  const own = ownedSvcs().filter(x=>!x.perk || x.listPrice>0);   // v74: $0 perks aren't something you pay
-  return `<section class="card pphead">
-    <p class="label">Your plan · next 12 months</p>
-    <div class="pptot"><b class="ppbig num">${money0(rot.total)}</b><span class="ppunit">total</span>${save>1?`<span class="pppill">saves ${money0(save)}/yr</span>`:""}</div>
-    <p class="ppline"><b class="num">${money(p0.total)}</b> this month · <b class="num">${money0(rot.total/12)}</b> a month on average</p>
-    ${own.length ? `<p class="ppown">${own.slice(0,4).map(s=>miniLogo(s)).join("")}<span>+ ${money(ownedMonthly())}/mo ${esc(andList(own.map(s=>s.name)))} you already pay</span></p>` : ""}
-    ${main.uncovered.length ? `<p class="small" style="color:var(--warn);margin:6px 0 0">${main.uncovered.length} pick${main.uncovered.length>1?"s aren't":" isn't"} on any service we price: ${esc(main.uncovered.map(n=>n.groupLabel).join(", "))}.</p>` : ""}
-  </section>`;
-}
-function thisMonthCard(P){
-  const rot = P.rot, c = monthChanges(rot, 0), cmb = comboByMonth(P), monthName = monthLong(c.p.m);
-  const have = id => isActive(id) || flexHave(id);
-  const row = (id, kind) => { const svc = svcById(id) || P.svcs.find(s=>s.id===id); if (!svc) return "";
-    const s = [...c.p.chosen, ...c.p.binge].find(x=>x.id===id), cb = cmb.get("0|"+baseId(svc)), done = kind==="add" && have(baseId(svc));
-    const cd = kind==="cut" ? cancelDateFor(id, 0) : null;
-    const right = kind==="cut" ? `<span class="ppwhen cut">${cd && +cd>+todayLocal() ? "by "+shortDay(cd) : "today"}</span>` : `<span class="mono ppprice">${money((s||svc).price||0)}</span>`;
-    return `<li class="tdq ${done?"done":""}">${icoBadge(svc, done?"keep":kind)}<span class="tdqn"><b>${svcLabel(svc)}</b>${cb?`<span class="ppstar">★${cb.picks.length}</span>`:""}${done?`<span class="ppok">✓ Have it</span>`:""}</span>${right}${storeLink(svc)}</li>`; };
-  const rows = [...c.added.map(id=>row(id,"add")), ...c.dropped.map(id=>row(id,"cut"))].join("");
-  const need = c.added.filter(id=>{ const svc = svcById(id) || P.svcs.find(x=>x.id===id); return svc && !have(baseId(svc)); }).length;   // v80: same lookup as the rows
-  // NEXT: the next months with changes, at most 3 icons
-  const nx = [];
-  for (let i=1; i<rot.months.length && nx.length<3; i++){
-    const m = monthChanges(rot, i); if (!m.added.length && !m.dropped.length) continue;
-    const icons = [...m.added.map(id=>({id,k:"add"})), ...m.dropped.map(id=>({id,k:"cut"}))];
-    nx.push({i, icons});
-  }
-  let shown = 0, more = 0;
-  const nextItems = nx.map(x=>{ const room = Math.max(0, 3-shown); const ic = x.icons.slice(0, room); shown += ic.length; more += x.icons.length - ic.length; if (!ic.length) return "";
-    return `<span class="tdnx"><span class="ppnd">${MONTH_NAMES[rot.months[x.i].m-1]} 1</span>${ic.map(o=>icoBadge(svcById(o.id)||{name:o.id,color:"#556"}, o.k, true)).join("")}</span>`; }).join("");
-  const next = nx.length ? `<button class="tdnext" data-msheet="${nx[0].i}" aria-label="Next changes. Open ${monthLong(rot.months[nx[0].i].m)}"><span class="tdnl">Next</span>${nextItems}${more?`<span class="tdnmore">+${more}</span>`:""}<span class="tdnarr" aria-hidden="true">›</span></button>` : "";
-  const pill = need ? `<span class="pptag">${need} to sign up</span>` : rows ? `<span class="pptag ok">✓ All set</span>` : "";
-  return `<section class="card ppmonth">
-    <div class="tdhead"><h2>${esc(monthName)}</h2>${pill}<span class="ppmtot mono">${money(c.p.total)}</span></div>
-    ${rows ? `<ul class="tdqs">${rows}</ul>` : `<p class="small muted">Nothing new to pay for this month.</p>`}
-    ${next}
-  </section>`;
-}
 function allYearCard(P){
   const K = keptServices(P); if (!K.length) return "";
   const sum = K.reduce((a,k)=>a+k.price,0);
@@ -4405,97 +4367,12 @@ function allYearCard(P){
       return `<li class="tdq" data-timing="${esc(first||"")}" role="button" tabindex="0" aria-label="${svcLabel(k.svc)}, kept all year. Open the show">${`<span class="mico rep" aria-hidden="true">${miniLogo(k.svc)}<i><svg viewBox="0 0 24 24">${QI.repeat}</svg></i></span>`}<span class="tdqn"><b>${svcLabel(k.svc)}</b><span class="muted">For ${k.shows.length} rewatch${k.shows.length===1?"":"es"}${k.ride?` · ${k.ride} more pick${k.ride===1?" rides":"s ride"} along`:""}</span></span><span class="mono ppprice">${money(k.price)}</span></li>`; }).join("")}</ul>
   </section>`;
 }
-function yearCard(P){
-  const rot = P.rot, max = Math.max(1, ...rot.months.map(p=>p.total)), cmbI = new Set(combosFor(P).list.map(c=>c.i));
-  const K = keptServices(P), keptIds = K.map(k=>baseId(k.svc));
-  const keptNeeds = P.needs.filter(n=>n.kind==="title" && n.mode==="always");
-  const baseOf = p => { const paid = [...p.chosen,...p.binge].filter(s=>s.price>0 && !s.own), used = new Set();
-    keptNeeds.forEach(n=>{ const s = paid.find(x=>n.tokens.some(t=>x.tokens.includes(t))); if (s) used.add(s); });
-    return [...used].reduce((a,s)=>a+s.price,0); };
-  const bars = rot.months.map((p,i)=>{ const h = p.total>0 ? Math.max(8, Math.round(p.total/max*100)) : 0;
-    const b = keptIds.length ? Math.min(p.total, baseOf(p)) : 0, bh = p.total>0 ? Math.round(h*b/p.total) : 0;
-    return `<button class="ybar ${i===0?"now":""} ${p.total>0?"":"zero"}" data-msheet="${i}" aria-label="${esc(`${monthLong(p.m)}: ${money(p.total)}${b?`, ${money(b)} of it all year`:""}${cmbI.has(i)?", combo month":""}. Open month`)}">
-      <span class="ystar">${cmbI.has(i)?"★":""}</span><span class="ytrack" style="flex-direction:column;justify-content:flex-end">${h-bh>0?`<span class="yfill ${bh?"rot":""}" style="height:${h-bh}%"></span>`:""}${bh?`<span class="ybase" style="height:${bh}%"></span>`:""}</span><span class="ymon">${MONTH_NAMES[p.m-1][0]}</span></button>`; }).join("");
-  const peakI = rot.months.reduce((a,p,i)=>p.total>rot.months[a].total?i:a, 0), peak = rot.months[peakI];
-  // free runs, e.g. "May–Aug"
-  const runs = []; let st = null;
-  rot.months.forEach((p,i)=>{ if (p.total<=0){ if (st===null) st = i; } else if (st!==null){ runs.push([st,i-1]); st = null; } });
-  if (st!==null) runs.push([st, rot.months.length-1]);
-  const runTxt = runs.map(([a,b])=>a===b ? MONTH_NAMES[rot.months[a].m-1] : `${MONTH_NAMES[rot.months[a].m-1]}–${MONTH_NAMES[rot.months[b].m-1]}`).join(", ");
-  return `<section class="card ppyear">
-    <div class="tdhead"><h2>Your year</h2>${cmbI.size?`<span class="ppleg">★ combo month</span>`:""}</div>
-    <div class="ybars" role="group" aria-label="Cost by month. Tap a month to open it">${bars}</div>
-    ${K.length ? `<p class="yleg"><span><i style="background:#2c4050"></i>All year</span><span><i style="background:#2b5a52"></i>Rotating</span></p>` : ""}
-    <p class="ppfoot">Most <b>${MONTH_NAMES[peak.m-1]} <span class="mono">${money(peak.total)}</span></b>${runTxt?` · Free <b>${esc(runTxt)}</b>`:""}</p>
-  </section>`;
-}
-const openCombos = new Set();
-function combosCard(P){
-  const C = combosFor(P); if (!C.list.length) return "";
-  const rows = C.list.map((c,k)=>{ const id = c.i+"|"+baseId(c.svc), open = openCombos.has(id);
-    return `<li class="ppcb ${open?"open":""}"><button class="ppcbrow" data-cbopen="${esc(id)}" aria-expanded="${open}">${logo(c.svc)}<span class="ppcbt"><b>${c.picks.length} picks</b> · ${esc(monthLong(c.m))}</span><span class="tchev" aria-hidden="true"></span></button>
-      ${open ? `<div class="ppcbbody">${comboPosters(c)}<p class="small">${esc(c.picks.map(x=>x.label).join(", "))}</p><p class="small muted">One ${svcLabel(c.svc)} month at ${money(c.price)} covers ${c.picks.length===2?"both":"all "+c.picks.length}.</p></div>` : ""}</li>`; }).join("");
-  return `<section class="card ppcombos">
-    <div class="tdhead"><h2>Combos</h2><span class="cbsave cbpicks">${C.picks} picks</span></div>
-    <ul class="ppcbs">${rows}</ul>
-  </section>`;
-}
-function planRows(P){
-  const rot = P.rot;
-  const changed = rot.months.filter((p,i)=>{ const c = monthChanges(rot,i); return c.added.length || c.dropped.length; }).length;
-  const done = id => ((S.watched||{})[id]||{}).status==="finished";
-  const ts = S.titles.map(titleById).filter(t=>t && !done(t.id));
-  const nShow = ts.filter(t=>t.type==="show").length, nMovie = ts.filter(t=>t.type==="movie").length;
-  const cnt = (n,a,b) => n ? `${n} ${n===1?a:b}` : "";
-  const games = P.games || [];
-  let gamesTxt = "";
-  if (games.length){
-    const byTeam = {}; games.forEach(n=>(byTeam[n.team] = byTeam[n.team]||[]).push(n));
-    let free = 0;
-    const parts = Object.entries(byTeam).map(([tid,list])=>{ const info = list.map(n=>gameInfo(P,n)); free += info.filter(g=>!g.picked && !g.extra).length;
-      return `${shortTeam(teamById(tid))||"Team"} ${info.filter(g=>g.picked).length} of ${list.length}`; });
-    if (free) parts.push(`${free} free to add`);
-    gamesTxt = parts.join(" · ");
-  }
-  const row = (tab, icon, title, sub) => `<button class="pprow" data-tab="${tab}">${qIcon(icon,"pprico")}<span class="pprt"><b>${title}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="tdnarr" aria-hidden="true">›</span></button>`;
-  return `<div class="pprows">
-    ${row("months","cal","Month by month", `12 months · ${changed} with changes`)}
-    ${nShow||nMovie ? row("shows","tv","When you'll watch", [cnt(nShow,"show","shows"), cnt(nMovie,"movie","movies")].filter(Boolean).join(" · ")) : ""}
-    ${games.length ? row("games","ball","Your games", gamesTxt) : ""}
-  </div>`;
-}
 const priceNote = () => `<p class="ppnote">List prices as of ${esc(PRICES_AS_OF)}, before tax <button class="linkish small" data-act="aboutprices"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>About prices</button></p>`;
 function aboutPrices(){
   showModal(`<div class="msheet"><div class="mshead"><h2>About prices</h2><button class="btn ghost small" data-act="closemodal" data-focus>Close</button></div>
     <p>Prices are US list prices as of ${esc(PRICES_AS_OF)}, before tax and regional sports fees. Local team networks and apps are from a hand-checked 2026-27 table (last checked ${esc(LOCAL_VERIFIED)}); rights change every season. Check each provider before you sign up.</p>
     ${tmdbOk?`<p class="small muted">Title data from TMDB; streaming data powered by JustWatch.</p>`:""}</div>`);
 }
-function monthSheetHTML(i){
-  const P = curPlan(), rot = P.rot, n = rot.months.length; i = Math.max(0, Math.min(n-1, i));
-  const c = monthChanges(rot, i), p = c.p, prev = rot.months[i-1], cmb = comboByMonth(P);
-  const yr = monthStart(i).getFullYear();
-  const diff = prev ? Math.round((p.total-prev.total)*100)/100 : 0;
-  const delta = !prev ? "" : Math.abs(diff)<0.01 ? `Same as ${monthLong(prev.m)}` : `${diff>0?"▲":"▼"} ${money(Math.abs(diff))} ${diff>0?"more":"less"} than ${monthLong(prev.m)}`;
-  const anyCombo = [...cmb.keys()].some(k=>k.startsWith(i+"|"));
-  const startD = i===0 ? null : monthStart(i);
-  const row = (id, kind) => { const svc = svcById(id) || P.svcs.find(s=>s.id===id); if (!svc) return "";
-    const s = [...p.chosen, ...p.binge].find(x=>x.id===id) || svc, cb = cmb.get(i+"|"+baseId(svc));
-    const what = kind==="cut" ? "Not needed this month" : namesLine(svcFor(P, i, id));
-    let right = `<span class="mono">${money(s.price||0)}</span>`;
-    if (kind==="add") right = `<span class="ppwhen add">${startD ? shortDay(startD) : "Today"}</span>`;
-    if (kind==="cut"){ const cd = cancelDateFor(id, i); right = `<span class="ppwhen cut">${cd ? (+cd<=+todayLocal() ? "today" : "by "+shortDay(cd)) : "before it renews"}</span>`; }
-    return `<li class="msrow">${icoBadge(svc, kind)}<span class="msn"><b>${svcLabel(svc)}${cb?` <span class="ppstar">★${cb.picks.length}</span>`:""}</b>${what?`<small>${esc(what)}</small>`:""}</span>${right}</li>`; };
-  const rows = [...c.added.map(id=>row(id,"add")), ...c.dropped.map(id=>row(id,"cut")), ...c.kept.map(id=>row(id,"keep"))].join("");
-  const own = ownedSvcs().filter(x=>!x.perk || x.listPrice>0);   // v74: $0 perks aren't something you pay
-  return `<div class="msheet" data-msi="${i}">
-    <div class="mshead"><div><h2>${esc(monthLong(p.m))} ${yr}</h2>${delta||anyCombo?`<p class="mssub">${delta?`<span>${esc(delta)}</span>`:""}${anyCombo?`<span class="cbtag">★ combo</span>`:""}</p>`:""}</div><b class="mono mstot">${money(p.total)}</b></div>
-    ${rows ? `<ul class="msrows">${rows}</ul>` : `<p class="muted">Nothing to pay this month.</p>`}
-    ${longNote(P, i)}
-    ${own.length ? `<p class="small muted">Plus ${money(ownedMonthly())} for ${esc(andList(own.map(s=>s.name)))}, which you already pay.</p>` : ""}
-    <div class="msnav">${i>0?`<button class="linkish" data-msheet="${i-1}">‹ ${MONTH_NAMES[rot.months[i-1].m-1]}</button>`:"<span></span>"}<button class="btn ghost small" data-act="closemodal">Close</button>${i<n-1?`<button class="linkish" data-msheet="${i+1}">${MONTH_NAMES[rot.months[i+1].m-1]} ›</button>`:"<span></span>"}</div>
-  </div>`;
-}
-function openMonthSheet(i){ showModal(monthSheetHTML(i)); }
 function gamesTeamRows(P){
   const games = P.games || []; if (!games.length) return "";
   const byTeam = {}; games.forEach(n=>(byTeam[n.team] = byTeam[n.team]||[]).push(n));
@@ -4505,10 +4382,14 @@ function gamesTeamRows(P){
     const right = free.length ? `<button class="btn small primary" data-gaddset="${esc(free.map(g=>g.n.key).join(","))}">+ Add ${free.length===1?"1 game":free.length+" games"}</button>` : `<span class="ppok">✓</span>`;
     return `<li class="tdq">${teamMark(tm)}<span class="tdqn"><b>${esc(shortTeam(tm)||tm.name||"Team")}</b><span class="muted">${inP} of ${list.length} in your plan</span></span>${right}</li>`; }).join("")}</ul></section>`;
 }
+/* the two things people change from here: when they watch, and single games */
+function planBtns(P){
+  const shows = S.titles.some(id=>titleById(id) && ((S.watched||{})[id]||{}).status!=="finished"), games = (P.games||[]).length;
+  return shows || games ? `<div class="ambtns">${shows ? `<button class="btn" data-tab="shows">When you'll watch</button>` : ""}${games ? `<button class="btn" data-tab="games">Choose games</button>` : ""}</div>` : "";
+}
 function planDetail(P, tab){
   const rot = P.rot, needs = P.needs;
-  const back = `<button class="ppback" data-tab="plan">‹ Plan</button>`;
-  if (tab==="months") return `${back}<h1 class="pagetitle">Month by month</h1><div class="card">${monthList(rot, needs.filter(n=>n.dated), true)}</div>${priceNote()}`;
+  const back = `<button class="btn small ambk" data-tab="plan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Plan</button>`;
   if (tab==="shows"){
     ensureAir();
     const hasCatch = rot.months.some(p=>p.catch.length);
@@ -4529,22 +4410,17 @@ function pinNote(rot, needs){
     <button class="btn small ${save>0.5?"primary":"ghost"}" data-spread="cheapest">Back to the lowest price</button></p>`;
 }
 function planPage(P){
-  if (S.tab==="rotate") S.tab = "months";
-  const tab = ["months","shows","games"].includes(S.tab) ? S.tab : "plan";
+  if (S.tab==="rotate" || S.tab==="months") S.tab = "plan";   // v101: the months are on the main Plan page
+  const tab = ["shows","games"].includes(S.tab) ? S.tab : "plan";
   if (tab!=="plan") return `<div class="ppdetail fade">${planDetail(P, tab)}</div>`;
   return `<div class="ppage fade">
-    <div class="ppcol">${planHeader(P)}${allYearCard(P)}${thisMonthCard(P)}${longNote(P,0)}</div>
-    <div class="ppcol">${yearCard(P)}${combosCard(P)}</div>
-    <div class="ppwide">${planRows(P)}${skippedNote(P)}
+    <div class="ppcol amwrap">${pgTop(P)}${monthView(P, true)}</div>
+    <div class="ppcol">${planBtns(P)}${allYearCard(P)}${pgHave(P)}${skippedNote(P)}
       <details class="card hmanage"><summary><b>All subscriptions and dates</b><span class="small muted">Switches, dates and costs for every service</span></summary>${subsCard(P).replace(/^<section class="card dsubs">/, '<section class="dsubs">')}</details>
       ${priceNote()}</div>
   </div>`;
 }
 document.addEventListener("click", e=>{
-  const m = e.target.closest && e.target.closest("[data-msheet]");
-  if (m){ e.preventDefault(); openMonthSheet(+m.dataset.msheet); return; }
-  const cb = e.target.closest && e.target.closest("[data-cbopen]");
-  if (cb){ const id = cb.dataset.cbopen; openCombos.has(id) ? openCombos.delete(id) : openCombos.add(id); keepScrollRender(); return; }
   const a = e.target.closest && e.target.closest('[data-act="aboutprices"]');
   if (a){ aboutPrices(); return; }
 });
@@ -8175,44 +8051,51 @@ function monthsPage(P){
   const games = gamePicker(P);
   if (amPage==="watch") return subPage("Watch time", spreadControl(rot, P.needs, pricedServices(S)));
   if (amPage==="games" && games) return subPage("Choose games", games);
+  const hrs = {5:"A little", 10:"Some", 20:"A lot"}[weeklyHours()] || "";
+  return `<div class="pgwrap amwrap"><h1 class="sr">All months</h1>${monthView(P)}
+    <div class="ambtns"><button class="btn" data-ampage="watch">Watch time${hrs ? `: ${hrs}` : ""}</button>${games ? `<button class="btn" data-ampage="games">Choose games</button>` : ""}</div></div>`;
+}
+/* v101: member = the signed-in Plan tab, which also knows what they've signed up for and links to each service */
+function monthView(P, member){
+  const rot = P.rot, M = rot.months, n = M.length;
   const i = amMonth = Math.max(0, Math.min(n-1, amMonth)), p = M[i], today = todayLocal();
   const paid = q => q ? [...q.chosen, ...q.binge].filter((x,k,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===k) : [];
   const now = paid(p), before = i ? paid(M[i-1]).map(baseId) : (S.ownMode==="flex" ? (S.own||[]).slice() : []);
   const rem = buildReminders("rotate", rot, P.needs, P.svcs).filter(r=>r.svc);
   const from = +monthStart(i), to = i<n-1 ? +monthStart(i+1) : Infinity;
-  const cutIn = id => rem.find(r=>r.type==="cancel" && baseId(r.svc)===id && +r.date>=(i ? from : 0) && +r.date<to);
+  const asks = member && i===0 ? checkIns(P).map(c=>c.id) : [], stops = member && i===0 ? stopIds() : [];   // Home is asking "Done with X?", or they said yes
+  const have0 = id => i===0 && (flexHave(id) || (!!member && isActive(id)));
+  const cutIn = id => asks.includes(id) ? null : rem.find(r=>r.type==="cancel" && baseId(r.svc)===id && +r.date>=(i ? from : 0) && +r.date<to);
   const startOf = id => { const r = rem.find(r=>r.type==="sub" && baseId(r.svc)===id && +r.date>=from-3*864e5 && +r.date<to-3*864e5); return i===0 && (!r || +r.date<=+today) ? "Start today" : "Start "+shortDay(r ? r.date : monthStart(i)); };
   // sport icons, then posters (each poster opens its timing sheet)
-  const pics = x => { const id = baseId(x), has = t => t.tokens.some(k=>x.tokens.includes(k)), mine = P.needs.filter(t=>t.months && t.months.includes(p.m) && has(t));
+  const pics = (x, max=3) => { const id = baseId(x), has = t => t.tokens.some(k=>x.tokens.includes(k)), mine = P.needs.filter(t=>t.months && t.months.includes(p.m) && has(t));
     const lg = [...new Set(p.active.filter(t=>t.kind!=="title" && has(t)).map(t=>t.group.split(":")[1]))].map(l=>`<span class="pgp pgsp" role="img" aria-label="${esc((leagueById(l)||{}).name||"Sports")}">${leagueArt(l)}</span>`);
     const ids = [...new Set([...mine.filter(t=>t.kind==="title" && t.dated).map(t=>t.titleId), ...p.catch.filter(c=>baseId({id:c.svcId})===id).map(c=>c.titleId)])];
     const all = [...lg, ...ids.map(titleById).filter(Boolean).map(t=>`<button class="pgp" data-timing="${esc(t.id)}" aria-label="${esc(t.title)}. Change when you watch it">${posterHTML(t)}</button>`)];
     if (!all.length) return ["",""];
-    if (all.length<=3) return [`<span class="pgps">${all.join("")}</span>`, ""];
+    if (all.length<=max) return [`<span class="pgps">${all.join("")}</span>`, ""];
     const open = amOpen===i+"|"+id;
-    return [`<span class="pgps">${open ? "" : all.slice(0,2).join("")}<button class="pgp pgmore" data-amopen="${esc(i+"|"+id)}" aria-expanded="${open}" aria-label="${open?"Show fewer":`Show all ${all.length}`}">${open ? "−" : "+"+(all.length-2)}</button></span>`, open ? `<span class="pgps amall">${all.join("")}</span>` : ""]; };
-  const row = (x, kind, note, cls, price) => { const [a, b] = kind==="cut" ? ["",""] : pics(x);
-    return `<li>${icoBadge(svcById(baseId(x))||x, kind)}<span class="pgn"><b>${esc(pgShort(x))}</b><small class="${cls}">${note}</small></span>${a}${price ? `<b class="num pgpr">${money(price)}</b>` : ""}${b}</li>`; };
+    return [`<span class="pgps">${open ? "" : all.slice(0,max-1).join("")}<button class="pgp pgmore" data-amopen="${esc(i+"|"+id)}" aria-expanded="${open}" aria-label="${open?"Show fewer":`Show all ${all.length}`}">${open ? "−" : "+"+(all.length-max+1)}</button></span>`, open ? `<span class="pgps amall">${all.join("")}</span>` : ""]; };
+  const row = (x, kind, note, cls, price, link) => { const [a, b] = kind==="cut" ? ["",""] : pics(x, link ? 2 : 3);
+    return `<li>${icoBadge(svcById(baseId(x))||x, kind)}<span class="pgn"><b>${esc(pgShort(x))}</b><small class="${cls}">${note}</small></span>${a}${price ? `<b class="num pgpr">${money(price)}</b>` : ""}${link||""}${b}</li>`; };
   const tail = id => { const c = cutIn(id); return c ? `<span class="amcut">Cancel by ${shortDay(c.date)}</span>` : ""; };
   const adds = now.filter(x=>!before.includes(baseId(x))), keeps = now.filter(x=>before.includes(baseId(x)));
-  const gone = [...new Set([...before, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!now.some(x=>baseId(x)===id));
+  const gone = [...new Set([...before, ...stops, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!asks.includes(id) && !now.some(x=>baseId(x)===id));
   const cuts = gone.map(id=>({id, svc:svcById(id)||P.svcs.find(x=>baseId(x)===id), c:cutIn(id)})).filter(g=>g.svc && (g.c || i===0)   // a cancel dated last month was already shown there
     || g.svc && !rem.some(r=>r.type==="cancel" && baseId(r.svc)===g.id && +r.date<from && i && +r.date>=+monthStart(i-1)));
   const have = [...p.chosen, ...p.binge].filter((x,k,a)=>x.own && a.findIndex(y=>baseId(y)===baseId(x))===k && pics(x)[0]);
   const rows = [
-    ...adds.map(x=>row(x, flexHave(baseId(x)) && i===0 ? "keep" : "add", (flexHave(baseId(x)) && i===0 ? "Keep it" : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price)),
+    ...adds.map(x=>row(x, have0(baseId(x)) ? "keep" : "add", (have0(baseId(x)) ? (member ? "You have it" : "Keep it") : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price, member && i===0 && !have0(baseId(x)) ? storeLink(svcById(baseId(x))||x) : "")),
     ...cuts.map(g=>row(g.svc, "cut", g.c ? (+g.c.date<=+today ? "Cancel today" : "Cancel by "+shortDay(g.c.date)) : i ? "Cancel before it renews" : "Cancel today", "amcut")),
     ...keeps.map(x=>row(x, "keep", "Keep it"+tail(baseId(x)), "", x.price)),
     ...have.map(x=>row(x, "keep", x.perk ? "Comes with "+esc(x.perk) : "You already have it", ""))].join("");
   const max = Math.max(1, ...M.map(q=>q.total));
   const bars = `<div class="ambars" role="group" aria-label="Pick a month">${M.map((q,k)=>`<button class="${k===i?"on":""} ${q.total>0?"":"free"}" data-ammonth="${k}" aria-pressed="${k===i}" aria-label="${esc(monthLong(q.m))}, ${money0(q.total)}"><span class="pgst"><b class="num">${money0(q.total)}</b><i style="height:${q.total>0 ? Math.max(6, Math.round(q.total/max*60)) : 3}px"></i></span><span class="pgm">${MONTH_NAMES[q.m-1]}</span></button>`).join("")}</div>`;
   const arrow = (d, on, lab) => `<button class="amarr" data-ammonth="${i+d}" ${on?"":"disabled"} aria-label="${lab}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d<0 ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}"/></svg></button>`;
-  const hrs = {5:"A little", 10:"Some", 20:"A lot"}[weeklyHours()] || "";
-  return `<div class="pgwrap amwrap"><h1 class="sr">All months</h1>${bars}
+  return `${bars}
     <section class="card pgcard" aria-live="polite"><div class="amhead">${arrow(-1, i>0, "Previous month")}<h2>${esc(monthLong(p.m))}</h2><b class="num">${money(p.total)}</b>${arrow(1, i<n-1, "Next month")}</div>
       ${rows ? `<ul class="pgrows">${rows}</ul>` : `<p class="muted amnone">Nothing to pay or do.</p>`}</section>
-    ${longNote(P, i)}
-    <div class="ambtns"><button class="btn" data-ampage="watch">Watch time${hrs ? `: ${hrs}` : ""}</button>${games ? `<button class="btn" data-ampage="games">Choose games</button>` : ""}</div></div>`;
+    ${longNote(P, i)}`;
 }
 document.addEventListener("click", e=>{
   const b = e.target.closest && e.target.closest("[data-ammonth],[data-ampage],[data-amopen]"); if (!b) return; const d = b.dataset;
@@ -8221,14 +8104,28 @@ document.addEventListener("click", e=>{
   if (d.amopen!==undefined){ amOpen = amOpen===d.amopen ? "" : d.amopen; keepScrollRender(); return; }
   amPage = d.ampage; render(); window.scrollTo({top:0});
 });
-function planGlance(P){
-  const {main, year, rot, save} = planSummary(P), p0 = rot.months[0], acts = monthActions(P), M = rot.months;
-  const mon = p => MONTH_NAMES[p.m-1], paid = p => [...p.chosen, ...p.binge].filter((x,i,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===i);
-  const short = pgShort;
+/* the yearly cost, the full price crossed out, the savings tag */
+function pgTop(P){
+  const {main, year, rot, save} = planSummary(P);
   const nPaid = main.chosen.filter(x=>x.price>0 && !x.own).length, saves = save>1;
-  const top = `<section class="fade"><h1 class="pgtop"><span class="pgbig num">${money0(rot.total)}</span>${saves ? `<s class="pgwas num" aria-hidden="true">${money0(year)}</s>` : ""}<span class="pgunit">for the year</span></h1>
+  return `<section class="fade"><h1 class="pgtop"><span class="pgbig num">${money0(rot.total)}</span>${saves ? `<s class="pgwas num" aria-hidden="true">${money0(year)}</s>` : ""}<span class="pgunit">for the year</span></h1>
     ${saves ? `<p class="pgsave"><span class="rvsave">You save ${money0(save)}</span><span class="muted">vs keeping ${nPaid===1 ? "it" : nPaid===2 ? "both" : `all ${nPaid}`} all year</span></p>` : ""}
     ${main.uncovered.length ? `<p class="small pgwarn">Not on any service we price: ${esc([...new Set(main.uncovered.map(n=>n.groupLabel))].join(", "))}</p>` : ""}</section>`;
+}
+/* services they already pay for or get with something else */
+function pgHave(P){
+  const rot = P.rot, short = pgShort;
+  const own = ownedSvcs(), mineL = own.filter(x=>!x.perk), perkL = own.filter(x=>x.perk), mineCost = mineL.reduce((a,x)=>a+(x.listPrice||0),0);
+  const havePics = l => `<span class="pghl" aria-hidden="true">${l.slice(0,3).map(miniLogo).join("")}</span>`;
+  return own.length ? `<section class="card pgcard pghave"><h2>You already have</h2>
+    ${mineL.length ? `<p>${havePics(mineL)}<span><b>${esc(andList(mineL.map(short)))}</b><small>${rot.total>0 ? `Not part of the ${money0(rot.total)}` : "You keep paying for "+(mineL.length===1 ? "it" : "them")}</small></span><b class="num">${money(mineCost)}<small>/mo</small></b></p>` : ""}
+    ${perkL.map(x=>`<p>${havePics([x])}<span><b>${esc(short(x))}</b><small>Comes with ${esc(x.perk)}</small></span>${x.listPrice ? `<b class="num">${money(x.listPrice)}<small>/mo</small></b>` : ""}</p>`).join("")}</section>` : "";
+}
+function planGlance(P){
+  const rot = P.rot, p0 = rot.months[0], acts = monthActions(P), M = rot.months;
+  const mon = p => MONTH_NAMES[p.m-1], paid = p => [...p.chosen, ...p.binge].filter((x,i,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===i);
+  const short = pgShort;
+  const top = pgTop(P);
   // what each service is for this month: a sport icon per league, then posters
   const pics = a => {
     const mine = p0.active.filter(n=>n.tokens.some(t=>a.s.tokens.includes(t)));
@@ -8248,12 +8145,7 @@ function planGlance(P){
     return `<span class="${i?"":"now"} ${p.total>0?"":"free"}"><span class="pgst"><b class="num">${money0(p.total)}</b><i style="height:${p.total>0 ? Math.max(6, Math.round(p.total/max*64)) : 3}px"></i></span><span class="pgm">${mon(p)[0]}</span><span class="pgl">${vis.map(miniLogo).join("")}${x.length>vis.length ? `<small>+${x.length-vis.length}</small>` : ""}</span></span>`; };
   const yearCard = first ? `<section class="card pgcard"><div class="pghead"><h2>Your year</h2></div>
     <div class="pgbars" role="img" aria-label="${esc(M.map(p=>`${mon(p)} ${money0(p.total)}${paid(p).length ? " on "+andList(paid(p).map(short)) : ""}`).join(", "))}">${M.map(bar).join("")}</div></section>` : "";
-  const own = ownedSvcs(), mineL = own.filter(x=>!x.perk), perkL = own.filter(x=>x.perk), mineCost = mineL.reduce((a,x)=>a+(x.listPrice||0),0);
-  const havePics = l => `<span class="pghl" aria-hidden="true">${l.slice(0,3).map(miniLogo).join("")}</span>`;
-  const haveCard = own.length ? `<section class="card pgcard pghave"><h2>You already have</h2>
-    ${mineL.length ? `<p>${havePics(mineL)}<span><b>${esc(andList(mineL.map(short)))}</b><small>${rot.total>0 ? `Not part of the ${money0(rot.total)}` : "You keep paying for "+(mineL.length===1 ? "it" : "them")}</small></span><b class="num">${money(mineCost)}<small>/mo</small></b></p>` : ""}
-    ${perkL.map(x=>`<p>${havePics([x])}<span><b>${esc(short(x))}</b><small>Comes with ${esc(x.perk)}</small></span>${x.listPrice ? `<b class="num">${money(x.listPrice)}<small>/mo</small></b>` : ""}</p>`).join("")}</section>` : "";
-  return `<div class="pgwrap">${top + start + haveCard + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
+  return `<div class="pgwrap">${top + start + pgHave(P) + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
 }
 const monthLong = m => new Date(2000, m-1, 1).toLocaleDateString("en-US", {month:"long"});
 function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its own headline above
