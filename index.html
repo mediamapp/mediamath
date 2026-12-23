@@ -1487,7 +1487,7 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .qzip.ok{border-color:var(--accent)}.qzip.bad{border-color:var(--warn)}
 .qzico{width:24px;height:24px;stroke:var(--muted);stroke-width:1.8;flex:none}
 .qzip input{all:unset;flex:1;min-width:0;font-size:2rem;font-weight:700;letter-spacing:.16em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.qzip input::placeholder{color:#3a4b55}
+.qzip input::placeholder{color:var(--muted);font-weight:600;font-size:1.3rem;letter-spacing:0}.qskipbtn{width:100%;margin-top:10px;justify-content:center;text-align:center}.tsintro{display:flex;align-items:center;gap:12px}.tsintro p{flex:1;margin:0}.tsintro .btn{flex:none;max-width:50%}
 .qzipnote{margin:10px 0 0;font-weight:600;font-size:.95rem;color:var(--muted)}.qzipnote.ok{color:var(--accent)}.qzipnote.bad{color:var(--warn)}
 .qnextbtn{margin-top:18px;width:100%;justify-content:center;min-height:52px;font-size:1.05rem}
 .qnextbtn:disabled{opacity:.4}
@@ -1595,6 +1595,8 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pghave h2{font-size:1.12rem;margin:0}.pghave p{display:flex;align-items:center;gap:10px;margin:8px 0 0}.pghave p > span:nth-child(2){flex:1;min-width:0;display:grid;line-height:1.25}.pghave small{color:var(--muted);font-size:.82rem;font-weight:500}.pghave .num{flex:none}
 .pghl{display:flex;gap:4px;flex:none}.pghl .mlogo{width:26px;height:26px;border-radius:7px;margin:0}
 .pgnote{margin:0;text-align:center}
+.pgfree .tmark{width:40px;height:40px;flex:none;font-size:.8rem}.pgfree .tmark img{width:32px;height:32px}.pgfree .pgp{width:40px;aspect-ratio:1}
+.pgzip{display:flex;align-items:center;gap:12px}.pgzip > span{flex:1;min-width:0;display:grid;line-height:1.3}.pgzip small{color:var(--muted);font-size:.85rem}.pgzip .btn{flex:none}
 @media (max-width:350px){.pgst b{font-size:.62rem}.pgbars{gap:2px}.pgrows li{gap:9px}.pgp{width:28px}}
 /* v100 all months, one month at a time */
 .ambars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;text-align:center}
@@ -2215,7 +2217,7 @@ const LEAGUES = [
    {id:"cbs",label:"CBS games (incl. March Madness)",tokens:["cbs"]},
    {id:"tnt",label:"March Madness on TNT/TBS",tokens:["tnt"],months:[3,4]},
  ]},
- {id:"mls",name:"MLS",sub:"Pro soccer",months:[2,3,4,5,6,7,8,9,10,11,12],needs:[
+ {id:"mls",name:"MLS",sub:"Pro soccer",months:[2,3,4,5,7,8,9,10,11,12],needs:[
    {id:"all",label:"Every MLS match (Apple TV)",tokens:["mls"]},
  ]},
  {id:"epl",name:"Premier League",sub:"English soccer",months:[8,9,10,11,12,1,2,3,4,5],needs:[
@@ -2235,7 +2237,8 @@ const LEAGUES = [
 ];
 
 /* ZIP (first 3 digits) -> state. Approximate; the live app should use a ZIP -> DMA (TV market) table. */
-const ZIP3 = [[5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,54,"VT"],[55,55,"MA"],[56,59,"VT"],[60,69,"CT"],[70,89,"NJ"],
+const ZIP3 = [[6,7,"PR"],[8,8,"VI"],[9,9,"PR"],[90,98,"MIL"],[340,340,"MIL"],[962,966,"MIL"],[969,969,"GU"],   // v102: territories and military mail
+ [5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,54,"VT"],[55,55,"MA"],[56,59,"VT"],[60,69,"CT"],[70,89,"NJ"],
  [100,149,"NY"],[150,196,"PA"],[197,199,"DE"],[200,205,"DC"],[206,219,"MD"],[220,246,"VA"],[247,268,"WV"],[270,289,"NC"],[290,299,"SC"],
  [300,319,"GA"],[320,349,"FL"],[350,369,"AL"],[370,385,"TN"],[386,397,"MS"],[398,399,"GA"],[400,427,"KY"],[430,459,"OH"],[460,479,"IN"],
  [480,499,"MI"],[500,528,"IA"],[530,549,"WI"],[550,567,"MN"],[569,569,"DC"],[570,577,"SD"],[580,588,"ND"],[590,599,"MT"],[600,629,"IL"],
@@ -2482,7 +2485,8 @@ function isInMarket(team, S){
 
 /* Every need: {key, group, groupLabel, label, tokens, months, kind} */
 /* Last event of a season, when it ends partway through a month (F1 2026: Abu Dhabi GP, Dec 6). */
-const SEASON_END = {f1:"2026-12-06"};
+/* MLS 2026: MLS Cup, Dec 18. 2027 is a short February to May season, then the new calendar starts in July, so June has no matches. */
+const SEASON_END = {f1:"2026-12-06", mls:"2026-12-18"};
 function buildNeeds(S){
   const needs = [];
   for (const id of S.titles){
@@ -3344,6 +3348,9 @@ function go(step){
   } else if (step>=5){                          // finishing: guests save the plan to a new account, members open the dashboard
     if (!ME){ openSaveSheet(); return; }
     S.onboarded = true; S.firstRun = true; setView("home");
+  } else if (step===2 && S.mode!=="svc" && !hasAnything()){   // v102: nothing picked, so there's nothing to plan. Ask here, not after the questions
+    showModal(`<div class="mbody"><h2 style="font-size:1.35rem">Pick one thing first</h2><p class="muted">Add one show or one team and we'll find the cheapest way to watch it.</p></div>
+      <div class="dfoot"><button class="btn ghost" data-act="pickteam">Pick a team</button><button class="btn primary" data-act="pickshow" data-focus>Pick a show</button></div>`); return;
   } else if (S.editing && step===3 && S.step<2 && zipNeeded() && !zipOk()){   // v99: first sport added while editing, so only ZIP and antenna are asked
     S.step = 2; S.qi = 0;
   } else if (step===3 && S.step===2){           // area → plan: a short "doing the math" moment first
@@ -3380,7 +3387,7 @@ function askRestart(){
     <p class="muted">This clears everything you picked: shows, movies, teams, services and your answers.${ME ? " Your account stays." : ""}</p>
     <div class="dfoot"><button class="btn ghost" data-act="closemodal" data-focus>Keep my picks</button><button class="btn primary rsgo" data-act="restartgo">Start over</button></div></div>`);
 }
-function doRestart(){ S = {...DEFAULT(), step:-1}; save(); closeModal(); render(); window.scrollTo({top:0}); toast("All cleared. Fresh start."); }
+function doRestart(){ S = {...DEFAULT(), step:-1, epoch:Date.now()}; save(); closeModal(); render(); window.scrollTo({top:0}); toast("All cleared. Fresh start."); }
 
 /* ---------- Footer ---------- */
 function renderFooter(){
@@ -3398,7 +3405,7 @@ function renderFooter(){
   if (S.step>=3) label = "Free reminders before every date";
   $("#fcount").innerHTML = `<b>${esc(label)}</b>${names?`<span class="small muted fnames">${esc(names)}</span>`:""}`;
   const finish = ME ? "Finish setup" : "Save my plan";
-  const next = S.editing ? "Update my plan" : S.step===2 ? "See my plan" : S.step>=3 ? finish : ((S.step===0 && !n) || (S.step===1 && !l) ? "Skip" : "Next");
+  const next = S.editing ? "Update my plan" : S.step===2 ? "See my plan" : S.step>=3 ? finish : ((S.step===0 && !n) || (S.step===1 && !l && n) ? "Skip" : "Next");
   const target = S.editing ? 3 : S.step>=3 ? 5 : S.step+1;
   f.classList.toggle("results", S.step>=3);
   const back = S.editing ? "" : S.step===4 ? `<button class="btn ghost" data-go="3">Back</button>` : S.step===3 ? `<button class="btn ghost" data-go="4">All months</button>` : S.step>0 ? `<button class="btn ghost" data-go="${S.step-1}">Back</button>` : "";
@@ -3419,10 +3426,41 @@ function exampleReceipt(){
 }
 
 /* ---------- Step: titles ---------- */
+/* v102 (user test, Dec 22): search forgives apostrophes, accents, spaces and small typos. Close spellings are only
+   tried when nothing matches directly. Finding every show needs a small server (separate project). */
+const searchNorm = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/['’‘`.]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const SEARCH_SMALL = new Set(["the","a","an","of","in","on","and","to","is"]);
+/* number of typos between two words; two swapped letters count as one */
+function typos(a, b){
+  const d = Array.from({length:a.length+1}, (_,i)=>[i]);
+  for (let j=1;j<=b.length;j++) d[0][j] = j;
+  for (let i=1;i<=a.length;i++) for (let j=1;j<=b.length;j++){
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1] ? 0 : 1));
+    if (i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
+function searchTitles(pool, text){
+  const q = searchNorm(text); if (!q) return pool;
+  const tight = q.replace(/ /g,"");
+  const direct = pool.filter(t=>{ const n = searchNorm(t.title); return n.includes(q) || (tight.length>=4 && n.replace(/ /g,"").includes(tight)); });
+  if (direct.length) return direct;
+  const room = w => w.length>=7 ? 2 : w.length>=5 ? 1 : 0;
+  const words = q.split(" ").filter(w=>!SEARCH_SMALL.has(w)); if (!words.length) return [];
+  return pool.filter(t=>{
+    const n = searchNorm(t.title), tw = n.split(" ");
+    if (tight.length>=6 && typos(tight, n.replace(/ /g,"")) <= room(tight)) return true;
+    return words.every(w=>tw.some(x=>x===w || (room(w) && typos(w, x)<=room(w)) || (w.length>=6 && x.length>w.length && typos(w, x.slice(0,w.length))<=1)));
+  });
+}
 function sampleList(){
-  const q = S.q.trim().toLowerCase();
   const pool = S.filter==="picked" ? S.titles.map(titleById).filter(Boolean) : TITLES;
-  return pool.filter(t=>(S.filter==="all"||S.filter==="picked"||t.type===S.filter) && (!q || t.title.toLowerCase().includes(q)) && (S.filter==="picked" || genreMatches(t, S.genre)));
+  return searchTitles(pool, S.q).filter(t=>(S.filter==="all"||S.filter==="picked"||t.type===S.filter) && (S.filter==="picked" || genreMatches(t, S.genre)));
+}
+function noMatchText(){
+  if (S.q.trim() && (S.filter!=="all" || S.genre) && !tmdbOk && searchTitles(TITLES, S.q).length) return "We have it, but not under these filters.";
+  if (S.filter==="picked" && !S.q.trim()) return "Nothing picked yet.";
+  return S.q.trim() ? "We don't have that one yet. Try another show or movie." : "Nothing here with these filters.";
 }
 /* Sorting "Highest rated" uses the IMDb rating (from OMDb). */
 function scoreOf(t){
@@ -3440,7 +3478,7 @@ function gridModel(){
     let list = (tmdbResults||[]).filter(t=>(S.filter==="all"||t.type===S.filter) && genreMatches(t, S.genre));
     if (S.order==="rating") list = byRating(list);
     queueRatings(list);
-    return list.length ? {tiles:list.map(tileFor), foot:""} : emptyMsg(`No matches${S.genre?" in this genre":""}. Check the spelling or try another title.`);
+    return list.length ? {tiles:list.map(tileFor), foot:""} : emptyMsg(noMatchText());
   }
   if (tmdbOk && S.sort==="popular" && S.filter!=="picked" && !S.q.trim()){
     const key = [S.filter==="all"?"all":S.filter==="show"?"tv":"movie", S.genre||"", S.order||"popular"].join(":");
@@ -3456,7 +3494,7 @@ function gridModel(){
   if (S.order==="rating") list = byRating(list);
   if (tmdbOk) queuePosters(list.filter(t=>!t.tmdbId));
   queueRatings(list);
-  return list.length ? {tiles:list.map(tileFor), foot:""} : emptyMsg("No matches. Check the spelling or try another title.");
+  return list.length ? {tiles:list.map(tileFor), foot:""} : emptyMsg(noMatchText());
 }
 function gridHTML(){ const m = gridModel(); return m.empty || m.tiles.map(x=>x.html).join(""); }
 /* Connection prompts appear only when something isn't set up. Keys live behind the key icon in the top bar. */
@@ -3999,7 +4037,7 @@ function optCard(on, attrs, title, sub){
 }
 const TOP_OWN = ["netflix","hulu","disney","prime","hbomax","peacock","paramount","appletv"];
 /* ---- Last details (v54): short copy, big ZIP field, honest "already paying" ---- */
-const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington, DC",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};
+const STATE_NAMES = {PR:"Puerto Rico",VI:"U.S. Virgin Islands",GU:"Guam and nearby islands",MIL:"Military address",AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington, DC",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};
 function zipStatus(){
   const z = S.zip||"", st = zipToState(z);
   if (!z) return {cls:"", txt: zipNeeded() ? "Needed for local games" : "Optional"};
@@ -4032,7 +4070,7 @@ function viewSetup(){
     <div class="setqh"><span class="wstep">1</span><label for="zip"><b>Your ZIP code</b><span>${zipNeeded() ? "Sets which games are local to you." : "Only used for local channels."}</span></label></div>
     <div class="zipbox ${zs.cls}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="60614" value="${esc(S.zip)}" autocomplete="postal-code" ${zipNeeded()?`required aria-required="true"`:""} aria-describedby="zipnote">
+      <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="Your ZIP" value="${esc(S.zip)}" autocomplete="postal-code" ${zipNeeded()?`required aria-required="true"`:""} aria-describedby="zipnote">
     </div>
     <p class="small zipline ${zs.cls}"><span class="zipst" id="zipnote" aria-live="polite">${esc(zs.txt)}</span><span class="muted"> · Stays on this device.</span></p>
   </div>
@@ -4208,9 +4246,10 @@ function viewQuestions(){
     const zs = zipStatus(), ok = zipOk(), st = ok ? zipToState(S.zip) : "";
     ic = "pin"; q = "What's your ZIP code?";
     why = "Where you live decides which apps carry your team's games and which games are blacked out. It stays on this phone.";
-    body = `<div class="qzip ${ok?"ok":S.zip.length===5?"bad":""}">${qIcon("pin","qzico")}<input id="qzip" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="60614" value="${esc(S.zip)}" autocomplete="postal-code" aria-label="ZIP code" aria-describedby="qzipnote"></div>
+    body = `<div class="qzip ${ok?"ok":S.zip.length===5?"bad":""}">${qIcon("pin","qzico")}<input id="qzip" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Your ZIP" value="${esc(S.zip)}" autocomplete="postal-code" aria-label="ZIP code" aria-describedby="qzipnote"></div>
       <p class="qzipnote ${ok?"ok":S.zip.length===5?"bad":""}" id="qzipnote" aria-live="polite">${ok ? `✓ ${esc(STATE_NAMES[st]||st)}. Is that right?` : S.zip.length===5 ? "We can't find that ZIP. Check the numbers." : "5 digits"}</p>
-      <button class="btn primary qnextbtn" data-qnext ${ok?"":"disabled"}>Next</button>`;
+      <button class="btn primary qnextbtn" data-qnext ${ok?"":"disabled"}>Next</button>
+      <button class="btn ghost qskipbtn" data-qskip>Skip for now</button>`;
     foot = "";
   }
   if (k==="antenna"){
@@ -4279,6 +4318,12 @@ function viewQuestions(){
     ${foot ? (foot.startsWith("<") ? foot : `<p class="qfoot">${foot}</p>`) : ""}
   </section>`;
 }
+/* v102 (user test): a double tap answered the next question too. After a tap that moves on, taps are ignored for about half a second. */
+let tapLockUntil = 0;
+document.addEventListener("click", e=>{
+  if (e.timeStamp < tapLockUntil){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (e.target.closest && e.target.closest("[data-qans],[data-soans],[data-qown],[data-qnext],[data-qskip],[data-qback],[data-perkdone],[data-sobilldone],[data-rwdone],#factions [data-go]")) tapLockUntil = e.timeStamp + 550;
+}, true);
 let qDir = 0;
 function qGo(delta){
   const list = qList();
@@ -4292,9 +4337,10 @@ function qGo(delta){
   if (body && !calm){ body.classList.add(delta>0 ? "qout-l" : "qout-r"); setTimeout(next, 140); } else next();
 }
 document.addEventListener("click", e=>{
-  const t = e.target.closest && e.target.closest("[data-qans],[data-qback],[data-qnext],[data-qown]"); if (!t) return;
+  const t = e.target.closest && e.target.closest("[data-qans],[data-qback],[data-qnext],[data-qskip],[data-qown]"); if (!t) return;
   const qa = {...(S.qa||{})};
   if (t.hasAttribute("data-qback")){ qGo(-1); return; }
+  if (t.hasAttribute("data-qskip")){ S.zip = ""; S.market = {}; S.zipSkip = true; qa.zip = true; S.qa = qa; save(); qGo(1); return; }
   if (t.hasAttribute("data-qnext")){ if (!zipOk()) return; qa.zip = true; S.qa = qa; qGo(1); return; }
   if (t.dataset.qown){ if (t.dataset.qown==="none"){ S.own = []; } qa.own = true; S.qa = qa; qGo(1); return; }
   const k = t.dataset.qans, v = t.dataset.v;
@@ -4415,7 +4461,7 @@ function planPage(P){
   if (tab!=="plan") return `<div class="ppdetail fade">${planDetail(P, tab)}</div>`;
   return `<div class="ppage fade">
     <div class="ppcol amwrap">${pgTop(P)}${monthView(P, true)}</div>
-    <div class="ppcol">${planBtns(P)}${allYearCard(P)}${pgHave(P)}${skippedNote(P)}
+    <div class="ppcol">${planBtns(P)}${zipNudge()}${allYearCard(P)}${(f=>f ? `<section class="card pgcard"><div class="pghead"><h2>Costs you nothing</h2></div><ul class="pgrows">${f}</ul></section>` : "")(freeRows(P))}${pgHave(P)}${skippedNote(P)}
       <details class="card hmanage"><summary><b>All subscriptions and dates</b><span class="small muted">Switches, dates and costs for every service</span></summary>${subsCard(P).replace(/^<section class="card dsubs">/, '<section class="dsubs">')}</details>
       ${priceNote()}</div>
   </div>`;
@@ -4601,7 +4647,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-ownmode]"); if (!b) return; set({ownMode:b.dataset.ownmode}); });
 
 /* Sports coverage depends on where you live, so a ZIP is required once any sport is picked */
-function zipNeeded(){ return S.leagues.length > 0; }
+function zipNeeded(){ return S.leagues.length > 0 && !S.zipSkip; }   // v102: "Skip for now" plans as if out of town
 function zipOk(){ return /^\d{5}$/.test(S.zip||"") && !!zipToState(S.zip); }
 function zipMissing(){
   const i = $("#zip"), n = $("#zipnote");
@@ -5800,6 +5846,7 @@ function render(){
   const key = (ME?1:0)+"|"+(shell?S.view:S.step)+"|"+(AUTH||"");
   if (render.last===key) app.querySelectorAll(".fade").forEach(e=>e.classList.remove("fade"));
   render.last = key;
+  navSync();
 }
 let pointerDown = false, gridPending = false, renderPending = false;
 document.addEventListener("pointerdown", ()=>{ pointerDown = true; }, true);
@@ -5846,6 +5893,9 @@ document.addEventListener("click", e=>{
   if (b.id==="brand"){ if (ME && S.onboarded) nav("home"); else if (!ME){ AUTH=null; S.step=-1; render(); window.scrollTo({top:0}); } else go(-1); return; }
   if (d.nav){ nav(d.nav); return; }
   if (d.go!==undefined){ go(+d.go); return; }
+  if (d.act==="pickshow"){ closeModal(); go(0); return; }
+  if (d.act==="pickteam"){ closeModal(); if (S.step!==1) go(1); return; }
+  if (d.act==="addzip"){ if (ME && S.onboarded){ nav("settings"); return; } S.zipSkip = false; S.editing = true; S.step = 2; S.qi = 0; save(); render(); window.scrollTo({top:0}); return; }
   if (d.act==="start"){ AUTH=null; if (typeof closeModal==="function") closeModal(); go(0); return; }
   if (d.act==="example"){ openExample(); return; }
   if (d.act==="signin"){ AUTH="signin"; authMsg=""; render(); window.scrollTo({top:0}); return; }
@@ -5871,7 +5921,7 @@ document.addEventListener("click", e=>{
   if (d.filter){ const g = GENRES.find(x=>x.k===S.genre); set({browse: d.filter==="all" ? null : S.browse, filter:d.filter, genre: g && ((d.filter==="show"&&!g.tv)||(d.filter==="movie"&&!g.movie)) ? null : S.genre}, false); keepScrollRender(); if (tmdbOk && S.q.trim().length>=2 && !tmdbResults) runSearch(); return; }
   // --- TMDB key
   if (d.act==="keys"){ openKeys(); return; }
-  if (d.act==="devtoggle"){ try { const on = !isDev(); on ? localStorage.setItem("channelmath_dev","1") : localStorage.removeItem("channelmath_dev"); if (!on && /dev/.test(location.hash)) history.replaceState(null,"",location.pathname+location.search); } catch(err){} keepScrollRender(); return; }
+  if (d.act==="devtoggle"){ try { const on = !isDev(); on ? localStorage.setItem("channelmath_dev","1") : localStorage.removeItem("channelmath_dev"); if (!on && /dev/.test(location.hash)) history.replaceState(history.state,"",location.pathname+location.search); } catch(err){} keepScrollRender(); return; }
   if (d.act==="tmdbopen"){ openKeys("tmdbkey"); return; }
   if (d.act==="tmdbclear"){ TMDB.setKey(""); tmdbOk=!!TMDB.key(); tmdbResults=null; pop.key=null; openKeys(); keepScrollRender(); return; }
   if (d.act==="qclear"){ S.q=""; save(); tmdbResults=null; tmdbMsg=""; clearTimeout(searchTimer); const q=$("#q"); if (q){ q.value=""; q.focus(); } b.hidden=true; rerenderTitleGrid(); return; }
@@ -5901,7 +5951,9 @@ document.addEventListener("click", e=>{
     return;
   }
   // --- sports & setup
-  if (d.league){ const on = S.leagues.includes(d.league); set({leagues:toggleIn(S.leagues,d.league), teams: on?S.teams.filter(t=>!t.startsWith(d.league+":")):S.teams}); if (!on && TEAM_LIST[d.league]) openTeamSheet(d.league); return; }
+  if (d.lgoff){ const l = leagueById(d.lgoff); closeModal(); set({leagues:S.leagues.filter(x=>x!==d.lgoff), teams:S.teams.filter(t=>!t.startsWith(d.lgoff+":"))}); toast(`${l.name} removed`); return; }
+  if (d.league){ const on = S.leagues.includes(d.league);
+    if (on && TEAM_LIST[d.league]){ openTeamSheet(d.league); return; }   /* v102: a second tap opens the team list; removing is a button inside */ set({leagues:toggleIn(S.leagues,d.league), teams: on?S.teams.filter(t=>!t.startsWith(d.league+":")):S.teams}); if (!on && TEAM_LIST[d.league]) openTeamSheet(d.league); return; }
   if (d.open){ openTeamSheet(d.open); return; }
   if (d.team){ if (d.cinfo){ try { S.cteams = {...(S.cteams||{}), [d.team]:JSON.parse(d.cinfo)}; } catch(err){} } set({teams:toggleIn(S.teams,d.team)}); return; }
   if (d.ads){ set({ads:d.ads}); return; }
@@ -5971,7 +6023,7 @@ function detailRef(item){
 async function openDetail(id){
   const item = findItem(id); if (!item) return;
   detail = {id, item, data:null, err:"", loading: tmdbOk};
-  renderDetail();
+  renderDetail(); navSync();
   if (!tmdbOk) return;
   try {
     if (!item.tmdbId && !(item.id in TMDB.meta)) await TMDB.posterFor(item);
@@ -6005,7 +6057,7 @@ function unlockPage(){
 }
 function closeDetail(){
   detail = null; const el = $("#sheet"); if (el) el.remove();
-  unlockPage();
+  unlockPage(); navSync();
   if (closeDetail.returnFocus) { try { closeDetail.returnFocus.focus(); } catch(e){} }
 }
 
@@ -6143,13 +6195,13 @@ function showModal(html){
   if (!MOD.el){
     MOD.returnFocus = document.activeElement;
     MOD.el = document.createElement("div"); MOD.el.id = "modal"; MOD.el.className = "sheet-wrap";
-    document.body.appendChild(MOD.el); lockPage();
+    document.body.appendChild(MOD.el); lockPage(); navSync();
   }
   MOD.el.innerHTML = `<div class="sheet-bg" data-act="closemodal"></div><div class="sheet small-sheet" role="dialog" aria-modal="true">${html}</div>`;
   const f = MOD.el.querySelector("[data-focus]") || MOD.el.querySelector("button"); if (f) f.focus();
 }
 function closeModal(){
-  if (!MOD.el) return; MOD.el.remove(); MOD.el = null; unlockPage();
+  if (!MOD.el) return; MOD.el.remove(); MOD.el = null; unlockPage(); navSync();
   try { MOD.returnFocus && MOD.returnFocus.focus(); } catch(e){}
 }
 
@@ -7889,13 +7941,13 @@ function teamSheetHTML(lid){
     <div class="row between"><div class="tshead"><span class="lgart" aria-hidden="true">${leagueArt(lid)}</span><h2 style="font-size:1.3rem">Pick your ${esc(lg.name)} team</h2></div><button class="iconbtn" data-act="closemodal" aria-label="Close">✕</button></div>
     <label class="search" for="tsq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="tsq" type="search" placeholder="${COLLEGE.includes(lid)?"Search schools":"Search teams"}" autocomplete="off"></label>
-    ${mine.length ? followControl(lid, mine) : `<p class="small muted">Pick your team and we'll plan around the games it plays.</p>`}
+    ${mine.length ? followControl(lid, mine) : `<div class="tsintro"><p class="small muted">Pick your team and we'll plan around the games it plays.</p>${S.leagues.includes(lid) ? `<button class="btn small" data-lgoff="${esc(lid)}">Remove ${esc(lg.name)}</button>` : ""}</div>`}
     <div class="tslist">${COLLEGE.includes(lid) ? collegeRowsHTML(lid, "") : `
       ${near.length ? `<span class="label">Near ${esc(S.zip)}</span>${near.map(row).join("")}<span class="label" style="margin-top:10px">All teams</span>` : ""}
       ${teams.filter(t=>!near.includes(t)).map(row).join("")}
       <p class="small muted tsnone" hidden>No team matches that name.</p>`}
     </div></div>
-    <div class="dfoot">${mine.length ? "" : leagueMainName(lg) ? `<button class="btn ghost tsnoteam" data-act="closemodal">No favorite team · just ${esc(leagueMainName(lg))}</button>` : ""}<button class="btn primary" data-act="closemodal" ${mine.length?"":"hidden"}>Done${mine.length?` · ${mine.length} team${mine.length>1?"s":""}`:""}</button></div>`;
+    <div class="dfoot tsfoot">${S.leagues.includes(lid) && mine.length ? `<button class="btn ghost tsoff" data-lgoff="${esc(lid)}">Remove ${esc(lg.name)}</button>` : ""}${mine.length ? "" : leagueMainName(lg) ? `<button class="btn ghost tsnoteam" data-act="closemodal">No favorite team · just ${esc(leagueMainName(lg))}</button>` : ""}<button class="btn primary" data-act="closemodal" ${mine.length?"":"hidden"}>Done${mine.length?` · ${mine.length} team${mine.length>1?"s":""}`:""}</button></div>`;
 }
 /* v78: college teams. Hundreds of schools, so the sheet loads ESPN's list once (cached 30 days) and searches it. */
 const COLLEGE_LIST = {};
@@ -7973,7 +8025,7 @@ function runMath(done){
   mathTimer = setInterval(()=>{
     lis[i].classList.remove("now"); lis[i].classList.add("done"); i++;
     if (i < lis.length){ lis[i].classList.add("now"); return; }
-    clearInterval(mathTimer); setTimeout(()=>{ ov.remove(); done(); }, quick ? 60 : 1000);
+    clearInterval(mathTimer); setTimeout(()=>{ if (!ov.isConnected) return; ov.remove(); done(); }, quick ? 60 : 1000);
   }, step);
 }
 function brandMark(cls){
@@ -8113,6 +8165,29 @@ function pgTop(P){
     ${main.uncovered.length ? `<p class="small pgwarn">Not on any service we price: ${esc([...new Set(main.uncovered.map(n=>n.groupLabel))].join(", "))}</p>` : ""}</section>`;
 }
 /* services they already pay for or get with something else */
+/* v102 (user test): a team that costs nothing never showed up, so it looked forgotten. Everything here is $0 on this plan. */
+function freeSports(P){
+  const out = [], ant = SERVICES.find(x=>x.id==="antenna").tokens, isFree = n => n.tokens.some(k=>(S.antenna && (ant.includes(k) || k==="freelocal")) || k==="freeapp");
+  for (const lid of S.leagues){
+    const lg = leagueById(lid); if (!lg) continue;
+    const base = P.needs.filter(n=>n.group==="lg:"+lid && !n.game), mine = S.teams.map(teamById).filter(t=>t && t.league===lid);
+    if (!mine.length){ if (base.length && base.every(isFree)) out.push({pic:`<span class="pgp pgsp">${leagueArt(lid)}</span>`, name:lg.name, sub:"Free with your antenna"}); continue; }
+    for (const t of mine){
+      const nfl = lid==="nfl" && isInMarket(t, S), local = base.filter(n=>n.local && n.team===t.id);
+      const need = nfl ? base.filter(n=>/:(cbs|fox)$/.test(n.key)) : local;
+      if (!need.length || !need.every(isFree)) continue;
+      const app = !S.antenna && ((OTA[t.id]||{}).alt||{}).app;
+      out.push({pic:teamMark(t), name:shortTeam(t), sub:S.antenna ? (nfl ? "Free with your antenna" : "Local games free with your antenna") : app ? `Local games free on ${app}` : "Local games are free"});
+    }
+  }
+  return out;
+}
+const freeRows = P => freeSports(P).map(f=>`<li class="pgfree">${f.pic}<span class="pgn"><b>${esc(f.name)}</b><small>${esc(f.sub)}</small></span><b class="num pgpr">$0</b></li>`).join("");
+/* skipped the ZIP question: teams are priced as if out of town, so say so and offer the ZIP */
+function zipNudge(){
+  if (zipOk() || !S.teams.some(t=>["nfl","local"].includes((leagueById(t.split(":")[0])||{}).teamMode))) return "";
+  return `<div class="card pgcard pgzip"><span><b>No ZIP yet</b><small>We priced your team as if you live out of town. Local fans often pay less.</small></span><button class="btn small" data-act="addzip">Add ZIP</button></div>`;
+}
 function pgHave(P){
   const rot = P.rot, short = pgShort;
   const own = ownedSvcs(), mineL = own.filter(x=>!x.perk), perkL = own.filter(x=>x.perk), mineCost = mineL.reduce((a,x)=>a+(x.listPrice||0),0);
@@ -8136,16 +8211,16 @@ function planGlance(P){
   const row = a => `<li>${logo(a.s)}<span class="pgn"><b>${esc(short(a.s))}</b>${a.have ? `<small>You have it</small>` : a.today ? "" : `<small>${esc(a.when)}</small>`}</span>${pics(a)}<b class="num pgpr">${money(a.s.price)}</b></li>`;
   const need = acts.filter(a=>!a.have).length, shown = acts.length>4 ? acts.slice(0,3) : acts, more = acts.length - shown.length;
   const drop = S.ownMode==="flex" ? (S.own||[]).filter(id=>!paid(p0).some(x=>baseId(x)===id)).map(svcById).filter(Boolean) : [];
-  const first = M.find(p=>p.total>0);
+  const first = M.find(p=>p.total>0), free = freeRows(P);
   const start = `<section class="card pgcard"><div class="pghead"><h2>${need ? (need===1 ? "Start with this one" : `Start with these ${need}`) : acts.length ? `Your ${esc(monthLong(p0.m))}` : `Nothing to pay in ${esc(monthLong(p0.m))}`}</h2>${acts.length ? `<b class="num">${money(p0.total)}</b>` : ""}</div>
     ${drop.length ? `<p class="pgdrop"><b>Cancel now:</b> ${esc(andList(drop.map(short)))}</p>` : ""}
-    ${acts.length ? `<ul class="pgrows">${shown.map(row).join("")}</ul>${more ? `<button class="btn small" data-go="4">+${more} more</button>` : ""}` : first ? `<p class="muted">You start paying in ${esc(monthLong(first.m))}.</p>` : ""}</section>`;
+    ${acts.length || free ? `<ul class="pgrows">${shown.map(row).join("")}${free}</ul>${more ? `<button class="btn small" data-go="4">+${more} more</button>` : ""}` : ""}${!acts.length && first ? `<p class="muted">You start paying in ${esc(monthLong(first.m))}.</p>` : ""}</section>`;
   const max = Math.max(1, ...M.map(p=>p.total));
   const bar = (p,i) => { const x = paid(p), vis = x.length>3 ? x.slice(0,2) : x;
     return `<span class="${i?"":"now"} ${p.total>0?"":"free"}"><span class="pgst"><b class="num">${money0(p.total)}</b><i style="height:${p.total>0 ? Math.max(6, Math.round(p.total/max*64)) : 3}px"></i></span><span class="pgm">${mon(p)[0]}</span><span class="pgl">${vis.map(miniLogo).join("")}${x.length>vis.length ? `<small>+${x.length-vis.length}</small>` : ""}</span></span>`; };
   const yearCard = first ? `<section class="card pgcard"><div class="pghead"><h2>Your year</h2></div>
     <div class="pgbars" role="img" aria-label="${esc(M.map(p=>`${mon(p)} ${money0(p.total)}${paid(p).length ? " on "+andList(paid(p).map(short)) : ""}`).join(", "))}">${M.map(bar).join("")}</div></section>` : "";
-  return `<div class="pgwrap">${top + start + pgHave(P) + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
+  return `<div class="pgwrap">${top + zipNudge() + start + pgHave(P) + yearCard}<p class="small muted pgnote">US list prices, ${PRICES_AS_OF}, before tax and sports fees.</p></div>`;
 }
 const monthLong = m => new Date(2000, m-1, 1).toLocaleDateString("en-US", {month:"long"});
 function revealHTML(P, rotate, preview, bare){   // bare: the Plan page has its own headline above
@@ -8344,6 +8419,60 @@ function todayCard(P){
     <p class="small muted">Flip the switch once you've signed up. We'll keep track of the cancel dates.</p>
   </section>`;
 }
+/* ============================================================
+   v102 BACK BUTTON (user test): one browser history entry per screen, so the phone's Back goes to the previous step
+   instead of closing the app. Back inside the app removes the entry again, so the two never drift apart. An open sheet
+   is its own entry: Back closes it. Signed in: Back goes to Home first, then leaves. Starting over or signing in or out
+   begins a new "realm"; Back never returns to screens from an older one.
+   ============================================================ */
+let navCur = null, navBusy = false, navTimer = 0, navBusyTimer = 0;
+const navMember = () => !!(ME && S.onboarded);
+function navSnap(){
+  const m = navMember(), svc = S.mode==="svc";
+  const o = {realm:[ME ? ME.email.length+"m" : "g", m, S.epoch||0].join("|"), auth:AUTH||"", sheet:!!(MOD.el || detail)};
+  if (m) return {...o, view:S.view||"home", tab:S.view==="plan" && ["shows","games"].includes(S.tab) ? S.tab : ""};
+  return {...o, step:S.step, qi:S.step===2 ? S.qi||0 : 0, editing:!!S.editing, svc, am:S.step===4 ? amPage : ""};
+}
+function navSync(){ clearTimeout(navTimer); navTimer = setTimeout(navSyncNow, 0); }
+function navStep(n){ navBusy = true; clearTimeout(navBusyTimer); navBusyTimer = setTimeout(()=>{ navBusy = false; }, 600); history.go(n); }
+function navSyncNow(){
+  if (navBusy){ navTimer = setTimeout(navSyncNow, 60); return; }
+  const snap = navSnap(), key = JSON.stringify(snap);
+  try {
+    if (!navCur){ const h = history.state; navCur = h && h.mm ? {...h, snap, key} : {mm:1, i:0, prev:null, snap, key}; history.replaceState(navCur, ""); history.scrollRestoration = "manual"; return; }
+    if (key===navCur.key) return;
+    if (navCur.i>0 && key===navCur.prev){ navStep(-1); return; }
+    const a = navCur.snap, root = x => x.view ? x.view==="home" && !x.auth : x.step<0 && !x.auth;
+    // same level: swap the entry instead of adding one
+    const same = a.realm!==snap.realm || (a.sheet && !snap.sheet) || (a.auth && snap.auth && !snap.sheet) || (a.editing && !snap.sheet)
+      || (snap.view && a.view && !root(a) && !snap.sheet && !snap.tab) || (snap.step<0 && a.step<0 && !snap.sheet && !snap.auth);
+    navCur = same ? {...navCur, snap, key} : {mm:1, i:navCur.i+1, prev:navCur.key, snap, key};
+    same ? history.replaceState(navCur, "") : history.pushState(navCur, "");
+  } catch(e){}   // no history here (some in-app browsers): the app still works, Back just leaves
+}
+addEventListener("popstate", e=>{
+  const st = e.state;
+  if (navBusy){ navBusy = false; clearTimeout(navBusyTimer); if (st && st.mm) navCur = st; navSync(); return; }
+  if (!st || !st.mm) return;
+  const now = navSnap(), to = st.snap, back = !navCur || st.i < navCur.i;
+  navCur = st;
+  const ov = $("#mathov"); if (ov){ clearInterval(mathTimer); ov.remove(); }
+  if (to.realm!==now.realm){   // a screen from before starting over or signing in
+    navCur = {...st, snap:now, key:JSON.stringify(now)}; history.replaceState(navCur, "");
+    if (back) navStep(-(st.i+1)); return;
+  }
+  if (now.sheet && !to.sheet){ if (detail) closeDetail(); if (MOD.el) closeModal(); }
+  const strip = x => JSON.stringify({...x, sheet:0});
+  if (strip(now)===strip(to)){ navSync(); return; }
+  AUTH = to.auth || null;
+  if (to.view){ setView(to.view); if (to.tab) S.tab = to.tab; }
+  else {
+    S.step = to.step; S.editing = to.editing; S.mode = to.svc ? "svc" : S.mode==="svc" ? "shows" : S.mode; if (to.step===2) S.qi = to.qi;
+    if (to.step===3) S.tab = "plan"; if (to.step===4){ S.tab = "rotate"; amPage = to.am||""; amOpen = ""; }
+    if (S.mode!=="svc" && S.step>=2 && !hasAnything()) S.step = 0;
+  }
+  save(); render(); window.scrollTo({top:0});
+});
 /* Boot: first render once every module above is defined */
 render();
 if (ME && tmdbOk && S.step===0 && S.q.trim().length>=2) runSearch();
