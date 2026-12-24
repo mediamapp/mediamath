@@ -1594,6 +1594,7 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pgwrap{display:grid;gap:14px;margin-bottom:-24px;min-width:0}.pgwrap > *{min-width:0}
 .pghave h2{font-size:1.12rem;margin:0}.pghave p{display:flex;align-items:center;gap:10px;margin:8px 0 0}.pghave p > span:nth-child(2){flex:1;min-width:0;display:grid;line-height:1.25}.pghave small{color:var(--muted);font-size:.82rem;font-weight:500}.pghave .num{flex:none}
 .pghl{display:flex;gap:4px;flex:none}.pghl .mlogo{width:26px;height:26px;border-radius:7px;margin:0}
+.hgrow .hrowtxt{row-gap:0;line-height:1.25}
 .pgnote{margin:0;text-align:center}
 .pgfree .tmark{width:40px;height:40px;flex:none;font-size:.8rem}.pgfree .tmark img{width:32px;height:32px}.pgfree .pgp{width:40px;aspect-ratio:1}
 .pgzip{display:flex;align-items:center;gap:12px}.pgzip > span{flex:1;min-width:0;display:grid;line-height:1.3}.pgzip small{color:var(--muted);font-size:.85rem}.pgzip .btn{flex:none}
@@ -2487,6 +2488,40 @@ function isInMarket(team, S){
 /* Last event of a season, when it ends partway through a month (F1 2026: Abu Dhabi GP, Dec 6). */
 /* MLS 2026: MLS Cup, Dec 18. 2027 is a short February to May season, then the new calendar starts in July, so June has no matches. */
 const SEASON_END = {f1:"2026-12-06", mls:"2026-12-18"};
+/* v103: last day of the regular season (checked Dec 24, 2026: NFL.com, NBA.com, Wikipedia for the NHL, MLB.com). Team packages
+   (Sunday Ticket, local networks, League Pass, MLB.TV) are planned for the regular season only. */
+const REGULAR_END = {nfl:"2027-01-10", nba:"2027-04-11", nhl:"2027-04-10", mlb:"2027-09-26"};
+/* the last day a sport need has something to watch in the month "YYYY-MM"; null = we don't know, so the whole month */
+function needEnd(n, ym){
+  if (n.game) return n.game.date.slice(0,7)===ym ? n.game.date : null;
+  const lid = n.group.slice(3), e = lid==="nfl" ? (n.key.startsWith("team:") ? REGULAR_END.nfl : null) : REGULAR_END[lid] || SEASON_END[lid];
+  return e && e.slice(0,7)===ym ? e : null;
+}
+/* a canceled service still works until the month that was paid for runs out */
+function paidThrough(id){
+  const st = subState(id); if (!st || st.status!=="canceled") return null;
+  const on = (st.history||[]).filter(h=>h.status==="active").pop(); if (!on) return null;
+  const from = parseIso(on.date), off = parseIso(st.date); let n = 1; while (+addMonths(from, n) <= +off && n<600) n++;
+  return addMonths(from, n);
+}
+/* v103 (daily test): marking a season-end cancel done brought "Sign up" straight back until the month was over.
+   This month is dropped from a sport when its season is over, or when they canceled and what they paid for lasts to the
+   end of it. Someone still subscribed keeps the need, so the cancel reminder stays. */
+let noBuyNow = [];      // token lists of services canceled that way: don't buy them again this month for a catch-up show
+function trimEndedSports(needs, svcs){
+  const today = isoToday(), ym = today.slice(0,7), mEnd = monthEnd(0), next = NOW_MONTH%12+1; noBuyNow = [];
+  const subs = Object.keys(S.subs||{}).map(id=>({id, on:isActive(id), st:subState(id), tokens:((svcs.find(x=>baseId(x)===id)||{}).tokens)||[]}));
+  needs.forEach(n=>{
+    if (n.kind!=="sport" || n.game || !n.months.includes(NOW_MONTH)) return;
+    const mine = subs.filter(x=>x.tokens.some(t=>n.tokens.includes(t))); if (mine.some(x=>x.on)) return;
+    const end = needEnd(n, ym);
+    const off = n.months.includes(next) ? null : mine.find(x=>{ const p = paidThrough(x.id);
+      return (p && isoLocal(p) > (end || isoLocal(mEnd))) || x.st.date >= isoLocal(plusDays(mEnd, -5)) && x.st.date.slice(0,7)===ym; });
+    if (off) noBuyNow.push(off.tokens);
+    if (off || (end && today > end)) n.months = n.months.filter(m=>m!==NOW_MONTH);
+  });
+  return needs.filter(n=>n.months.length);
+}
 function buildNeeds(S){
   const needs = [];
   for (const id of S.titles){
@@ -2539,15 +2574,6 @@ function buildNeeds(S){
       }
     }
   }
-  // a season that already ended this month: don't pay for the rest of the month
-  const today = isoToday();
-  needs.forEach(n=>{
-    if (n.kind!=="sport") return;
-    const lid = n.group.slice(3), end = SEASON_END[lid];
-    if (end && today > end && +end.slice(5,7)===NOW_MONTH && +end.slice(0,4)===new Date().getFullYear())
-      n.months = n.months.filter(m=>m!==NOW_MONTH);
-  });
-  needs.splice(0, needs.length, ...needs.filter(n=>n.months.length));
   // sports needs may also use the cheaper "with ads" twin of a service (see pricedServices)
   needs.forEach(n=>{ if (n.kind==="sport") n.tokens = [...n.tokens, ...n.tokens.map(t=>"live:"+t)]; });
   return needs;
@@ -2744,6 +2770,11 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
   fixed.filter(n=>n.kind==="title" && n.dated && n.mode!=="always").forEach(n=>{ const h = titleHours(n.titleId), ms = n.months.filter(m=>months.includes(m));
     ms.forEach(m=>{ usedH[months.indexOf(m)] += n.mode==="finale" ? h : h/ms.length; }); });
   const hrs = t => titleHours(t.titleId);
+  /* v103 (daily test): services signed up in an earlier month belong to that month. Their shows stay on them and don't push
+     this month's sign-up into the next one, so a switch that is due stays on the list until it is done. */
+  const isNow = typeof S!=="undefined" && startMonth===NOW_MONTH;
+  const keptSvc = isNow ? Object.values(S.keepOn||{}).filter(Boolean).map(k=>k.svc) : [];
+  const early = isNow ? Object.keys(S.subs||{}).filter(id=>isActive(id) && subMonth(id) < isoToday().slice(0,7) && !keptSvc.includes(id)) : [];
   const fits = (i,t) => usedH[i] + hrs(t) <= budget + 0.01 || usedH[i]===0;
   const has = (i,s)=>perMonth[i].chosen.some(c=>c.id===s.id) || perMonth[i].binge.some(c=>c.id===s.id);
   const opts = t => services.filter(s=>t.tokens.some(x=>s.tokens.includes(x)));
@@ -2754,7 +2785,7 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
     perMonth[i].catch.push({key:t.key, titleId:t.titleId, label:t.groupLabel, svcId:s.id, svcName:s.name, auto});
   };
   // tie-breaks look at shows only: what a month already spends on catch-up shows, never its sports costs
-  const monthTotal = i => perMonth[i].binge.reduce((a,s)=>a+s.price,0);
+  const monthTotal = i => perMonth[i].binge.reduce((a,s)=>a+(i===0 && early.includes(s.baseId||s.id) ? 0 : s.price),0);
   const put = (i,t,auto)=>{
     const mg = marginal(i,t); if (!mg) return false;
     if (mg.c>0) perMonth[i].binge.push(mg.s);
@@ -2772,6 +2803,9 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
   titles.forEach(t=>{ const to = keepTo(t); if (to<0) return; const id = S.keepOn[t.titleId].svc, sv = opts(t).filter(x=>(x.baseId||x.id)===id); if (!sv.length) return;
     kept.add(t); for (let i=0; i<=to; i++) putWith(i, t, sv.find(x=>has(i,x)) || sv[0], false); });
   titles.forEach(t=>{ if (kept.has(t)) return; const m = placed[t.titleId]; const i = m ? months.indexOf(+m) : -1; if (i>=0){ if (!put(i,t,false)) uncovered.push(t); } });
+  titles.forEach(t=>{ if (kept.has(t) || (placed[t.titleId] && months.includes(+placed[t.titleId]))) return;
+    const id = early.find(x=>(subState(x).for||[]).includes(t.titleId)), sv = id && opts(t).filter(x=>(x.baseId||x.id)===id); if (!sv || !sv.length) return;
+    kept.add(t); putWith(0, t, sv.find(x=>has(0,x)) || sv[0], true); usedH[0] -= hrs(t); });
   // 2. everything else, most expensive first, into the cheapest month with room
   const auto = titles.filter(t=>!kept.has(t) && !(placed[t.titleId] && months.includes(+placed[t.titleId])))
     .map(t=>({t, p:Math.min(...opts(t).map(s=>s.price), Infinity)})).sort((a,b)=>b.p-a.p).map(x=>x.t);
@@ -2801,6 +2835,7 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
           const cov = rem.filter(t=>t.tokens.some(x=>s.tokens.includes(x)));
           if (!cov.length) continue;
           perMonth.forEach((p,i)=>{
+            if (i===0 && isNow && !has(i,s) && noBuyNow.some(tk=>tk.some(x=>s.tokens.includes(x)))) return;
             let h = usedH[i];
             const take = cov.filter(t=>{ if (h + hrs(t) <= budget + 0.01 || h===0){ h += hrs(t); return true; } return false; });
             if (relax && !take.length) take.push(cov[0]);
@@ -2931,8 +2966,8 @@ function gameRides(rotBase, n){
   return [...p.chosen, ...p.binge].find(s=>n.tokens.some(t=>s.tokens.includes(t))) || null;
 }
 function planFor(S){
-  const needsAll = buildNeeds(S);
   const svcs = pricedServices(S);
+  const needsAll = trimEndedSports(buildNeeds(S), svcs);
   const live = needsAll.filter(n=>n.game || !S.off.includes(n.key));
   const games = live.filter(n=>n.game), base = live.filter(n=>!n.game);
   const rotBase = rotationPlan(base, svcs, NOW_MONTH);
@@ -3252,6 +3287,14 @@ function buildReminders0(plan, rot, needs, svcs){
         cancel = plusDays(monthEnd(b), -2);
         const sp = sportsLabel(lastDrivers);
         whyEnd = sp.length ? `${sp.join(", ")} coverage you picked ends this month` : "Not needed next month";
+        /* v103: cancel before the first renewal after the last game, not at the end of the month */
+        const bid = baseId(svc), ym = isoLocal(monthStart(b)).slice(0,7), ends = lastDrivers.map(n=>n.kind==="sport" ? needEnd(n, ym) : null);
+        if (ends.length && ends.every(Boolean) && !(a===0 && flexHave(bid)) && !(rot.months[b].catch||[]).some(c=>c.svcId===id)){
+          const last = parseIso(ends.sort().pop()), from = a===0 && isActive(bid) && subState(bid).date ? parseIso(subState(bid).date) : subDate, floor = Math.max(+last, +plusDays(today,-1));
+          let k = 1; while (+addMonths(from, k) <= floor && k<600) k++;
+          const r = addMonths(from, k), by = new Date(Math.max(+plusDays(r,-2), Math.min(+plusDays(last,1), +plusDays(r,-1)), +today));
+          if (by < cancel){ cancel = by; whyEnd = `The season is over ${nice(last)}. Cancel before it renews on ${nice(r)}`; }
+        }
       }
       // a season that already finished airing this month: it's all out, so give it a month to binge
       if (cancel < subDate){ cancel = plusDays(subDate, 25); whyEnd = "The season has finished airing. You've had a month to watch it all, so cancel before it renews"; }
@@ -3326,7 +3369,7 @@ const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const svcById = id=>SERVICES.find(s=>s.id===id);
 const SVC_MARK = {"Paramount+":"P+", "Peacock":"Pk", "Paramount+ with Showtime":"P+", "Peacock Premium":"Pk", "Peacock Premium Plus":"Pk"};   // brands that would otherwise both show "P"
 const initials = name=>SVC_MARK[name] || (/^Peacock\b/.test(name) ? "Pk" : "") || name.replace(/[^A-Za-z0-9+ ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-const NOW_MONTH = new Date().getMonth()+1;
+let NOW_MONTH = new Date().getMonth()+1, dayShown = "";   // render() keeps it current when the app stays open past midnight
 let pop = {key:null, items:[], page:0, more:false, busy:false, err:""}, posterQueue = new Set();
 let omdbOk = !!OMDB.key(), ratingQueue = new Map(), ratingTimer = null;
 let tmdbResults = null, tmdbMsg = "", tmdbBusy = false, searchTimer = null, tmdbOk = !!TMDB.key();
@@ -3930,6 +3973,8 @@ function natMatch(tm, n){ const home = n.game.home===tm.code, oc = home ? n.game
   const opp = (TEAM_LIST[tm.league]||[]).find(t=>t.code===oc); return `${shortTeam(tm)} ${home?"vs":"at"} ${opp ? shortTeam(opp) : oc}`; }
 function gameStatus(P, r){
   const m = new Date(r.t).getMonth()+1, paid = monthPaid(P, m);
+  { const tk = r.n ? r.n.tokens : [...r.tokens, ...r.tokens.map(t=>"live:"+t)];   // v103: canceled, but still paid for on game day
+    const s = coverSvc(P.svcs.filter(x=>{ const p = paidThrough(baseId(x)); return p && +p > r.t; }), tk); if (s) return {...r, ok:true, svc:s}; }
   if (r.n){
     const picked = P.isPicked(r.n);
     if (picked){ const s = coverSvc(paid, r.n.tokens); return {...r, ok:true, svc:s}; }
@@ -4658,7 +4703,7 @@ function zipMissing(){
 /* ---------- Plan (cached per state) ---------- */
 let planCache = {key:null, val:null};
 function curPlan(){
-  const key = JSON.stringify([S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
+  const key = JSON.stringify([isoToday(),S.subs,S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
   if (planCache.key!==key) planCache = {key, val:planFor(S)};
   return planCache.val;
 }
@@ -5821,6 +5866,7 @@ function altsTab(main, alts, needs){
 /* ---------- Render + events ---------- */
 function render(){
   planCache.key = null;
+  if (dayShown !== isoToday()){ dayShown = isoToday(); NOW_MONTH = new Date().getMonth()+1; qCostMemo.clear(); altPlanMemo.clear(); }
   if (realLogosOn() && !Object.keys(RL).length && !rlBusy) setTimeout(()=>loadRealLogos(false), 0);
   { const kb = document.getElementById("keysbtn"); if (kb) kb.hidden = !isDev(); }
   // browsing and results use the full screen on desktop; welcome and setup stay a readable column
@@ -6931,6 +6977,7 @@ function nowServices(P){
   const p0 = P.rot.months[0], out = new Map();
   [...p0.chosen, ...p0.binge].filter(s=>s.price>0 || s.own).forEach(s=>{ const id = baseId(s); if (!out.has(id)) out.set(id, {svc:svcById(id)||s, price:s.own?s.listPrice:s.price, own:!!s.own, inPlan:true}); });
   ownedSvcs().forEach(s=>{ if (!out.has(s.id)) out.set(s.id, {svc:svcById(s.id)||s, price:s.listPrice, own:true, inPlan:false, pricedSvc:s}); else if (out.get(s.id).own) out.get(s.id).pricedSvc = s; });
+  upcoming(P).due.forEach(r=>{ const id = baseId(r.svc); if (!out.has(id) && !isActive(id) && !flexHave(id)) out.set(id, {svc:svcById(id)||r.svc, price:r.svc.price, own:false, inPlan:true}); });   // v103: next month's sign-up is due today
   Object.keys(S.subs||{}).filter(isActive).forEach(id=>{ if (!out.has(id) && svcById(id)) out.set(id, {svc:svcById(id), price:(P.svcs.find(s=>s.id===id)||svcById(id)).price||0, own:false, inPlan:false, extra:true}); });
   return [...out.values()];
 }
@@ -6940,8 +6987,9 @@ function upcoming(P){
   const cancels = rs.filter(r=>r.type==="cancel" && +r.date>=today).sort((a,b)=>a.date-b.date);
   const keeps = r=>{ const id = baseId(r.svc), n = nextRenewal(id); return !!n && !subState(id).stop && subState(id).asked===n.iso && +r.date < +n.after; };
   const subs = rs.filter(r=>r.type==="sub" && +r.date>today && !keeps(r)).sort((a,b)=>a.date-b.date);
+  const due = rs.filter(r=>r.type==="sub" && +r.date===today && r.start && +r.start>today && !keeps(r));
   const nextCancel = {}; cancels.forEach(r=>{ const id = baseId(r.svc); if (!nextCancel[id]) nextCancel[id] = r.date; });
-  return {cancels, subs, nextCancel};
+  return {cancels, subs, due, nextCancel};
 }
 /* v74 (Batch 7 items 2 and 5). Win-back offers seen when people start to cancel. Never promised: "may offer".
    Checked Dec 13, 2026 (SmartTVs.org May/Jun 2026, PCWorld). The Saturday price report keeps these current. */
@@ -7089,6 +7137,8 @@ function addMonths(d, n){ const x = new Date(d.getFullYear(), d.getMonth()+n, 1)
 /* next monthly renewal, counted from the day they signed up */
 function nextRenewal(id){ const st = subState(id); if (!isActive(id) || !st.date) return null;
   const from = parseIso(st.date), today = todayLocal(); let n = 1, d; while (+(d = addMonths(from, n)) < +today && n<600) n++; return {d, after:addMonths(from, n+1), iso:isoLocal(d)}; }
+/* the plan month ("YYYY-MM") a sign-up was for. Signing up the day before a month starts counts for the new month */
+function subMonth(id){ const st = subState(id); return st.ym || (st.date ? isoLocal(plusDays(parseIso(st.date),1)).slice(0,7) : "9999"); }
 /* the renewal to cancel before: this one, or the next one if they already chose to keep it */
 function cancelBy(id){ const r = nextRenewal(id); return !r ? null : subState(id).asked===r.iso ? r.after : r.d; }
 function checkIns(P){
@@ -7191,7 +7241,7 @@ function homeGameRow(P){
   const extra = todays.length>2 ? `<button class="btn small ghost hgmore" data-nav="sports">+${todays.length-2} more today</button>` : "";
   return list.map(next=>{
   const d = new Date(next.t), iso = localISO(d), tmr = localISO(new Date(+todayLocal()+864e5));
-  const day = iso===today ? (d.getHours()>=17?"tonight":"today") : iso===tmr ? "tomorrow" : d.toLocaleDateString("en-US",{weekday:"short"});
+  const day = iso===today ? (d.getHours()>=17?"tonight":"today") : iso===tmr ? "tomorrow" : d.toLocaleDateString("en-US", iso >= isoLocal(plusDays(todayLocal(), 7)) ? {month:"short", day:"numeric"} : {weekday:"short"});
   const time = next.tbd ? "" : " " + d.toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit"}).replace(":00","");
   const svc = next.svc ? (next.svc.id==="antenna" ? `<span class="gant" title="Free with an antenna">${ICON_ANTENNA}</span>` : miniLogo(svcById(baseId(next.svc))||next.svc)) : "";
   return `<button class="card hrow hgrow ${next.ok?"":"miss"}" data-nav="sports" aria-label="Game: ${esc(next.match)}, ${esc(day)}${esc(time)}. Open your games">
@@ -7348,9 +7398,12 @@ function subsCard(P){
 function recordAction(id, type, key){
   // flipping the switch also clears the nearest pending reminder of that kind (look it up before the state changes)
   if (!key){ const r = pendingActions(curPlan()).find(x=>baseId(x.svc)===id && x.type===type); if (r) key = r.key; }
-  const bought = type==="sub" ? (()=>{ const P = curPlan(); return P.rot.months[0].catch.filter(c=>baseId(P.svcs.find(x=>x.id===c.svcId))===id).map(c=>c.titleId); })() : [];
+  let ym = "";
+  const bought = type==="sub" ? (()=>{ const P = curPlan(), i = Math.max(0, P.rot.months.findIndex(p=>[...p.chosen,...p.binge].some(x=>baseId(x)===id)));   // the month this sign-up is for
+    ym = isoLocal(monthStart(i)).slice(0,7); return P.rot.months[i].catch.filter(c=>baseId(P.svcs.find(x=>x.id===c.svcId))===id).map(c=>c.titleId); })() : [];
   setSub(id, type==="sub" ? "active" : "canceled");
   if (bought.length) S.subs[id].for = bought;
+  if (ym) S.subs[id].ym = ym;
   if (type==="cancel" && S.keepOn) S.keepOn = Object.fromEntries(Object.entries(S.keepOn).filter(([,k])=>k.svc!==id));
   const today = isoLocal(todayLocal()), other = type==="sub" ? ":c" : ":s";
   S.done = S.done.filter(k=>{ const [kid, kd] = k.split(":"); return !((kid===id || kid===id+"@live") && k.endsWith(other) && kd >= today); });
@@ -8473,6 +8526,15 @@ addEventListener("popstate", e=>{
   }
   save(); render(); window.scrollTo({top:0});
 });
+/* v103 (daily test, Dec 24): an app left open for days kept showing the old month. Redraw when it comes back to the
+   front on a new day, but never while someone is filling in a form: then the next redraw picks up the new date. */
+function freshDay(){
+  if (document.visibilityState==="hidden" || dayShown===isoToday()) return;
+  const typing = [...document.querySelectorAll("#app input, #app textarea")].some(x=>!["checkbox","radio","date"].includes(x.type) && x.value!==x.defaultValue);
+  if (typing || document.getElementById("mathov")) return;
+  keepScrollRender();
+}
+document.addEventListener("visibilitychange", freshDay); addEventListener("pageshow", freshDay); addEventListener("focus", freshDay);
 /* Boot: first render once every module above is defined */
 render();
 if (ME && tmdbOk && S.step===0 && S.q.trim().length>=2) runSearch();
