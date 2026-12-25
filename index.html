@@ -2806,6 +2806,13 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
   titles.forEach(t=>{ if (kept.has(t) || (placed[t.titleId] && months.includes(+placed[t.titleId]))) return;
     const id = early.find(x=>(subState(x).for||[]).includes(t.titleId)), sv = id && opts(t).filter(x=>(x.baseId||x.id)===id); if (!sv || !sv.length) return;
     kept.add(t); putWith(0, t, sv.find(x=>has(0,x)) || sv[0], true); usedH[0] -= hrs(t); });
+  /* v104: a service they pay for right now, left without a show (its show was removed or finished): watch the next one on it
+     while it's paid, instead of signing up again later. These hours don't push other sign-ups to another month. */
+  if (isNow && !S.noPull) Object.keys(S.subs||{}).filter(id=>isActive(id) && !subState(id).stop && subMonth(id) <= isoToday().slice(0,7) && !onSvc(perMonth[0], id)).forEach(id=>{
+    let h = 0;
+    titles.forEach(t=>{ if (kept.has(t) || (placed[t.titleId] && months.includes(+placed[t.titleId]))) return;
+      const sv = opts(t).filter(x=>(x.baseId||x.id)===id); if (!sv.length || (h && h + hrs(t) > budget + 0.01)) return;
+      h += hrs(t); kept.add(t); putWith(0, t, sv.find(x=>has(0,x)) || sv[0], true); usedH[0] -= hrs(t); }); });
   // 2. everything else, most expensive first, into the cheapest month with room
   const auto = titles.filter(t=>!kept.has(t) && !(placed[t.titleId] && months.includes(+placed[t.titleId])))
     .map(t=>({t, p:Math.min(...opts(t).map(s=>s.price), Infinity)})).sort((a,b)=>b.p-a.p).map(x=>x.t);
@@ -3210,8 +3217,37 @@ function sportsLabel(ns){ return [...new Set(ns.filter(n=>n.kind!=="title").map(
 /* "Okay to cancel": services you have now are treated like any other in the plan,
    but you already have them, so: no "sign up today" for them, and a "cancel today" if this month doesn't need them */
 const flexHave = id => S.ownMode==="flex" && (S.own||[]).includes(id);
+/* v104 (daily test, Dec 25): what someone pays for and what the plan needs can drift apart when picks change.
+   onSvc    = is this service in that month of the plan
+   needFrom = first plan month that uses a service they have but don't need now, when it starts before their next renewal
+   leftOver = subscribed, nothing uses it before it renews: it keeps a Cancel task until it's marked canceled
+   stillPaid= canceled, but the month they paid for is still running and covers all the plan needs: nothing to sign up for */
+const onSvc = (p, id) => [...p.chosen, ...p.binge].some(s=>baseId(s)===id);
+function needFrom(rot, id){
+  const r = isActive(id) && cancelBy(id), a = rot.months.findIndex(p=>onSvc(p,id));
+  return r && a>0 && +monthStart(a) <= +r ? a : -1;
+}
+const leftOver = rot => Object.keys(S.subs||{}).filter(id=>isActive(id) && !subState(id).stop && svcById(id) && !(S.own||[]).includes(id) && !perkServices(S)[id]
+  && !onSvc(rot.months[0], id) && needFrom(rot, id)<0 && cancelBy(id));
+function stillPaid(rot, id){
+  if (!onSvc(rot.months[0], id)) return null;
+  const st = subState(id), to = paidThrough(id); if (!to || +to <= +todayLocal()) return null;
+  const on = (st.history||[]).filter(h=>h.status==="active").pop(); if (on.date===st.date) return null;   // on and off the same day is a mis-tap
+  let b = 0; while (rot.months[b+1] && onSvc(rot.months[b+1], id)) b++;
+  return b===0 || +monthEnd(b) < +to ? to : null;
+}
 function buildReminders(plan, rot, needs, svcs){
-  const out = buildReminders0(plan, rot, needs, svcs);
+  let out = buildReminders0(plan, rot, needs, svcs);
+  if (plan!=="simple"){
+    const today = todayLocal();
+    Object.keys(S.subs||{}).forEach(id=>{ if (!stillPaid(rot, id)) return;   // canceled already: drop the start and cancel dates of this first run
+      const a = out.findIndex(r=>r.type==="sub" && r.svc && baseId(r.svc)===id && +r.date<=+today); if (a<0) return;
+      const c = out.findIndex((r,i)=>i>a && r.type==="cancel" && r.svc && baseId(r.svc)===id); out = out.filter((r,i)=>i!==a && i!==c); });
+    const left = leftOver(rot);
+    left.forEach(id=>{ const by = cancelBy(id), svc = svcs.find(x=>x.id===id) || svcById(id), d = new Date(Math.max(+today, +plusDays(by,-2)));
+      out.push({type:"cancel", left:true, date:d, svc, why:`Nothing on your list needs it now. Cancel before it renews on ${nice(by)}`, price:svc.price ?? svc.ads ?? 0, key:`${id}:${isoLocal(d)}:c`}); });
+    if (left.length) out.sort((x,y)=>x.date-y.date || (x.type==="cancel"?-1:1));
+  }
   if (S.ownMode!=="flex" || !(S.own||[]).length) return out;
   const today = todayLocal(), p0 = rot.months[0];
   const inNow = id => [...p0.chosen, ...p0.binge].some(s=>s.price>0 && baseId(s)===id);
@@ -3246,7 +3282,9 @@ function buildReminders0(plan, rot, needs, svcs){
         continue;
       }
       // a run made only of catch-up months (no sports or new episodes need this service then)
-      const binge = rot.months.slice(a,b+1).every(p=>p.binge.some(c=>c.id===id) && !p.chosen.some(c=>c.id===id));
+      // v104: or a service bought for a show, while everything else it carries is on another service that month (games that only ride along don't count)
+      const binge = rot.months.slice(a,b+1).every(p=>(p.binge.some(c=>c.id===id) && !p.chosen.some(c=>c.id===id))
+        || ((p.catch||[]).some(c=>c.svcId===id) && p.active.filter(n=>n.tokens.some(t=>svc.tokens.includes(t)) && !(n.game && !(S.gamePicks||{})[n.key])).every(n=>[...p.chosen,...p.binge].some(x=>x.id!==id && n.tokens.some(t=>x.tokens.includes(t))))));
       const catchNames = rot.months.slice(a,b+1).flatMap(p=>(p.catch||[]).filter(c=>c.svcId===id).map(c=>c.label));
       const firstDrivers = binge ? [] : driversFor(svc, needs, rot.months[a].m);
       const lastDrivers  = binge ? firstDrivers : driversFor(svc, needs, rot.months[b].m);
@@ -3296,6 +3334,9 @@ function buildReminders0(plan, rot, needs, svcs){
           if (by < cancel){ cancel = by; whyEnd = `The season is over ${nice(last)}. Cancel before it renews on ${nice(r)}`; }
         }
       }
+      // v104: they've paid up to the first renewal, so never ask to cancel weeks before it
+      if (a===0 && !binge && !flexHave(baseId(svc)) && !(showsB.length===lastDrivers.length && showsB.length)){
+        const r = cancelBy(baseId(svc)) || addMonths(today, 1), by = plusDays(r, -2); if (cancel < by){ cancel = by; whyEnd = `${whyEnd}. Cancel before it renews on ${nice(r)}`; } }
       // a season that already finished airing this month: it's all out, so give it a month to binge
       if (cancel < subDate){ cancel = plusDays(subDate, 25); whyEnd = "The season has finished airing. You've had a month to watch it all, so cancel before it renews"; }
       out.push({type:"cancel", date:cancel, svc, why:whyEnd, price:svc.price, key:`${id}:${isoLocal(cancel)}:c`});
@@ -3341,13 +3382,14 @@ const Accounts = {
   get(email){ return this.all()[email] || null; },
   put(acct){ const a = this.all(); a[acct.email] = acct; this.write(a); },
 };
+let lastSaved = "";       // this account's picks as this tab last saved or loaded them
 let ME = null;            // signed-in account {email, name, created}
 let AUTH = null;          // null | "signup" | "signin"  (which auth form is showing)
 let authMsg = "";
 function loadAccount(email){
   const acct = Accounts.get(email); if (!acct) return false;
   ME = {email:acct.email, name:acct.name, created:acct.created};
-  S = {...DEFAULT(), ...(acct.state||{})};
+  S = {...DEFAULT(), ...(acct.state||{})}; lastSaved = JSON.stringify(acct.state||{});
   Accounts.setSession(email); return true;
 }
 { const em = Accounts.session(); if (!(em && loadAccount(em))) { ME = null; S = DEFAULT();
@@ -3361,8 +3403,25 @@ function save(){
     return;
   }
   const acct = Accounts.get(ME.email) || {email:ME.email, name:ME.name, created:ME.created};
-  acct.state = S; acct.updated = Date.now(); Accounts.put(acct);
+  if (document.hidden && otherTabSaved()){ syncTabs(); return; }   // a tab in the background never overwrites newer picks
+  acct.state = S; acct.updated = Date.now(); Accounts.put(acct); lastSaved = JSON.stringify(S);
 }
+/* v104 (daily test): two tabs on one account. When another tab saves, this one takes over the new picks and stays on its own screen. */
+const TAB_KEYS = ["step","view","tab","qi","q","filter","hub","sort","openLeague","tmdbOpen","editing","soEdit","firstRun"];
+function otherTabSaved(){ const a = ME && Accounts.get(ME.email); return !!(a && a.state && lastSaved && JSON.stringify(a.state)!==lastSaved); }
+function syncTabs(){
+  if (!otherTabSaved()) return;
+  const st = Accounts.get(ME.email).state, own = {}; lastSaved = JSON.stringify(st);
+  if (S.onboarded || !st.onboarded){ TAB_KEYS.forEach(k=>{ if (k in S) own[k] = S[k]; }); own.onboarded = S.onboarded; }   // setup finished in the other tab: follow it
+  const pick = x => JSON.stringify({...x, ...Object.fromEntries([...TAB_KEYS,"onboarded"].map(k=>[k,0]))}), before = pick(S), wasOn = S.onboarded;
+  S = {...DEFAULT(), ...st}; TAB_KEYS.forEach(k=>{ if (!(k in own) && own.onboarded!==undefined) delete S[k]; }); Object.assign(S, own);
+  if (pick(S)===before && S.onboarded===wasOn) return;
+  planCache.key = null;
+  const el = document.activeElement; if (document.getElementById("mathov") || (el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !["checkbox","radio"].includes(el.type) && document.hasFocus())) return;   // shown at the next redraw
+  keepScrollRender();
+}
+addEventListener("storage", e=>{ if (e.key===null || e.key==="channelmath_accounts") syncTabs(); });
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) syncTabs(); }); addEventListener("pageshow", syncTabs); addEventListener("focus", syncTabs);
 
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3384,13 +3443,18 @@ function setView(v){
   S.view = v; S.step = VIEW_STEP[v];
   if (v==="plan"){ S.tab = "plan"; amMonth = 0; amOpen = ""; }   // v70: Plan always opens on its main page
 }
+/* v104 (daily test): a member changing their services is still a member. Back returns to the screen they came from,
+   also after closing and reopening the app. (firstRun is only ever set once setup was finished.) */
+const inSvcEdit = () => !!(ME && !S.onboarded && S.mode==="svc" && (S.soEdit || S.firstRun!=null));
+function startSvcEdit(){ S.soEdit = S.view || "home"; S.onboarded = false; S.step = 0; save(); render(); window.scrollTo({top:0}); }
+function leaveSvcEdit(v){ const to = v || S.soEdit; delete S.soEdit; S.onboarded = true; setView(typeof to==="string" ? to : "home"); }
 function go(step){
-  if (ME && S.onboarded && S.mode==="svc" && step===0){ S.onboarded = false; S.step = 0; save(); render(); window.scrollTo({top:0}); return; }   // v88: edit services
+  if (ME && S.onboarded && S.mode==="svc" && step===0){ startSvcEdit(); return; }   // v88: edit services
   if (ME && S.onboarded){                       // after onboarding the old step numbers map onto sections
     setView(step<0 ? "home" : ["shows","sports","settings","plan"][step]);
   } else if (step>=5){                          // finishing: guests save the plan to a new account, members open the dashboard
     if (!ME){ openSaveSheet(); return; }
-    S.onboarded = true; S.firstRun = true; setView("home");
+    delete S.soEdit; S.onboarded = true; S.firstRun = true; setView("home");
   } else if (step===2 && S.mode!=="svc" && !hasAnything()){   // v102: nothing picked, so there's nothing to plan. Ask here, not after the questions
     showModal(`<div class="mbody"><h2 style="font-size:1.35rem">Pick one thing first</h2><p class="muted">Add one show or one team and we'll find the cheapest way to watch it.</p></div>
       <div class="dfoot"><button class="btn ghost" data-act="pickteam">Pick a team</button><button class="btn primary" data-act="pickshow" data-focus>Pick a show</button></div>`); return;
@@ -4712,7 +4776,7 @@ function logo(s){ const rl = realLogoUrls(s); if (rl) return `<span class="logo 
   return `<span class="logo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>`; }
 function viewResults(){
   const P = curPlan(), {needsAll, needs, svcs, rot} = P;
-  if (!needsAll.length) return `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`;
+  if (!needsAll.length) return (ME && S.onboarded && leftOver(rot).length ? `<section class="card pgcard fade" style="margin-bottom:16px"><div class="pghead"><h2>You're still paying for</h2></div><ul class="pgrows">${upcoming(P).cancels.map(r=>`<li>${icoBadge(r.svc,"cut")}<span class="pgn"><b>${esc(pgShort(r.svc))}</b><small class="amcut">Cancel ${+r.date<=+todayLocal() ? "today" : "by "+shortDay(r.date)}</small></span><b class="num pgpr">${money(r.price)}</b></li>`).join("")}</ul></section>` : "") + `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`;
   if (ME && S.onboarded) return planPage(P);      // v70: one simple Plan page for members
   const {main, alts} = simplePlan(needs, svcs);
   const yearAlways = main.cost*12;
@@ -5567,7 +5631,7 @@ function viewSvcResults(){ return soResultsHTML(false); }
 document.addEventListener("click", e=>{
   const t = e.target.closest && e.target.closest("[data-sodone],[data-somore],[data-soedit],.somores summary"); if (!t) return;
   if (t.matches(".somores summary")){ setTimeout(()=>{ soMoreOpen = !!(t.parentElement && t.parentElement.open); }, 0); return; }
-  if (t.hasAttribute("data-soedit")){ if (ME && S.onboarded){ S.onboarded = false; } S.step = 0; save(); render(); window.scrollTo({top:0}); return; }
+  if (t.hasAttribute("data-soedit")){ if (ME && S.onboarded){ startSvcEdit(); return; } S.step = 0; save(); render(); window.scrollTo({top:0}); return; }
   if (t.dataset.sodone){ S.soDone = toggleIn(S.soDone||[], t.dataset.sodone); save(); keepScrollRender(); return; }
   const a = t.dataset.somore, v = t.dataset.v;
   if (a==="soyear") S.soYear = true;
@@ -5865,6 +5929,7 @@ function altsTab(main, alts, needs){
 
 /* ---------- Render + events ---------- */
 function render(){
+  if (S.step<0 && inSvcEdit()){ leaveSvcEdit(); save(); }
   planCache.key = null;
   if (dayShown !== isoToday()){ dayShown = isoToday(); NOW_MONTH = new Date().getMonth()+1; qCostMemo.clear(); altPlanMemo.clear(); }
   if (realLogosOn() && !Object.keys(RL).length && !rlBusy) setTimeout(()=>loadRealLogos(false), 0);
@@ -6747,27 +6812,28 @@ function submitAuth(){
     if (Accounts.get(email)) return fail("There's already an account with that email on this device. Sign in instead.");
     // picks made before accounts existed come along into the first account
     let legacy = null; try { legacy = JSON.parse(localStorage.getItem("channelmath")||"null"); } catch(e){}
-    const state = legacy && (legacy.titles||[]).length+(legacy.leagues||[]).length ? {...DEFAULT(), ...legacy, step:0, onboarded:false, view:"home"} : {...DEFAULT(), step:0};
+    const state = legacy && (legacy.titles||[]).length+(legacy.leagues||[]).length+(legacy.soSvcs||[]).length ? {...DEFAULT(), ...legacy, step:0, onboarded:false, view:"home"} : {...DEFAULT(), step:0};
     Accounts.put({email, name, created:Date.now(), state});
     if (legacy) try { localStorage.removeItem("channelmath"); } catch(e){}
     loadAccount(email); AUTH = null; authMsg = "";
     render(); window.scrollTo({top:0});
-    toast(`Welcome, ${name.split(" ")[0]}. Start by picking what you watch.`);
+    toast(`Welcome, ${name.split(" ")[0]}. ${S.mode==="svc" && (S.soSvcs||[]).length ? "Your services are still picked." : "Start by picking what you watch."}`);
   } else {
     if (!Accounts.get(email)) return fail("No account with that email on this device. Create one instead.");
     // a guest who just built a plan: don't drop it silently, ask which plan to keep
-    const guest = (!ME && ((S.titles||[]).length + (S.leagues||[]).length) && S.step>=2) ? {...S} : null;
+    const svcPlan = g => g.mode==="svc" && (g.soSvcs||[]).length ? JSON.stringify([[...g.soSvcs].sort(), [...(g.soBills||[])].sort()]) : "";
+    const guest = (!ME && ((S.titles||[]).length + (S.leagues||[]).length || svcPlan(S)) && S.step>=2) ? {...S} : null;
     loadAccount(email); AUTH = null; authMsg = "";
     if (S.onboarded) setView("home");
     render(); window.scrollTo({top:0});
-    if (guest && JSON.stringify([guest.titles,guest.leagues,guest.teams,guest.zip]) !== JSON.stringify([S.titles,S.leagues,S.teams,S.zip])) askWhichPlan(guest);
+    if (guest && (svcPlan(guest) ? svcPlan(guest) !== svcPlan({...S, mode:"svc"}) : JSON.stringify([guest.titles,guest.leagues,guest.teams,guest.zip]) !== JSON.stringify([S.titles,S.leagues,S.teams,S.zip]))) askWhichPlan(guest);
     else toast(`Signed in as ${ME.name || email}.`);
   }
 }
 let GUEST_PLAN = null;
 function askWhichPlan(guest){
   GUEST_PLAN = guest;
-  const n = g => { const t=(g.titles||[]).length, l=(g.leagues||[]).length;
+  const n = g => { const sv = g.mode==="svc" ? (g.soSvcs||[]).length : 0; if (sv) return `${sv} ${sv===1?"service":"services"}`; const t=(g.titles||[]).length, l=(g.leagues||[]).length;
     return [t?`${t} ${t===1?"title":"titles"}`:"", l?`${l} ${l===1?"league":"leagues"}`:""].filter(Boolean).join(" and ") || "nothing picked"; };
   showModal(`<div class="mbody savesheet">
     <div><h2 style="font-size:1.3rem">Which plan do you want?</h2>
@@ -6781,7 +6847,11 @@ function askWhichPlan(guest){
 document.addEventListener("click", e=>{
   if (e.target.closest("[data-act=useguestplan]") && GUEST_PLAN){
     const keep = {subs:S.subs, watched:S.watched, done:S.done, alerts:S.alerts};   // account history stays
-    S = {...DEFAULT(), ...GUEST_PLAN, ...keep, guest:undefined, onboarded:true, view:"home", step:3};
+    /* v104: the plan they don't replace stays: a new services plan leaves the saved shows alone, and the other way round */
+    const other = GUEST_PLAN.mode==="svc" && !((GUEST_PLAN.titles||[]).length + (GUEST_PLAN.leagues||[]).length)
+        ? Object.fromEntries(["titles","leagues","teams","zip","market","custom","watch","watchMonth","keepOn","gamePicks","keepGames","follow","off","own","ownMode","antenna"].filter(k=>S[k]!==undefined).map(k=>[k, S[k]]))
+      : GUEST_PLAN.mode!=="svc" && !(GUEST_PLAN.soSvcs||[]).length ? Object.fromEntries(["soSvcs","soBills","soWho","soYear","soCards","soDone"].filter(k=>S[k]!==undefined).map(k=>[k, S[k]])) : {};
+    S = {...DEFAULT(), ...GUEST_PLAN, ...other, ...keep, guest:undefined, onboarded:true, view:"home", step:3};
     delete S.guest; GUEST_PLAN = null; planCache.key = null;
     try { localStorage.removeItem("channelmath"); } catch(err){}
     closeModal(); setView("home"); save(); render(); window.scrollTo({top:0}); toast("Your new plan is saved to your account.");
@@ -6820,11 +6890,11 @@ function renderAccountChip(){
 function todoCount(){
   try {
     if (S.mode==="svc") return soActs(soSolve(S)).left;
-    if (!(S.titles.length || S.leagues.length)) return 0;
+    if (!(S.titles.length || S.leagues.length || Object.keys(S.subs||{}).some(isActive))) return 0;
     const P = curPlan(), now = nowServices(P), up = upcoming(P), today0 = +todayLocal();
     const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
     const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
-    const signs = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).length;
+    const signs = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && !stillPaid(P.rot, x.svc.id)).length;
     const asks = checkIns(P).map(c=>c.id), stops = stopIds();
     const cuts = Math.min(1, asks.length) + [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
     return signs + cuts;
@@ -6986,8 +7056,9 @@ function upcoming(P){
   const rs = buildReminders(S.chosen, P.rot, P.needs, P.svcs).filter(r=>r.svc && (r.type==="sub"||r.type==="cancel") && !S.done.includes(r.key));
   const cancels = rs.filter(r=>r.type==="cancel" && +r.date>=today).sort((a,b)=>a.date-b.date);
   const keeps = r=>{ const id = baseId(r.svc), n = nextRenewal(id); return !!n && !subState(id).stop && subState(id).asked===n.iso && +r.date < +n.after; };
-  const subs = rs.filter(r=>r.type==="sub" && +r.date>today && !keeps(r)).sort((a,b)=>a.date-b.date);
-  const due = rs.filter(r=>r.type==="sub" && +r.date===today && r.start && +r.start>today && !keeps(r));
+  const has = r=>{ const a = needFrom(P.rot, baseId(r.svc)); return keeps(r) || (a>0 && r.start && +r.start < +monthStart(a+1)); };   // v104: they have it already and it carries over
+  const subs = rs.filter(r=>r.type==="sub" && +r.date>today && !has(r)).sort((a,b)=>a.date-b.date);
+  const due = rs.filter(r=>r.type==="sub" && +r.date===today && r.start && +r.start>today && !has(r));
   const nextCancel = {}; cancels.forEach(r=>{ const id = baseId(r.svc); if (!nextCancel[id]) nextCancel[id] = r.date; });
   return {cancels, subs, due, nextCancel};
 }
@@ -7019,7 +7090,8 @@ function todoCard(P, now, up){
     return `<li class="tdneed">${logo(svc)}<div class="rvtxt"><b>${esc(svc.name.replace(/\s*\(with ads\)$/,""))} <span class="small muted mono">${money(x.price)}/mo</span></b>
       ${a && a.forWhat.length ? `<span class="small muted">${esc(a.forWhat.slice(0,2).join(", "))}${a.forWhat.length>2?` +${a.forWhat.length-2}`:""}</span>` : ""}${host ? `<a class="small" href="${esc(svc.url)}" target="_blank" rel="noopener">Open ${esc(host)} ↗</a>` : ""}</div>
       <button class="switch" role="switch" aria-checked="false" data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(svc.name)}: turn on once you've signed up"><span class="knob"></span></button></li>`; }).join("");
-  const haveChips = now.filter(x=>x.own || isActive(x.svc.id) || flexHave(x.svc.id)).map(x=>x.own ? chip(x.svc, `<small>${esc(ownLabel(x.pricedSvc))}</small>`, "own")
+  const paidChips = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && stillPaid(P.rot, x.svc.id)).map(x=>chip(x.svc, `<small class="ok">Yours until ${esc(shortDay(stillPaid(P.rot, x.svc.id)))}</small>`, "on")).join("");
+  const haveChips = paidChips + now.filter(x=>x.own || isActive(x.svc.id) || flexHave(x.svc.id)).map(x=>x.own ? chip(x.svc, `<small>${esc(ownLabel(x.pricedSvc))}</small>`, "own")
     : chip(x.svc, `<small class="ok">✓ Have it</small>`, "on", `data-subtoggle="${esc(x.svc.id)}" aria-label="${esc(x.svc.name)}: subscribed. Tap if you canceled"`)).join("");
   /* v69 (Chris: "real quick look"): one slim row per thing to do today, then one muted "Next:" line. */
   const monthName = monthLong(P.rot.months[0].m), today0 = +todayLocal();
@@ -7030,7 +7102,7 @@ function todoCard(P, now, up){
   /* v77 (Batch 13 item 5, Chris Dec 14): one line per task = logo with +/− badge, name, price, small colored word,
      then an empty task circle. Nothing ever looks done ahead of time. Tapping the circle removes the row (Undo toast). */
   const circ = (id, type, svc) => `<button class="tdcirc" data-tdtask="${type}" data-svc="${esc(id)}" aria-label="${esc(svc.name.replace(/\s*\(with ads\)$/,""))}: mark ${type==="sub"?"sign-up":"cancel"} done"></button>`;
-  const signRows = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id)).map(x=>{ const svc = svcById(x.svc.id) || x.svc;
+  const signRows = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && !stillPaid(P.rot, x.svc.id)).map(x=>{ const svc = svcById(x.svc.id) || x.svc;
     return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(svc)}</b><span class="mono muted">${money(x.price)}</span></span><span class="tdact add">Sign up</span>${circ(x.svc.id,"sub",svc)}</li>`; });
   const cutRows = dueCut.map(r=>{ const id = baseId(r.svc), svc = svcById(id) || r.svc, x = now.find(n=>n.svc.id===id);
     return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b>${x?`<span class="mono muted">${money(x.price)}</span>`:""}</span><span class="tdact cut">Cancel</span>${circ(id,"cancel",svc)}</li>`; });
@@ -7158,7 +7230,7 @@ function checkIns(P){
 function finishPatch(ids){ const watched = {...(S.watched||{})}, watchMonth = {...(S.watchMonth||{})}, keepOn = {...(S.keepOn||{})};
   ids.forEach(id=>{ watched[id] = {...watched[id], status:"finished"}; delete watchMonth[id]; delete keepOn[id]; }); return {watched, watchMonth, keepOn}; }
 /* if these are finished, does something else in the plan use the service in the month it renews for? */
-function nextOnService(c){ const P = planWith(finishPatch(c.shows)), p = P && P.rot.months[c.ri]; if (!p || ![...p.chosen,...p.binge].some(x=>baseId(x)===c.id)) return "";
+function nextOnService(c){ const P = planWith({...finishPatch(c.shows), noPull:true}), p = P && P.rot.months[c.ri]; if (!p || ![...p.chosen,...p.binge].some(x=>baseId(x)===c.id)) return "";
   const n = p.catch.find(x=>baseId(P.svcs.find(z=>z.id===x.svcId))===c.id); return n ? n.label : "your plan"; }
 /* services they said they're done with, not cancelled yet */
 const stopIds = () => Object.keys(S.subs||{}).filter(id=>isActive(id) && subState(id).stop);
@@ -7256,7 +7328,7 @@ function viewDashboard(){
   const p0 = P.rot.months[0];
   const hello = `<section class="dhello fade"><h1>${first?`Plan saved, ${esc(firstName())}`:`Hi, ${esc(firstName())}`}</h1>
     ${hasPicks?`<p class="muted">${esc(monthName)} · <b class="mono" style="color:var(--ink)">${money(p0.total)}</b> this month${ownedMonthly()>0.005?` + ${money(ownedMonthly())} you already pay`:""}</p>`:`<p class="muted">Add the shows, movies and teams you watch and we'll work out the cheapest way to watch them.</p>`}</section>`;
-  if (!hasPicks) return hello + `<div class="card dempty"><p>Nothing picked yet.</p><div class="row"><button class="btn primary" data-nav="shows">Add shows & movies</button><button class="btn" data-nav="sports">Add sports</button></div></div>`;
+  if (!hasPicks) return hello + (Object.keys(S.subs||{}).some(isActive) ? todoCard(P, nowServices(P), upcoming(P)) : "") + `<div class="card dempty"><p>Nothing picked yet.</p><div class="row"><button class="btn primary" data-nav="shows">Add shows & movies</button><button class="btn" data-nav="sports">Add sports</button></div></div>`;
   const nowS = nowServices(P), up = upcoming(P);
   if (first) setTimeout(()=>{ S.firstRun = false; save(); }, 0);   // "Plan saved" greets you once; after that it's "Hi"
   // v77 (Batch 15, Chris Dec 14): Home is one screen, no scrolling. Depth lives in the other tabs.
@@ -7352,12 +7424,14 @@ function subsCard(P){
     const wins = []; mine.forEach(r=>{ if (r.type==="sub") wins.push({sub:r, cancel:null}); else if (r.type==="cancel" && wins.length && !wins[wins.length-1].cancel) wins[wins.length-1].cancel = r; });
     const win = wins.find(w=>!w.cancel || +w.cancel.date >= +today) || null;
     let sched = "";
-    const cancelTxt = win ? (win.cancel ? `cancel by ${full(win.cancel.date)}` : "keep it on") : "not needed in your plan";
-    if (!on && win) sched = `Subscribe by ${full(win.sub.date)} · ${cancelTxt}`;
+    const left = mine.find(r=>r.left), paid = stillPaid(rot, id);   // v104
+    const cancelTxt = left ? `cancel by ${full(left.date)}` : win ? (win.cancel ? `cancel by ${full(win.cancel.date)}` : "keep it on") : "not needed in your plan";
+    if (paid) sched = `Canceled. Yours until ${full(paid)}`;
+    else if (!on && win) sched = `Subscribe by ${full(win.sub.date)} · ${cancelTxt}`;
     // subscribed, but the plan doesn't need it again until later (e.g. finished its shows early): cancel now, come back later
-    const early = on && win && daysTo(win.sub.date) > 3;
+    const early = !left && on && win && daysTo(win.sub.date) > 3 && needFrom(rot, id)<0;
     // what's due next comes only from the plan's dates and whether the switch is on
-    act = !win ? null : !on ? win.sub : early ? null : win.cancel;
+    act = left ? left : !win || paid ? null : !on ? win.sub : early ? null : win.cancel;
     d = act ? daysTo(act.date) : null; soon = !!act && d<=7;
     const badge = early ? `<span class="subflag stop">Cancel now</span>` : !soon ? "" : d<0 ? `<span class="subflag late">${-d} day${d<-1?"s":""} late</span>`
       : `<span class="subflag ${act.type==="sub"?"start":"stop"}">${act.type==="sub"?"Subscribe":"Cancel"} ${d===0?"today":d===1?"tomorrow":`in ${d} days`}</span>`;
@@ -8169,7 +8243,7 @@ function monthView(P, member){
   const rem = buildReminders("rotate", rot, P.needs, P.svcs).filter(r=>r.svc);
   const from = +monthStart(i), to = i<n-1 ? +monthStart(i+1) : Infinity;
   const asks = member && i===0 ? checkIns(P).map(c=>c.id) : [], stops = member && i===0 ? stopIds() : [];   // Home is asking "Done with X?", or they said yes
-  const have0 = id => i===0 && (flexHave(id) || (!!member && isActive(id)));
+  const have0 = id => (i===0 && (flexHave(id) || (!!member && (isActive(id) || !!stillPaid(rot, id))))) || (!!member && needFrom(rot, id)===i);
   const cutIn = id => asks.includes(id) ? null : rem.find(r=>r.type==="cancel" && baseId(r.svc)===id && +r.date>=(i ? from : 0) && +r.date<to);
   const startOf = id => { const r = rem.find(r=>r.type==="sub" && baseId(r.svc)===id && +r.date>=from-3*864e5 && +r.date<to-3*864e5); return i===0 && (!r || +r.date<=+today) ? "Start today" : "Start "+shortDay(r ? r.date : monthStart(i)); };
   // sport icons, then posters (each poster opens its timing sheet)
@@ -8185,12 +8259,12 @@ function monthView(P, member){
     return `<li>${icoBadge(svcById(baseId(x))||x, kind)}<span class="pgn"><b>${esc(pgShort(x))}</b><small class="${cls}">${note}</small></span>${a}${price ? `<b class="num pgpr">${money(price)}</b>` : ""}${link||""}${b}</li>`; };
   const tail = id => { const c = cutIn(id); return c ? `<span class="amcut">Cancel by ${shortDay(c.date)}</span>` : ""; };
   const adds = now.filter(x=>!before.includes(baseId(x))), keeps = now.filter(x=>before.includes(baseId(x)));
-  const gone = [...new Set([...before, ...stops, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!asks.includes(id) && !now.some(x=>baseId(x)===id));
+  const gone = [...new Set([...before, ...stops, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!asks.includes(id) && !now.some(x=>baseId(x)===id) && !(member && i>0 && stillPaid(rot, id)));
   const cuts = gone.map(id=>({id, svc:svcById(id)||P.svcs.find(x=>baseId(x)===id), c:cutIn(id)})).filter(g=>g.svc && (g.c || i===0)   // a cancel dated last month was already shown there
     || g.svc && !rem.some(r=>r.type==="cancel" && baseId(r.svc)===g.id && +r.date<from && i && +r.date>=+monthStart(i-1)));
   const have = [...p.chosen, ...p.binge].filter((x,k,a)=>x.own && a.findIndex(y=>baseId(y)===baseId(x))===k && pics(x)[0]);
   const rows = [
-    ...adds.map(x=>row(x, have0(baseId(x)) ? "keep" : "add", (have0(baseId(x)) ? (member ? "You have it" : "Keep it") : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price, member && i===0 && !have0(baseId(x)) ? storeLink(svcById(baseId(x))||x) : "")),
+    ...adds.map(x=>row(x, have0(baseId(x)) ? "keep" : "add", (have0(baseId(x)) ? (!member ? "Keep it" : isActive(baseId(x)) || !stillPaid(rot, baseId(x)) ? "You have it" : `Yours until ${shortDay(stillPaid(rot, baseId(x)))}`) : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price, member && i===0 && !have0(baseId(x)) ? storeLink(svcById(baseId(x))||x) : "")),
     ...cuts.map(g=>row(g.svc, "cut", g.c ? (+g.c.date<=+today ? "Cancel today" : "Cancel by "+shortDay(g.c.date)) : i ? "Cancel before it renews" : "Cancel today", "amcut")),
     ...keeps.map(x=>row(x, "keep", "Keep it"+tail(baseId(x)), "", x.price)),
     ...have.map(x=>row(x, "keep", x.perk ? "Comes with "+esc(x.perk) : "You already have it", ""))].join("");
@@ -8481,8 +8555,9 @@ function todayCard(P){
 let navCur = null, navBusy = false, navTimer = 0, navBusyTimer = 0;
 const navMember = () => !!(ME && S.onboarded);
 function navSnap(){
-  const m = navMember(), svc = S.mode==="svc";
+  const ed = inSvcEdit(), m = navMember() || ed, svc = S.mode==="svc";
   const o = {realm:[ME ? ME.email.length+"m" : "g", m, S.epoch||0].join("|"), auth:AUTH||"", sheet:!!(MOD.el || detail)};
+  if (ed) return {...o, edit:true, step:S.step, qi:S.step===2 ? S.qi||0 : 0, editing:false, svc};
   if (m) return {...o, view:S.view||"home", tab:S.view==="plan" && ["shows","games"].includes(S.tab) ? S.tab : ""};
   return {...o, step:S.step, qi:S.step===2 ? S.qi||0 : 0, editing:!!S.editing, svc, am:S.step===4 ? amPage : ""};
 }
@@ -8496,10 +8571,13 @@ function navSyncNow(){
     if (key===navCur.key) return;
     if (navCur.i>0 && key===navCur.prev){ navStep(-1); return; }
     const a = navCur.snap, root = x => x.view ? x.view==="home" && !x.auth : x.step<0 && !x.auth;
+    // done changing services: go back past those steps in one jump
+    if (a.edit && !snap.edit && !snap.sheet && navCur.base!=null && navCur.i>navCur.base){ navStep(navCur.base-navCur.i); return; }
     // same level: swap the entry instead of adding one
-    const same = a.realm!==snap.realm || (a.sheet && !snap.sheet) || (a.auth && snap.auth && !snap.sheet) || (a.editing && !snap.sheet)
+    const same = a.realm!==snap.realm || (a.edit && !snap.edit && !snap.sheet) || (a.sheet && !snap.sheet) || (a.auth && snap.auth && !snap.sheet) || (a.editing && !snap.sheet)
       || (snap.view && a.view && !root(a) && !snap.sheet && !snap.tab) || (snap.step<0 && a.step<0 && !snap.sheet && !snap.auth);
-    navCur = same ? {...navCur, snap, key} : {mm:1, i:navCur.i+1, prev:navCur.key, snap, key};
+    const base = snap.edit ? (a.edit ? navCur.base : same ? undefined : navCur.i) : undefined;
+    navCur = same ? {...navCur, snap, key, base} : {mm:1, i:navCur.i+1, prev:navCur.key, snap, key, base};
     same ? history.replaceState(navCur, "") : history.pushState(navCur, "");
   } catch(e){}   // no history here (some in-app browsers): the app still works, Back just leaves
 }
@@ -8518,8 +8596,9 @@ addEventListener("popstate", e=>{
   const strip = x => JSON.stringify({...x, sheet:0});
   if (strip(now)===strip(to)){ navSync(); return; }
   AUTH = to.auth || null;
-  if (to.view){ setView(to.view); if (to.tab) S.tab = to.tab; }
+  if (to.view){ if (inSvcEdit()) leaveSvcEdit(to.view); setView(to.view); if (to.tab) S.tab = to.tab; }
   else {
+    if (to.edit && !now.edit){ S.soEdit = S.view || "home"; S.onboarded = false; }
     S.step = to.step; S.editing = to.editing; S.mode = to.svc ? "svc" : S.mode==="svc" ? "shows" : S.mode; if (to.step===2) S.qi = to.qi;
     if (to.step===3) S.tab = "plan"; if (to.step===4){ S.tab = "rotate"; amPage = to.am||""; amOpen = ""; }
     if (S.mode!=="svc" && S.step>=2 && !hasAnything()) S.step = 0;
