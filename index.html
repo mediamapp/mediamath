@@ -3264,7 +3264,7 @@ function buildReminders(plan, rot, needs, svcs){
       const c = out.findIndex((r,i)=>i>a && r.type==="cancel" && r.svc && baseId(r.svc)===id); out = out.filter((r,i)=>i!==a && i!==c); });
     const left = leftOver(rot);
     left.forEach(id=>{ const by = cancelBy(id), svc = svcs.find(x=>x.id===id) || svcById(id), d = new Date(Math.max(+today, +plusDays(by,-2)));
-      out.push({type:"cancel", left:true, date:d, svc, why:`Nothing on your list needs it now. Cancel before it renews on ${nice(by)}`, price:svc.price ?? svc.ads ?? 0, key:`${id}:${isoLocal(d)}:c`}); });
+      out.push({type:"cancel", left:true, date:d, svc, why:`Nothing on your list needs it now. Cancel before it renews on ${nice(by)}`, price:lastPaid({rot, svcs}, id), key:`${id}:${isoLocal(d)}:c`}); });
     if (left.length) out.sort((x,y)=>x.date-y.date || (x.type==="cancel"?-1:1));
   }
   if (S.ownMode!=="flex" || !(S.own||[]).length) return out;
@@ -4277,22 +4277,32 @@ const qIcon = (k, cls) => `<svg class="${cls||"qsvg"}" viewBox="0 0 24 24" aria-
    ============================================================ */
 const PERKS = [
   {id:"tmobile",  name:"T-Mobile",     inc:[{svc:"netflix", note:"Experience More & Beyond plans, with ads"}, {svc:"hulu", note:"Experience Beyond plan, with ads"}]},
-  {id:"verizon",  name:"Verizon",      inc:[{svc:"netflix", share:6.5, note:"$13/mo perk: Netflix + HBO Max, with ads", off:true}, {svc:"hbomax", share:6.5, note:"$13/mo perk: Netflix + HBO Max, with ads", off:true},
-                                            {svc:"disney", share:6, note:"$12/mo perk: Disney+, Hulu, ESPN Select", off:true}, {svc:"hulu", share:6, note:"$12/mo perk: Disney+, Hulu, ESPN Select", off:true}]},   // v85: prices checked Dec 16, 2026
-  {id:"xfinity",  name:"Xfinity",      inc:[{svc:"netflix", share:6, note:"StreamSaver $18/mo: Netflix, Peacock, Apple TV", off:true}, {svc:"peacock", share:6, note:"StreamSaver $18/mo", off:true}, {svc:"appletv", share:6, note:"StreamSaver $18/mo", off:true}]},
+  {id:"verizon",  name:"Verizon",      inc:[{svc:"netflix", share:6.5, set:"a", note:"$13/mo perk: Netflix + HBO Max, with ads", off:true}, {svc:"hbomax", share:6.5, set:"a", note:"$13/mo perk: Netflix + HBO Max, with ads", off:true},
+                                            {svc:"disney", share:6, set:"b", note:"$12/mo perk: Disney+, Hulu, ESPN Select", off:true}, {svc:"hulu", share:6, set:"b", note:"$12/mo perk: Disney+, Hulu, ESPN Select", off:true}]},   // v85: prices checked Dec 16, 2026
+  {id:"xfinity",  name:"Xfinity",      inc:[{svc:"netflix", share:6, set:"a", note:"StreamSaver $18/mo: Netflix, Peacock, Apple TV", off:true}, {svc:"peacock", share:6, set:"a", note:"StreamSaver $18/mo", off:true}, {svc:"appletv", share:6, set:"a", note:"StreamSaver $18/mo", off:true}]},
   {id:"spectrum", name:"Spectrum",     inc:["hbomax","hulu","disney","paramount","peacock"].map(svc=>({svc, note:"Spectrum TV Signature and up, with ads"}))},
-  {id:"walmart",  name:"Walmart+",     inc:[{svc:"peacock", note:"Pick one: Peacock or Paramount+, with ads"}, {svc:"paramount", note:"Pick one: Peacock or Paramount+, with ads", off:true}]},
+  {id:"walmart",  name:"Walmart+", pick:true,     inc:[{svc:"peacock", note:"Pick one: Peacock or Paramount+, with ads"}, {svc:"paramount", note:"Pick one: Peacock or Paramount+, with ads", off:true}]},
   {id:"instacart",name:"Instacart+",   inc:[{svc:"peacock", note:"Peacock Premium, with ads"}]},
   {id:"dashpass", name:"DashPass",     inc:[{svc:"hbomax", note:"Yearly DashPass, HBO Max with ads"}]},
   {id:"amazon",   name:"Amazon Prime", inc:[{svc:"prime", note:"Prime Video with ads"}]},
 ];
+/* v106: is this part switched on? Parts of one paid perk (`set`) are bought together, and a `pick` perk allows one */
+function perkIsOn(p, x, on){
+  const own = y => { const k = p.id+":"+y.svc; return (k in on) ? on[k] : !y.off; };
+  if (x.set) return p.inc.some(y=>y.set===x.set && own(y));
+  if (p.pick){ const l = p.inc.filter(own); return x === (l.find(y=>on[p.id+":"+y.svc]) || l[0]); }
+  return own(x);
+}
 /* svc id -> {who, share} for every perk switched on */
 function perkServices(st){
   const out = {}, on = st.perkOn || {};
   if ((st.qa||{}).perks!=="yes") return out;
   for (const p of PERKS){ if (!(st.perkHas||[]).includes(p.id)) continue;
-    for (const x of p.inc){ const k = p.id+":"+x.svc; const isOn = (k in on) ? on[k] : !x.off;
-      if (isOn && !out[x.svc]) out[x.svc] = {who:p.name, share:x.share||0}; } }
+    const parts = p.inc.filter(x=>perkIsOn(p, x, on));
+    for (const x of parts) if (!out[x.svc]) out[x.svc] = {who:p.name, share:x.set ? 0 : x.share||0, set:x.set && p.id+x.set};
+    for (const set of new Set(parts.map(x=>x.set).filter(Boolean))){   // the full price of a set, also when another bill covers part of it
+      const all = parts.filter(x=>x.set===set), cost = all.reduce((a,x)=>a+x.share,0), mine = all.filter(x=>out[x.svc].set===p.id+set), on2 = mine.length ? mine : all.slice(0,1);
+      on2.forEach(x=>{ out[x.svc].share = Math.round((out[x.svc].share + cost/on2.length)*100)/100; }); } }
   return out;
 }
 function ownLabel(s){ return s && s.perk ? `With ${s.perk}` : "Already paying"; }
@@ -4315,7 +4325,7 @@ function perkQuestion(k, qa){
   }
   if (k==="perkwhat"){
     const on = S.perkOn || {};
-    const rows = PERKS.filter(p=>(S.perkHas||[]).includes(p.id)).map(p=>`<p class="qperkh">${esc(p.name)}</p><ul class="qperkl">${p.inc.map(x=>{ const s = svcById(x.svc); if (!s) return ""; const key = p.id+":"+x.svc, v = (key in on) ? on[key] : !x.off;
+    const rows = PERKS.filter(p=>(S.perkHas||[]).includes(p.id)).map(p=>`<p class="qperkh">${esc(p.name)}</p><ul class="qperkl">${p.inc.map(x=>{ const s = svcById(x.svc); if (!s) return ""; const key = p.id+":"+x.svc, v = perkIsOn(p, x, on);
       return `<li>${miniLogo(s)}<span><b>${esc(s.name)}</b><small>${esc(x.note)}</small></span><span class="mono qperkp">${x.share?`${money(x.share)}`:"Included"}</span>
         <button class="switch ${v?"on":""}" role="switch" aria-checked="${v}" data-perksw="${esc(key)}" aria-label="${esc(s.name)} with ${esc(p.name)}"><span class="knob"></span></button></li>`; }).join("")}</ul>`).join("");
     return {ic:"", q:"Here's what those usually include", why:"Plans differ. Switch off anything you don't get.", body:rows,
@@ -4327,7 +4337,9 @@ document.addEventListener("click", e=>{
   const t = e.target.closest && e.target.closest("[data-perk],[data-perkdone],[data-perksw]"); if (!t) return;
   if (t.dataset.perk){ const h = new Set(S.perkHas||[]); h.has(t.dataset.perk) ? h.delete(t.dataset.perk) : h.add(t.dataset.perk); S.perkHas = [...h]; save(); render(); return; }
   if (t.dataset.perksw){ const on = {...(S.perkOn||{})}, k = t.dataset.perksw, p = PERKS.find(x=>x.id===k.split(":")[0]), x = p && p.inc.find(i=>i.svc===k.split(":")[1]);
-    on[k] = !((k in on) ? on[k] : !(x&&x.off)); S.perkOn = on; save(); render(); return; }
+    if (!x) return; const v = !perkIsOn(p, x, on);
+    p.inc.forEach(y=>{ if (y===x || (x.set && y.set===x.set)) on[p.id+":"+y.svc] = v; else if (p.pick && v) on[p.id+":"+y.svc] = false; });
+    S.perkOn = on; save(); render(); return; }
   const d = t.dataset.perkdone, qa = {...(S.qa||{})};
   if (d==="none"){ S.perkHas = []; qa.perks = "no"; S.qa = qa; save(); qGo(1); return; }
   if (d==="done" || d==="what"){ qa[d==="done"?"perkwho":"perkwhat"] = true; S.qa = qa; save(); qGo(1); }
@@ -4593,10 +4605,30 @@ function subCharges(id){
   if (on && on<=today) add(on, today, true);
   return out;
 }
+/* v106 (daily test, Dec 26): S.subs[id].paid = {"2026-12-26":12.99}: the plan's price when each charge was made, so a later
+   switch to No ads doesn't change the past, and sports count at the with-ads price the plan uses. */
+function planPrice(P, id){   // what the plan pays for it now, else in the first month it needs it
+  for (const p of P.rot.months){ const x = [...p.chosen, ...p.binge].find(s=>baseId(s)===id); if (x) return x.own ? x.listPrice : x.price; }
+  return null;
+}
+function paidPrice(P, id, date){
+  const log = (subState(id)||{}).paid || {}, days = Object.keys(log).sort(); if (date in log) return log[date];
+  const after = days.find(d=>d>date); if (after) return log[after];   // the sign-up date was moved back
+  const now = planPrice(P, id); if (now!=null) return now;
+  if (days.length) return log[days[days.length-1]];
+  const svc = P.svcs.find(x=>x.id===id) || svcById(id) || {}; return svc.listPrice ?? svc.price ?? svc.ads ?? 0;
+}
+const lastPaid = (P, id) => paidPrice(P, id, subCharges(id).pop() || isoToday());
+function logCharges(){
+  let P = null, subs = S.subs || {};
+  Object.keys(subs).forEach(id=>{ if (!svcById(id)) return; const log = (subs[id].paid)||{}, miss = subCharges(id).filter(d=>!(d in log)); if (!miss.length) return;
+    P = P || curPlan(); const add = Object.fromEntries(miss.map(d=>[d, paidPrice(P, id, d)])); subs = {...subs, [id]:{...subs[id], paid:{...log, ...add}}}; });
+  if (P){ S.subs = subs; planCache.key = null; save(); }
+}
 function spentLine(P){
   let sum = 0, first = "9999";
-  Object.keys(S.subs||{}).forEach(id=>{ const svc = P.svcs.find(x=>x.id===id) || svcById(id); if (!svc) return;
-    subCharges(id).forEach(d=>{ sum += (svc.listPrice ?? svc.price ?? svc.ads ?? 0); if (d<first) first = d; }); });
+  Object.keys(S.subs||{}).forEach(id=>{ if (!svcById(id)) return;
+    subCharges(id).forEach(d=>{ sum += paidPrice(P, id, d); if (d<first) first = d; }); });
   return sum>0.005 ? `<p class="spent">Spent so far <b class="num">${money(sum)}</b> <span>since ${shortDay(parseIso(first))}</span></p>` : "";
 }
 function planPage(P){
@@ -4811,7 +4843,7 @@ function logo(s){ const rl = realLogoUrls(s); if (rl) return `<span class="logo 
   return `<span class="logo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>`; }
 function viewResults(){
   const P = curPlan(), {needsAll, needs, svcs, rot} = P;
-  if (!needsAll.length) return (ME && S.onboarded && (leftOver(rot).length || stopIds().length) ? `<section class="card pgcard fade" style="margin-bottom:16px"><div class="pghead"><h2>You're still paying for</h2></div><ul class="pgrows">${[...stopIds().map(id=>{ const v = svcs.find(x=>x.id===id) || svcById(id); return v && {svc:v, date:todayLocal(), price:v.price ?? v.ads ?? 0}; }).filter(Boolean), ...upcoming(P).cancels].map(r=>`<li>${icoBadge(r.svc,"cut")}<span class="pgn"><b>${esc(pgShort(r.svc))}</b><small class="amcut">Cancel ${+r.date<=+todayLocal() ? "today" : "by "+shortDay(r.date)}</small></span><b class="num pgpr">${money(r.price)}</b></li>`).join("")}</ul></section>` : "") + (ME && S.onboarded && allDone() ? spentLine(P) + doneCard() : `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`);
+  if (!needsAll.length) return (ME && S.onboarded && (leftOver(rot).length || stopIds().length) ? `<section class="card pgcard fade" style="margin-bottom:16px"><div class="pghead"><h2>You're still paying for</h2></div><ul class="pgrows">${[...stopIds().map(id=>{ const v = svcs.find(x=>x.id===id) || svcById(id); return v && {svc:v, date:todayLocal(), price:lastPaid(P, id)}; }).filter(Boolean), ...upcoming(P).cancels].map(r=>`<li>${icoBadge(r.svc,"cut")}<span class="pgn"><b>${esc(pgShort(r.svc))}</b><small class="amcut">Cancel ${+r.date<=+todayLocal() ? "today" : "by "+shortDay(r.date)}</small></span><b class="num pgpr">${money(r.price)}</b></li>`).join("")}</ul></section>` : "") + (ME && S.onboarded && allDone() ? spentLine(P) + doneCard() : `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`);
   if (ME && S.onboarded) return planPage(P);      // v70: one simple Plan page for members
   const {main, alts} = simplePlan(needs, svcs);
   const yearAlways = main.cost*12;
@@ -5979,6 +6011,7 @@ function render(){
   document.body.classList.toggle("welstep", !shell && !AUTH && S.step<0);
   document.body.classList.toggle("shell", shell);
   renderSteps(); renderFooter(); renderAccountChip(); renderTabbar();
+  if (shell && S.subs) logCharges();
   const app = $("#app");
   captureRails();
   if (AUTH && !ME) app.innerHTML = viewAuth();
@@ -7140,7 +7173,7 @@ function nowServices(P){
   [...p0.chosen, ...p0.binge].filter(s=>s.price>0 || s.own).forEach(s=>{ const id = baseId(s); if (!out.has(id)) out.set(id, {svc:svcById(id)||s, price:s.own?s.listPrice:s.price, own:!!s.own, inPlan:true}); });
   ownedSvcs().forEach(s=>{ if (!out.has(s.id)) out.set(s.id, {svc:svcById(s.id)||s, price:s.listPrice, own:true, inPlan:false, pricedSvc:s}); else if (out.get(s.id).own) out.get(s.id).pricedSvc = s; });
   upcoming(P).due.forEach(r=>{ const id = baseId(r.svc); if (!out.has(id) && !isActive(id) && !flexHave(id)) out.set(id, {svc:svcById(id)||r.svc, price:r.svc.price, own:false, inPlan:true}); });   // v103: next month's sign-up is due today
-  Object.keys(S.subs||{}).filter(isActive).forEach(id=>{ if (!out.has(id) && svcById(id)) out.set(id, {svc:svcById(id), price:(P.svcs.find(s=>s.id===id)||svcById(id)).price||0, own:false, inPlan:false, extra:true}); });
+  Object.keys(S.subs||{}).filter(isActive).forEach(id=>{ if (!out.has(id) && svcById(id)) out.set(id, {svc:svcById(id), price:lastPaid(P, id), own:false, inPlan:false, extra:true}); });
   return [...out.values()];
 }
 function upcoming(P){
@@ -7340,7 +7373,7 @@ function renewals(P){
     const p0 = P.rot.months[0], used = [...p0.chosen, ...p0.binge].find(x=>baseId(x)===id);
     if (used ? !forShowsOnly(p0, used) : needFrom(P.rot, id)>0) return;   // sports or new episodes need it anyway
     const shows = p0.catch.filter(c=>baseId(P.svcs.find(x=>x.id===c.svcId)||{id:c.svcId})===id).map(c=>c.titleId);
-    out.push({id, svc:svcById(id)||svc, price:svc.price ?? svc.ads ?? 0, last, iso, next, shows});
+    out.push({id, svc:svcById(id)||svc, price:paidPrice(P, id, iso), last, iso, next, shows});
   });
   return out.sort((a,b)=>b.last-a.last);
 }
@@ -7525,7 +7558,7 @@ function subState(id){ return (S.subs||{})[id] || null; }
 function isActive(id){ const s = subState(id); return !!(s && s.status==="active"); }
 function setSub(id, status){
   const subs = {...(S.subs||{})}, prev = subs[id], day = isoLocal(todayLocal());
-  subs[id] = {status, date:day, history:[...((prev&&prev.history)||[]), {status, date:day}].slice(-30)};
+  subs[id] = {status, date:day, history:[...((prev&&prev.history)||[]), {status, date:day}].slice(-30), ...(prev&&prev.paid ? {paid:prev.paid} : {})};
   S.subs = subs;
 }
 const niceDay = iso => new Date(iso+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
@@ -7567,7 +7600,7 @@ function subsCard(P){
   const rows = ids.map(id=>{
     const svc = SERVICES.find(s=>s.id===id) || P.svcs.find(s=>s.id===id); if (!svc) return null;
     const inPlan = [p0,p1,...rot.months].map(p=>[...p.chosen,...p.binge].find(s=>baseId(s)===id)).find(Boolean);
-    const price = (inPlan || P.svcs.find(s=>s.id===id) || svc).price;
+    const price = inPlan ? inPlan.price : isActive(id) ? lastPaid(P, id) : (P.svcs.find(s=>s.id===id) || svc).price;
     const st = subState(id), on = isActive(id);
     let act = null, d = null, soon = false;   // filled in below from the plan window + switch (not from reminder check-offs)
     // the window this action belongs to: a start followed by its cancel
