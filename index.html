@@ -2273,7 +2273,7 @@ function zipRegion(zip){
   return null;
 }
 function zipToState(zip){
-  if(!/^\d{5}$/.test(zip||"")) return null;
+  if(!/^\d{5}$/.test(zip||"") || zip>"99950") return null;   // 99950 is the last real ZIP, so 99999 isn't Alaska
   const p = parseInt(zip.slice(0,3),10);
   for (const [a,b,s] of ZIP3) if (p>=a && p<=b) return s;
   return null;
@@ -2491,7 +2491,9 @@ function isInMarket(team, S){
 /* Every need: {key, group, groupLabel, label, tokens, months, kind} */
 /* Last event of a season, when it ends partway through a month (F1 2026: Abu Dhabi GP, Dec 6). */
 /* MLS 2026: MLS Cup, Dec 18. 2027 is a short February to May season, then the new calendar starts in July, so June has no matches. */
-const SEASON_END = {f1:"2026-12-06", mls:"2026-12-18"};
+/* v107 (checked Dec 27, 2026): college football title game (collegefootballplayoff.com), men's basketball final (ncaa.org),
+   Premier League final day (premierleague.com). */
+const SEASON_END = {f1:"2026-12-06", mls:"2026-12-18", cfb:"2027-01-25", cbb:"2027-04-05", epl:"2027-05-30"};
 /* v103: last day of the regular season (checked Dec 24, 2026: NFL.com, NBA.com, Wikipedia for the NHL, MLB.com). Team packages
    (Sunday Ticket, local networks, League Pass, MLB.TV) are planned for the regular season only. */
 const REGULAR_END = {nfl:"2027-01-10", nba:"2027-04-11", nhl:"2027-04-10", mlb:"2027-09-26"};
@@ -4167,11 +4169,12 @@ function optCard(on, attrs, title, sub){
 const TOP_OWN = ["netflix","hulu","disney","prime","hbomax","peacock","paramount","appletv"];
 /* ---- Last details (v54): short copy, big ZIP field, honest "already paying" ---- */
 const STATE_NAMES = {PR:"Puerto Rico",VI:"U.S. Virgin Islands",GU:"Guam and nearby islands",MIL:"Military address",AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington, DC",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico"};
-function zipStatus(){
-  const z = S.zip||"", st = zipToState(z);
+function zipStatus(z = S.zip||""){
+  const st = zipToState(z);
   if (!z) return {cls:"", txt: zipNeeded() ? "Needed for local games" : "Optional"};
-  if (z.length<5) return {cls:"", txt:"5 digits"};
-  return st ? {cls:"ok", txt:`✓ ${STATE_NAMES[st]||st}`} : {cls:"bad", txt:"Can't find that ZIP"};
+  const kept = z!==S.zip && zipOk() ? `. Still using ${S.zip}` : "";
+  if (z.length<5) return {cls:"", txt:`5 digits${kept}`};
+  return st ? {cls:"ok", txt:`✓ ${STATE_NAMES[st]||st}`} : {cls:"bad", txt:`Can't find that ZIP${kept}`};
 }
 /* services you already pay for and plan to keep. Not free: shown with their price, outside the plan total */
 function ownedSvcs(){ return pricedServices(S).filter(s=>s.own && !s.liveOnly && (S.ownMode!=="flex" || s.perk)); }
@@ -4825,6 +4828,15 @@ document.addEventListener("click", e=>{ const b = e.target.closest && e.target.c
 /* Sports coverage depends on where you live, so a ZIP is required once any sport is picked */
 function zipNeeded(){ return S.leagues.length > 0 && !S.zipSkip; }   // v102: "Skip for now" plans as if out of town
 function zipOk(){ return /^\d{5}$/.test(S.zip||"") && !!zipToState(S.zip); }
+/* v107: a half-typed or unknown ZIP used to replace a good one and price local teams as out of town.
+   The last good ZIP stays until a real one is typed. Emptying the box still clears it. */
+let zipGood = null;     // {zip, market} from when the box was tapped, so clearing first and then mistyping is covered too
+function typeZip(z){
+  if (zipOk()) zipGood = {zip:S.zip, market:S.market||{}};
+  const keep = z && !zipToState(z) && zipGood, zip = keep ? zipGood.zip : z;
+  if (zip!==S.zip){ S.zip = zip; S.market = keep ? zipGood.market : {}; }
+}
+document.addEventListener("focusin", e=>{ if (e.target.id==="zip") zipGood = null; });
 function zipMissing(){
   const i = $("#zip"), n = $("#zipnote");
   if (n){ n.textContent = S.zip && !zipOk() ? "Can't find that ZIP" : "Add your ZIP to continue"; n.classList.add("err"); }
@@ -6171,10 +6183,9 @@ document.addEventListener("input", e=>{
   if (e.target.id==="q"){ S.q = e.target.value; save(); clearTimeout(searchTimer); const qc=$("#qclear"); if (qc) qc.hidden = !S.q;
     if (tmdbOk && S.q.trim().length>=2){ searchTimer = setTimeout(runSearch, 350); } else { tmdbResults=null; tmdbMsg=""; rerenderTitleGrid(); } }
   if (e.target.id==="zip"){
-    S.zip = e.target.value.replace(/\D/g,"").slice(0,5); e.target.value = S.zip; S.market = {}; save();
-    const st = zipToState(S.zip);
+    const typed = e.target.value.replace(/\D/g,"").slice(0,5); e.target.value = typed; typeZip(typed); save();
     if (zipOk()){ $("#zipnote").classList.remove("err"); e.target.removeAttribute("aria-invalid"); }
-    const zs = zipStatus(), box = e.target.closest(".zipbox");
+    const zs = zipStatus(typed), box = e.target.closest(".zipbox");
     $("#zipnote").textContent = zs.txt; [box, $(".zipline")].forEach(b=>{ if (b){ b.classList.toggle("ok", zs.cls==="ok"); b.classList.toggle("bad", zs.cls==="bad"); } });
   }
 });
@@ -8502,7 +8513,7 @@ const freeRows = P => freeSports(P).map(f=>`<li class="pgfree">${f.pic}<span cla
 /* skipped the ZIP question: teams are priced as if out of town, so say so and offer the ZIP */
 function zipNudge(){
   if (zipOk() || !S.teams.some(t=>["nfl","local"].includes((leagueById(t.split(":")[0])||{}).teamMode))) return "";
-  return `<div class="card pgcard pgzip"><span><b>No ZIP yet</b><small>We priced your team as if you live out of town. Local fans often pay less.</small></span><button class="btn small" data-act="addzip">Add ZIP</button></div>`;
+  return `<div class="card pgcard pgzip"><span><b>${S.zip ? "We can't find your ZIP" : "No ZIP yet"}</b><small>We priced your team as if you live out of town. Local fans often pay less.</small></span><button class="btn small" data-act="addzip">${S.zip ? "Fix" : "Add"} ZIP</button></div>`;
 }
 function pgHave(P){
   const rot = P.rot, short = pgShort;
