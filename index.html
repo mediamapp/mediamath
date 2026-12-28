@@ -4990,9 +4990,11 @@ function curPlan(){
 /* ---------- Step: results ---------- */
 function logo(s){ const rl = realLogoUrls(s); if (rl) return `<span class="logo rlogo ${rl.length>1?"rmulti":""}" style="${rlStyle(rl)}" aria-hidden="true"></span>`;
   return `<span class="logo" style="background:${s.color}" aria-hidden="true">${initials(s.name.replace(/\s*\(.*\)$/,""))}</span>`; }
+// v113: they turned off this season's Sunday Ticket. Their team can be the only pick, so the Plan must not say "Pick at least one title"
+function stSkipped(){ return !!(stFan() && S.stSkip && S.stSkip===stSeason(isoToday()) && !stHave() && !stLate()); }
 function viewResults(){
   const P = curPlan(), {needsAll, needs, svcs, rot} = P;
-  if (!needsAll.length) return (ME && S.onboarded && (leftOver(rot).length || stopIds().length) ? `<section class="card pgcard fade" style="margin-bottom:16px"><div class="pghead"><h2>You're still paying for</h2></div><ul class="pgrows">${[...stopIds().map(id=>{ const v = svcs.find(x=>x.id===id) || svcById(id); return v && {svc:v, date:todayLocal(), price:lastPaid(P, id)}; }).filter(Boolean), ...upcoming(P).cancels].map(r=>`<li>${icoBadge(r.svc,"cut")}<span class="pgn"><b>${esc(pgShort(r.svc))}</b><small class="amcut">Cancel ${+r.date<=+todayLocal() ? "today" : "by "+shortDay(r.date)}</small></span><b class="num pgpr">${money(r.price)}</b></li>`).join("")}</ul></section>` : "") + (ME && S.onboarded && allDone() ? spentLine(P) + doneCard() : `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`);
+  if (!needsAll.length && !(ME && S.onboarded && stSkipped())) return (ME && S.onboarded && (leftOver(rot).length || stopIds().length) ? `<section class="card pgcard fade" style="margin-bottom:16px"><div class="pghead"><h2>You're still paying for</h2></div><ul class="pgrows">${[...stopIds().map(id=>{ const v = svcs.find(x=>x.id===id) || svcById(id); return v && {svc:v, date:todayLocal(), price:lastPaid(P, id)}; }).filter(Boolean), ...upcoming(P).cancels].map(r=>`<li>${icoBadge(r.svc,"cut")}<span class="pgn"><b>${esc(pgShort(r.svc))}</b><small class="amcut">Cancel ${+r.date<=+todayLocal() ? "today" : "by "+shortDay(r.date)}</small></span><b class="num pgpr">${money(r.price)}</b></li>`).join("")}</ul></section>` : "") + (ME && S.onboarded && allDone() ? spentLine(P) + doneCard() : `<div class="empty">Pick at least one title or sport to see a plan.<br><br><button class="btn primary" data-go="0">Pick shows</button></div>`);
   if (ME && S.onboarded) return planPage(P);      // v70: one simple Plan page for members
   const {main, alts} = simplePlan(needs, svcs);
   const yearAlways = main.cost*12;
@@ -8640,7 +8642,7 @@ function viewReveal(){
    ============================================================ */
 /* v110: the one question that changes the price, asked right where the price is */
 function stCard(P){
-  if (stFan() && S.stSkip && S.stSkip===stSeason(isoToday()) && !stHave() && !stLate())
+  if (stSkipped())
     return `<section class="card pgcard stcard"><h2>No Sunday Ticket this season</h2><p class="small muted">You stopped the renewal, so it's not in your plan.</p><button class="btn small" data-strenew="back">Add it back</button></section>`;
   if (!stFan() || (S.own||[]).includes(ST) || stBought() || !P.needs.some(n=>n.tokens.includes(ST))) return "";
   const b = (v, t, p) => `<button class="${!!S.stNew===v?"on":""}" data-stnew="${v?1:""}" aria-pressed="${!!S.stNew===v}"><b>${t}</b><small class="num">${money0(p)} a season</small></button>`;
