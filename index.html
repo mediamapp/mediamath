@@ -1598,6 +1598,7 @@ main a:not(.btn),.sheet a:not(.btn){color:var(--accent);text-decoration:underlin
 .pgnote{margin:0;text-align:center}
 .pgfree .tmark{width:40px;height:40px;flex:none;font-size:.8rem}.pgfree .tmark img{width:32px;height:32px}.pgfree .pgp{width:40px;aspect-ratio:1}
 .pgzip{display:flex;align-items:center;gap:12px}.pgzip > span{flex:1;min-width:0;display:grid;line-height:1.3}.pgzip small{color:var(--muted);font-size:.85rem}.pgzip .btn{flex:none}
+.pgbars .pgst,.ambars .pgst{width:100%;min-width:0}.pgst b{white-space:nowrap}
 @media (max-width:350px){.pgst b{font-size:.62rem}.pgbars{gap:2px}.pgrows li{gap:9px}.pgp{width:28px}}
 /* v100 all months, one month at a time */
 .ambars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;text-align:center}
@@ -1956,6 +1957,7 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .socant summary .qsvg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .soseg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 12px}
 .soseg button{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:999px;border:0;background:transparent;font:inherit;font-weight:800;font-size:.92rem;color:var(--muted);cursor:pointer}
+.stcard h2{margin-bottom:8px;font-size:1rem}.stseg{margin-bottom:8px}.stseg button{flex-direction:column;gap:0;line-height:1.25}.stseg small{font-weight:600;font-size:.8rem;opacity:.85}.stcard p{margin:0}
 .soseg button.on{background:var(--accent);color:var(--accent-ink)}
 .soseg .msico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .setseg{margin:4px 0 0}
@@ -2121,7 +2123,7 @@ const SERVICES = [
   {id:"netflix",  name:"Netflix",            kind:"stream", ads:8.99,  noads:19.99, color:"#c11119", tokens:["netflix"], plan:{ads:"Standard with ads",noads:"Standard"}, url:"https://www.netflix.com"},
   {id:"hulu",     name:"Hulu",               kind:"stream", ads:12.49, noads:21.49, color:"#178a4f", tokens:["hulu"], plan:{ads:"With ads",noads:"No ads"}, url:"https://www.hulu.com"},
   {id:"disney",   name:"Disney+",            kind:"stream", ads:12.49, noads:21.49, color:"#1b3b8f", tokens:["disney"], plan:{ads:"Basic (ads)",noads:"Premium"}, url:"https://www.disneyplus.com"},
-  {id:"hbomax",   name:"HBO Max",            kind:"stream", ads:10.99, noads:18.49, color:"#3a1fa8", tokens:["hbomax","tnt"], plan:{ads:"Basic with ads",noads:"Standard"}, note:"Includes live TNT Sports events", url:"https://www.hbomax.com"},
+  {id:"hbomax",   name:"HBO Max",            kind:"stream", ads:10.99, noads:18.49, color:"#3a1fa8", tokens:["hbomax","tnt"], adsTokens:["hbomax"], sportsPlan:"Standard", plan:{ads:"Basic with ads",noads:"Standard"}, url:"https://www.hbomax.com"},
   {id:"peacock",  name:"Peacock",            kind:"stream", ads:12.99, noads:19.99, color:"#20222a", tokens:["peacock","nbc"], plan:{ads:"Premium",noads:"Premium Plus"}, note:"Premium or higher needed for live sports", url:"https://www.peacocktv.com"},
   {id:"paramount",name:"Paramount+",         kind:"stream", ads:8.99,  noads:13.99, color:"#0b4fd6", tokens:["paramount","cbs"], plan:{ads:"Essential",noads:"Premium"}, note:"Streams NFL, college & UFC on CBS", url:"https://www.paramountplus.com"},
   {id:"appletv",  name:"Apple TV",           kind:"stream", ads:14.99, noads:14.99, color:"#4a4a4f", tokens:["appletv","mls","f1"], plan:{ads:"Monthly",noads:"Monthly"}, note:"Now includes every MLS match and F1", url:"https://tv.apple.com"},
@@ -2135,12 +2137,12 @@ const SERVICES = [
   {id:"b_dh",    name:"Disney+ & Hulu",                  kind:"bundle", ads:12.99, noads:21.99, color:"#1b5f8f", tokens:["disney","hulu"], plan:{ads:"Duo Basic",noads:"Duo Premium"}, url:"https://www.disneyplus.com"},
   {id:"b_trio",  name:"Disney+, Hulu & ESPN Select",     kind:"bundle", ads:21.99, noads:32.99, color:"#1b5f8f", tokens:["disney","hulu","espnselect"], plan:{ads:"Trio Basic",noads:"Trio Premium"}, url:"https://www.disneyplus.com"},
   {id:"b_dhe",   name:"Disney+, Hulu & ESPN Unlimited",  kind:"bundle", ads:35.99, noads:44.99, color:"#9c1a2a", tokens:["disney","hulu","espn","espnselect"], url:"https://www.espn.com"},
-  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",         kind:"bundle", ads:21.99, noads:34.99, color:"#2d2f8f", tokens:["disney","hulu","hbomax","tnt"], url:"https://www.disneyplus.com"},
+  {id:"b_dhm",   name:"Disney+, Hulu & HBO Max",         kind:"bundle", ads:21.99, noads:34.99, color:"#2d2f8f", tokens:["disney","hulu","hbomax","tnt"], adsTokens:["disney","hulu","hbomax"], url:"https://www.disneyplus.com"},
   {id:"b_espnfox",name:"ESPN Unlimited + Fox One",       kind:"bundle", ads:39.99, noads:39.99, color:"#5a1530", tokens:["espn","espnselect","fox","fs1"], url:"https://www.espn.com"},
 
   // --- Live TV (replaces cable). Prices are base plans before taxes / regional sports fees.
   {id:"yttv",    name:"YouTube TV",           kind:"live", ads:89.99, noads:89.99, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], plan:{ads:"Base plan"}, note:"Includes local CBS, FOX, NBC, ABC", url:"https://tv.youtube.com"},
-  {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:137.24, noads:137.24, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket","nflhome"], plan:{ads:"Base + Sunday Ticket ($378/season, 8 payments)"}, note:"New-subscriber promos often cut Sunday Ticket by ~40%", url:"https://tv.youtube.com/learn/nflsundayticket/"},
+  {id:"yttv_st", name:"YouTube TV + NFL Sunday Ticket", kind:"live", ads:121.49, noads:121.49, color:"#c4302b", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","sundayticket","nflhome"], plan:{ads:"Base + Sunday Ticket ($378 a season)"}, note:"Sunday Ticket is $240 for new customers", url:"https://tv.youtube.com/learn/nflsundayticket/"},
   {id:"hululive",name:"Hulu + Live TV",       kind:"live", ads:99.99, noads:109.99, color:"#178a4f", tokens:["cbs","fox","nbc","abc","espn","espnselect","fs1","tnt","usa","nflnet","hulu","disney","nflhome"], note:"Includes Hulu, Disney+ and ESPN Select", url:"https://www.hulu.com/live-tv"},
   {id:"sling_e", name:"Sling Essentials",     kind:"live", ads:24.99, noads:24.99, color:"#e8701a", tokens:["espntv"], note:"ESPN and ESPN2 only. A cheaper way to get Monday Night Football", url:"https://www.sling.com"},   // v94 (weekly report Dec 19)
   {id:"sling_o", name:"Sling Orange",         kind:"live", ads:45.99, noads:45.99, color:"#e8701a", tokens:["espn","tnt"], note:"ESPN, TNT, TBS. No local channels", url:"https://www.sling.com"},
@@ -2150,7 +2152,7 @@ const SERVICES = [
   {id:"dtv",     name:"DirecTV Stream Choice",kind:"live", ads:99.99, noads:99.99, color:"#0b5aa6", tokens:["cbs","fox","nbc","abc","espn","fs1","tnt","usa","nflnet","nflhome"], note:"Carries the most regional sports networks (RSNs). Plus a regional sports fee in most areas (about $16)", url:"https://www.directv.com/stream/"},
 
   // --- League passes & local sports
-  {id:"sundayticket",name:"NFL Sunday Ticket (standalone)", kind:"pass", ads:60, noads:60, color:"#013369", tokens:["sundayticket"], plan:{ads:"$480/season, 8 payments"}, note:"Out-of-market Sunday games. Big discounts for new users & students", url:"https://tv.youtube.com/learn/nflsundayticket/"},
+  {id:"sundayticket",name:"NFL Sunday Ticket", kind:"pass", ads:40, noads:40, color:"#013369", tokens:["sundayticket"], plan:{ads:"$480 a season"}, note:"Out-of-market Sunday games. $240 for new customers", url:"https://tv.youtube.com/learn/nflsundayticket/"},
   {id:"nbalp",   name:"NBA League Pass",      kind:"pass", ads:16.99, noads:24.99, color:"#c9082a", tokens:["nbalp"], plan:{ads:"Standard",noads:"Premium"}, note:"Out-of-market games only", url:"https://www.nba.com/watch/league-pass-stream"},
   {id:"mlbtv",   name:"MLB.TV",               kind:"pass", ads:30, noads:30, color:"#0a2a66", tokens:["mlbtv"], plan:{ads:"Monthly ($150/season)"}, note:"Out-of-market games. Also sold in the ESPN app", url:"https://www.mlb.com/live-stream-games/subscribe"},
   {id:"mlblocal",name:"MLB local team package",kind:"pass", ads:20, noads:20, color:"#0a2a66", tokens:["mlblocal"], plan:{ads:"Monthly ($100/season)"}, note:"In-market streaming for teams whose games MLB/ESPN produce", url:"https://www.mlb.com/live-stream-games/subscribe"},
@@ -2219,6 +2221,7 @@ const LEAGUES = [
    {id:"mnf",label:"Monday Night Football (ESPN)",tokens:["espn","espntv"],months:[9,10,11,12,1]},
    {id:"sb",label:"Super Bowl (ESPN & ABC)",tokens:["espn","espntv","abc"],months:[2]},
    {id:"tnf",label:"Thursday Night Football (Prime Video)",tokens:["prime"],months:[9,10,11,12]},
+   {id:"wc",label:"Wild Card game (Prime Video)",tokens:["prime"],months:[1]},   // v109: one Wild Card game; the NFL sets the day after Week 18
    {id:"xmas",label:"Christmas Day games (Netflix)",tokens:["netflix"],months:[12]},
  ]},
  {id:"nba",name:"NBA",sub:"Pro basketball",months:[10,11,12,1,2,3,4,5,6],regular:[10,11,12,1,2,3,4],teamMode:"local",oom:{tokens:["nbalp"],label:"NBA League Pass"},needs:[
@@ -2246,9 +2249,11 @@ const LEAGUES = [
  ]},
  {id:"cfb",name:"College football",sub:"NCAA",months:[8,9,10,11,12,1],needs:[
    {id:"espn",label:"ESPN, ABC, SEC & ACC Network",tokens:["espn"]},
-   {id:"fox",label:"FOX games (incl. Big Ten)",tokens:["fox"]},
-   {id:"cbs",label:"CBS games",tokens:["cbs"]},
-   {id:"nbc",label:"NBC & Peacock games",tokens:["peacock"]},
+   /* v109: January is the playoff only, on ESPN, ABC and TNT */
+   {id:"fox",label:"FOX games (incl. Big Ten)",tokens:["fox"],months:[8,9,10,11,12]},
+   {id:"cbs",label:"CBS games",tokens:["cbs"],months:[8,9,10,11,12]},
+   {id:"nbc",label:"NBC & Peacock games",tokens:["peacock"],months:[8,9,10,11,12]},
+   {id:"tnt",label:"Playoff games (TNT & HBO Max)",tokens:["tnt"],months:[12,1]},
  ]},
  {id:"cbb",name:"College basketball",sub:"Incl. March Madness",months:[11,12,1,2,3,4],needs:[
    {id:"espn",label:"ESPN games",tokens:["espn"]},
@@ -2345,7 +2350,7 @@ const LOCAL_NETS = {
   sny:       {name:"SNY", app:"SNY (in MLB.TV)", mo:24.99, season:124.99, carriers:["dtv","fubo"], url:"https://www.mlb.com/live-stream-games/subscribe", verified:"Feb 2026"},
   masn:      {name:"MASN", app:"MASN+", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://video.masnsports.com/live-channel/masn/26", verified:"Feb 2026"},
   snla:      {name:"Spectrum SportsNet LA", app:"SNLA+", mo:29.99, season:199.99, per:"yr", carriers:LIVE_RSN, url:"https://www.spectrumsportsnetla.com", verified:"Feb 2026"},
-  spectrum:  {name:"Spectrum SportsNet", app:"Spectrum SportsNet+", mo:19.99, season:null, carriers:LIVE_RSN, url:"https://www.nba.com/lakers/broadcast/spectrum-sportsnet-plus", verified:"Sep 2026", unsure:true, note:"Price not published"},
+  spectrum:  {name:"Spectrum SportsNet", app:"Spectrum SportsNet+", mo:19.99, season:null, carriers:LIVE_RSN, url:"https://www.nba.com/lakers/broadcast/spectrum-sportsnet-plus", verified:"Dec 2026", unsure:true, closes:"2027-04-30", note:"Closing after this season. Price not published"},
   marquee:   {name:"Marquee Sports Network", app:"Marquee (in MLB.TV)", mo:19.99, season:99.99, carriers:["dtv","fubo"], url:"https://watchmarquee.com", verified:"Feb 2026"},
   dsn:       {name:"Detroit SportsNet", app:"Detroit SportsNet (MLB app)", mo:19.99, season:189.99, per:"yr", carriers:LIVE_RSN, url:"https://www.mlb.com/live-stream-games/subscribe", verified:"Sep 2026"},
   rsn_tex:   {name:"Rangers Sports Network", app:"Rangers on BZZR", mo:19.99, season:149.99, carriers:[], url:"https://bzzr.com/texasrangers", verified:"Dec 2026", unsure:true, note:"Moved from Victory+ to BZZR in July 2026 (Victory+ subscriptions carried over); prices from Victory+, BZZR has not published new ones"},
@@ -2469,7 +2474,8 @@ function localInfo(team){
       else if (a) tokens.push("loc_ota:"+team.id); }
     else if (k==="prime"){ tokens.push("prime"); ways.push("Prime Video (included with Prime)"); }
   }
-  return {label:ways[0], tokens, ways, ota:keys.includes("ota") ? OTA[team.id] : null};
+  const ends = keys.map(k=>(LOCAL_NETS[k]||{}).closes);
+  return {label:ways[0], tokens, ways, closes: ends.every(Boolean) ? ends.sort().pop() : null, ota:keys.includes("ota") ? OTA[team.id] : null};
 }
 
 /* One-line description of how to watch a team locally (used in the sports step and plan). */
@@ -2479,7 +2485,7 @@ function localSummary(team){
   const parts = [];
   for (const k of (team.local||"").split("+")){
     const n = LOCAL_NETS[k];
-    if (n) parts.push(n.peacock ? `${n.name} · stream on Peacock + $${n.peacock}/mo add-on` : `${n.name} · stream on ${n.app} $${n.mo}/mo${n.season?` or $${n.season}/${n.per||"season"}`:""}`);
+    if (n) parts.push(n.peacock ? `${n.name} · stream on Peacock + $${n.peacock}/mo add-on` : `${n.name} · stream on ${n.app} $${n.mo}/mo${n.season?` or $${n.season}/${n.per||"season"}`:""}${n.closes ? (isoToday()<=n.closes ? " · closing after this season" : " · closed") : ""}`);
     else if (k==="dazn") parts.push(`stream on DAZN $${DAZN_TEAM.mo}/mo or $${DAZN_TEAM.season}/season`);
     else if (k==="primech") parts.push(`${PRIME_CH[team.id]} on Prime Video $${PRIME_CH_PRICE.mo}/mo or $${PRIME_CH_PRICE.season}/yr`);
     else if (k==="mlb") parts.push(`${MLB_LOCAL_NAME[team.id] || nick(team.name)+".TV"} in MLB.TV $19.99/mo or $99.99/season`);
@@ -2537,9 +2543,47 @@ function needEnd(n, ym){
   const lid = n.group.slice(3), e = lid==="nfl" ? (n.key.startsWith("team:") ? REGULAR_END.nfl : null) : REGULAR_END[lid] || SEASON_END[lid];
   return e && e.slice(0,7)===ym ? e : null;
 }
+/* ---- v110 (Chris, Dec 28): NFL Sunday Ticket is one price for a season, not $60 a month ----
+   YouTube Help and tv.youtube.com, checked Dec 28, 2026: $480 a season (or 8 payments of $60), $378 with YouTube TV,
+   $240 if you never bought it through YouTube. Once bought it can't be canceled for that season, and it renews before the
+   next one. So the plan charges the whole season in the month it starts and never asks to cancel in the middle.
+   The late-season price isn't published for certain, so from December on the plan starts with the next season (stLate).
+   A season is named by the year it starts in: February to August already belongs to the coming one. */
+const ST = "sundayticket", ST_PRICE = {back:480, withYT:378, first:240};
+const stSeason = iso => +iso.slice(0,4) - (+iso.slice(5,7)<2 ? 1 : 0);
+const stStart = y => new Date(y, 8, 1);
+const stEnd = y => new Date(y+1, 1, 1);
+const stBought = () => { const st = subState(ST); if (!st) return null;   // the last time they signed up, unless it was a mis-tap
+  const h = st.history && st.history.length ? st.history : [{status:st.status, date:st.date}], on = h.filter(x=>x.status==="active").pop();
+  return on && on.date && !(st.status==="canceled" && on.date===st.date) ? on.date : null; };
+/* do they have it for the season that is on now (or coming up, in spring and summer)? */
+const stHave = () => { if ((S.own||[]).includes(ST)) return true; const b = stBought(); if (!b) return false; const y = stSeason(isoToday());
+  return stSeason(b)<=y && (isActive(ST) || stSeason(subState(ST).date)===y); };
+const stLate = () => (NOW_MONTH===12 || NOW_MONTH===1) && !stHave();
+/* a new customer pays the lower price for one season only */
+const stPrice = withYT => S.stNew && !stBought() ? ST_PRICE.first : withYT ? ST_PRICE.withYT : ST_PRICE.back;
+const stFan = () => (S.leagues||[]).includes("nfl") && (S.teams||[]).map(teamById).some(t=>t && t.league==="nfl" && !isInMarket(t,S));
+/* what a charge on this day was: the first one can be the new customer price; a December or January start isn't known */
+const stCharge = iso => { const m = +iso.slice(5,7); return m===12 || m===1 ? 0 : S.stNew && iso===stBought() ? ST_PRICE.first : (S.own||[]).includes("yttv") ? ST_PRICE.withYT : ST_PRICE.back; };
+/* put it into the monthly plan: the price in the month a season starts, "paid" in the rest of that season */
+function addSeasonPass(perMonth, needs, services){
+  const svc = services.find(s=>s.id===ST); if (!svc) return;
+  const on = perMonth.map(p=>needs.some(n=>n.months.includes(p.m)));
+  let buys = false;   // they sign up earlier in this view: the next season renews by itself, at the regular price
+  on.forEach((x,a)=>{ if (!x || (a && on[a-1])) return;
+    let b = a; while (on[b+1]) b++;
+    const run = perMonth.slice(a, b+1), withYT = run.every(p=>[...p.chosen, ...p.binge].some(s=>s.id==="yttv")) || services.some(s=>s.id==="yttv" && s.own);
+    const bought = stBought(), had = a===0 && stHave() && NOW_MONTH!==9 && (!bought || bought.slice(0,7)<isoToday().slice(0,7) || NOW_MONTH===12 || NOW_MONTH===1);
+    // bought just now: keep showing what they paid
+    const price = had ? 0 : a===0 && bought && stHave() ? stCharge(bought) : buys ? (withYT ? ST_PRICE.withYT : ST_PRICE.back) : stPrice(withYT);
+    const renews = a>0 && (buys || isActive(ST)); if (price>0) buys = true;
+    run.forEach((p,k)=>{ const pr = k ? 0 : price; p.chosen.push({...svc, price:pr, listPrice:pr, pass:true, renews}); p.cost += pr; p.active.push(...needs.filter(n=>n.months.includes(p.m))); });
+  });
+}
 /* a canceled service still works until the month that was paid for runs out */
 function paidThrough(id){
   const st = subState(id); if (!st || st.status!=="canceled") return null;
+  if (id===ST) return stBought() ? stEnd(stSeason(st.date)) : null;
   const on = (st.history||[]).filter(h=>h.status==="active").pop(); if (!on) return null;
   const from = parseIso(on.date), off = parseIso(st.date); let n = 1; while (+addMonths(from, n) <= +off && n<600) n++;
   return addMonths(from, n);
@@ -2550,7 +2594,7 @@ function paidThrough(id){
 let noBuyNow = [];      // token lists of services canceled that way: don't buy them again this month for a catch-up show
 function trimEndedSports(needs, svcs){
   const today = isoToday(), ym = today.slice(0,7), mEnd = monthEnd(0), next = NOW_MONTH%12+1; noBuyNow = [];
-  const subs = Object.keys(S.subs||{}).map(id=>({id, on:isActive(id), st:subState(id), tokens:((svcs.find(x=>baseId(x)===id)||{}).tokens)||[]}));
+  const subs = Object.keys(S.subs||{}).map(id=>({id, on:isActive(id), st:subState(id), tokens:svcs.filter(x=>baseId(x)===id).flatMap(x=>x.tokens||[])}));
   needs.forEach(n=>{
     if (n.kind!=="sport" || n.game || !n.months.includes(NOW_MONTH)) return;
     const mine = subs.filter(x=>x.tokens.some(t=>n.tokens.includes(t))); if (mine.some(x=>x.on)) return;
@@ -2602,13 +2646,15 @@ function buildNeeds(S){
       const team = teamById(tid); if(!team || team.league!==lid) continue;
       const inm = isInMarket(team,S);
       if (lg.teamMode==="nfl"){
-        if (!inm) needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`Every ${team.name} game (you're out of market)`, tokens:["sundayticket"], months:[9,10,11,12,1], kind:"sport", team:tid});
+        if (!inm) needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`Every ${team.name} game (you're out of market)`, tokens:["sundayticket"], months:[9,10,11,12,1].filter(m=>!(stLate() && (m===1 || m===NOW_MONTH))), kind:"sport", team:tid});
         continue;
       }
       if (lg.teamMode!=="local") continue;
       const info = localInfo(team);
       if (inm && info && !info.canada){
-        needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`${team.name} local games · ${info.label}`, tokens:info.tokens, local:true, months:lg.regular||lg.months, kind:"sport", team:tid});
+        /* v109: a channel that is closing isn't planned past its last season (Lakers on Spectrum SportsNet, spring 2027) */
+        const months = (lg.regular||lg.months).filter(m=>!info.closes || isoLocal(monthStart((m-NOW_MONTH+12)%12)) <= info.closes);
+        if (months.length) needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`${team.name} local games · ${info.label}`, tokens:info.tokens, local:true, months, kind:"sport", team:tid});
       } else {
         needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`${team.name} games · ${lg.oom.label}`, tokens:lg.oom.tokens, months:lg.regular||lg.months, kind:"sport", team:tid});
       }
@@ -2683,13 +2729,19 @@ function windowMonths(air, mode){
    ESPN and the RSN add-ons all say so), so paying for an ad-free tier buys nothing for a game.
    With "No ads" chosen, each service also gets a cheaper "with ads" twin that only sports needs can use
    (its tokens are prefixed "live:", and only sports needs carry those). Shows still get the ad-free plan. */
+/* v109 (weekly report Dec 26): HBO Max is the exception. Its live sports (TNT games) need Standard; Basic with ads has none.
+   adsTokens = what the with-ads plan carries. sportsPlan = the plan games need, listed as its own "@sports" choice that
+   also covers the shows, so nobody pays for both. */
 function pricedServices(S){
   const out = [];
-  for (const s of SERVICES){
+  for (const s0 of SERVICES){
+    let s = s0;
     if (s.onlyIf==="antenna" && !S.antenna) continue;
     if (s.id==="freelocal" && !S.antenna){ out.push({...s, tokens:["freeapp"], price:0, listPrice:0, own:false}); continue; }   // v76: over-the-air needs an antenna
     let price = S.ads==="noads" ? s.noads : s.ads;
     if (price==null) continue;
+    if (s.id===ST) price = stPrice(S.ownMode!=="flex" && (S.own||[]).includes("yttv"))/12;   // spread over the year: keeping everything costs one season
+    if (s.id==="yttv_st") price = +(svcById("yttv").ads + stPrice(true)/12).toFixed(2);
     // one network, several of your teams (e.g. CHSN all-access)
     if (s.multi && s.net){
       const mine = S.teams.map(teamById).filter(t=>t && S.leagues.includes(t.league) && (t.local||"").split("+").includes(s.net) && isInMarket(t,S));
@@ -2699,13 +2751,17 @@ function pricedServices(S){
     const OWN = S.ownMode==="flex" ? [] : S.own;
     if (s.base && OWN.includes(s.base)) price = s.addon;
     const own = OWN.includes(s.id);
+    const basic = s.adsTokens && (S.ads!=="noads" || perkServices(S)[s.id]);   // perks come with the ads plan
+    if (basic){ s = {...s, tokens:s.adsTokens};
+      if (s.sportsPlan) out.push({...s0, id:s.id+"@sports", baseId:s.id, name:`${s.name} ${s.sportsPlan}`, plan:{ads:s.sportsPlan, noads:s.sportsPlan}, note:"Live sports need this plan",
+        ...(own && !perkServices(S)[s.id] ? {upgrade:true, price:+(s.noads-s.ads).toFixed(2)} : {price:s.noads}), listPrice:s.noads, own:false}); }
     const pk = perkServices(S)[s.id];     // v74 trial: comes with a bill (never "free": labelled "With T-Mobile")
     if (pk){ out.push({...s, price:0, listPrice:pk.share, own:true, perk:pk.who}); continue; }
     out.push({...s, price: own?0:price, listPrice:price, own});
-    if (S.ads==="noads" && !own && s.ads!=null && s.noads!=null && s.ads < s.noads && !(s.base && OWN.includes(s.base))){
+    if (S.ads==="noads" && !own && !s.sportsPlan && s.ads!=null && s.noads!=null && s.ads < s.noads && !(s.base && OWN.includes(s.base))){
       const planName = s.plan ? s.plan.ads : "";
       out.push({...s, id:s.id+"@live", baseId:s.id, liveOnly:true, name:`${s.name} (with ads)`, price:s.ads, listPrice:s.ads, own:false,
-        tokens:s.tokens.map(t=>"live:"+t), plan:{ads:planName, noads:planName},
+        tokens:(s.adsTokens||s.tokens).map(t=>"live:"+t), plan:{ads:planName, noads:planName},
         note:"For live sports only. Games have commercial breaks on every plan, so the ad-free tier doesn't help"});
     }
   }
@@ -2792,7 +2848,10 @@ function fmtHours(h){ h = Math.round(h); return h + (h===1?" hour":" hours"); }
 /* Chris (v65): the app always aims for the lowest realistic price. Catch-ups are grouped by service
    ("cheapest"), and the watch-time cap keeps every month realistic. "balanced" is kept only for internal use. */
 function catchMode(){ return "cheapest"; }
-function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
+function rotationPlan(needsIn, servicesIn, startMonth, placedMonths, modeArg){
+  const passNeeds = needsIn.filter(n=>n.tokens.includes(ST) && !servicesIn.some(s=>s.own && s.tokens.includes(ST)));
+  const needs = passNeeds.length ? needsIn.filter(n=>!passNeeds.includes(n)) : needsIn;
+  const services = passNeeds.length ? servicesIn.filter(s=>s.id!==ST && s.id!=="yttv_st") : servicesIn;
   const placed = placedMonths || (typeof S!=="undefined" && S.watchMonth) || {};
   const mode = modeArg || catchMode();
   const cap = mode==="cheapest" ? CATCHUP_CAP_CHEAP : CATCHUP_CAP;
@@ -2935,6 +2994,7 @@ function rotationPlan(needs, services, startMonth, placedMonths, modeArg){
   });
   gameWindows(perMonth);
   gameCosts(perMonth, services);
+  if (passNeeds.length) addSeasonPass(perMonth, passNeeds, servicesIn);
   perMonth.forEach((p,i)=>{ p.extra = p.binge.reduce((a,s)=>a+s.price,0); p.total = p.cost + p.extra; p.hours = Math.round(usedH[i]*10)/10; });
   const bingeCost = perMonth.reduce((a,p)=>a+p.extra,0);
   const total = perMonth.reduce((a,p)=>a+p.total,0);
@@ -3017,11 +3077,15 @@ function planFor(S){
   const needsAll = trimEndedSports(buildNeeds(S), svcs);
   const live = needsAll.filter(n=>n.game || !S.off.includes(n.key));
   const games = live.filter(n=>n.game), base = live.filter(n=>!n.game);
-  const rotBase = rotationPlan(base, svcs, NOW_MONTH);
+  /* the pass is $102 cheaper with YouTube TV, so if the plan has another live TV service then, see if YouTube TV wins */
+  const rotate = list => { const r = rotationPlan(list, svcs, NOW_MONTH);
+    if (!r.months.some(p=>p.chosen.some(x=>x.pass && x.price===ST_PRICE.back) && p.chosen.some(x=>x.kind==="live" && x.price>0))) return r;
+    const y = rotationPlan(list, svcs.filter(x=>x.kind!=="live" || x.id==="yttv" || x.own), NOW_MONTH); return y.total < r.total - 0.01 ? y : r; };
+  const rotBase = rotate(base);
   const picks = S.gamePicks || {};
   const isPicked = n => (n.key in picks) ? !!picks[n.key] : !!gameRides(rotBase, n);
   const needs = [...base, ...games.filter(isPicked)];
-  const rot = rotationPlan(needs, svcs, NOW_MONTH);
+  const rot = rotate(needs);
   return {needsAll, needs, svcs, rot, rotBase, games, isPicked, extraForGames: Math.max(0, rot.total - rotBase.total),
     autoSkipped:[], max:0, oneOffs:oneOffList(rot)};
 }
@@ -3299,7 +3363,9 @@ function buildReminders(plan, rot, needs, svcs){
       const a = out.findIndex(r=>r.type==="sub" && r.svc && baseId(r.svc)===id && +r.date<=+today); if (a<0) return;
       const c = out.findIndex((r,i)=>i>a && r.type==="cancel" && r.svc && baseId(r.svc)===id); out = out.filter((r,i)=>i!==a && i!==c); });
     const left = leftOver(rot);
-    left.forEach(id=>{ const by = cancelBy(id), svc = svcs.find(x=>x.id===id) || svcById(id), d = new Date(Math.max(+today, +plusDays(by,-2)));
+    left.forEach(id=>{ if (id===ST){ const m = today.getMonth()+1, d = m>=9 || m===1 ? stEnd(stSeason(isoToday())) : today;
+        out.push({type:"cancel", left:true, date:d, svc:svcById(ST), why:"Turn off auto-renew so you aren't charged for next season", price:0, key:`${id}:${isoLocal(d)}:c`}); return; }
+      const by = cancelBy(id), svc = svcs.find(x=>x.id===id) || svcById(id), d = new Date(Math.max(+today, +plusDays(by,-2)));
       out.push({type:"cancel", left:true, date:d, svc, why:`Nothing on your list needs it now. Cancel before it renews on ${nice(by)}`, price:lastPaid({rot, svcs}, id), key:`${id}:${isoLocal(d)}:c`}); });
     if (left.length) out.sort((x,y)=>x.date-y.date || (x.type==="cancel"?-1:1));
   }
@@ -3307,7 +3373,7 @@ function buildReminders(plan, rot, needs, svcs){
   const today = todayLocal(), p0 = rot.months[0];
   const inNow = id => [...p0.chosen, ...p0.binge].some(s=>s.price>0 && baseId(s)===id);
   const kept = out.filter(r=>!(r.type==="sub" && r.svc && flexHave(baseId(r.svc)) && +r.date<=+today && inNow(baseId(r.svc))));
-  if (plan!=="simple") (S.own||[]).forEach(id=>{ if (inNow(id)) return; const svc = svcs.find(s=>s.id===id) || svcById(id); if (!svc) return;
+  if (plan!=="simple") (S.own||[]).forEach(id=>{ if (inNow(id) || id===ST) return; const svc = svcs.find(s=>s.id===id) || svcById(id); if (!svc) return;
     kept.push({type:"cancel", date:today, svc, why:`You don't need it in ${MONTH_NAMES[p0.m-1]}. We'll tell you when to sign up again`, price:svc.price||0, key:`${id}:${isoLocal(today)}:c`}); });
   return kept.sort((a,b)=>a.date-b.date);
 }
@@ -3327,6 +3393,12 @@ function buildReminders0(plan, rot, needs, svcs){
     for (let a=0; a<12; a++){
       if (!on[a] || (a>0 && on[a-1])) continue;
       let b = a; while (b+1<12 && on[b+1]) b++;
+      if (id===ST){   // v110: paid for the whole season, so there's nothing to cancel in it, and it renews by itself
+        const x = rot.months[a].chosen.find(c=>c.id===ST); if (!(x.price>0) || x.renews || isActive(ST)) continue;
+        const start = a===0 ? today : monthStart(a), date = a===0 ? today : plusDays(start, -1);
+        out.push({type:"sub", date, start, svc:{...svc, price:x.price, listPrice:x.price}, why:`${a===0 ? "Needed now" : "The NFL season starts"}. ${money0(x.price)} covers the whole season. It can't be canceled partway`, price:x.price, key:`${id}:${isoLocal(start)}:s`});
+        continue;
+      }
       // single games: subscribe the day before the first game, cancel after the last one (30-day billing)
       const gw = (rot.months[a].windows||[]).find(w=>w.svc.id===id);
       if (gw && a===b){
@@ -3402,6 +3474,7 @@ function buildReminders0(plan, rot, needs, svcs){
 
 function reminderTitle(r){
   if (r.type==="review") return "Review your streaming plan";
+  if (r.svc.upgrade) return r.type==="sub" ? "Upgrade to "+r.svc.name : "Switch "+r.svc.name+" back to Basic";
   return (r.type==="sub" ? "Subscribe to " : "Cancel ") + r.svc.name;
 }
 function gcalLink(r){
@@ -4056,6 +4129,11 @@ function loadAllSchedules(){ myTeams().forEach(loadSchedule); }
 function etDate(iso){ try { return new Date(iso).toLocaleDateString("en-CA",{timeZone:"America/New_York"}); } catch(e){ return String(iso).slice(0,10); } }
 function localISO(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function monthPaid(P, m){ const q = P.rot.months.find(x=>x.m===m); return q ? [...q.chosen, ...q.binge] : []; }
+/* v109: they pay for the cheaper plan, but this one (HBO Max Standard) is what the games need */
+function needsUpgrade(P, x){ return !!(x && x.sportsPlan && String(x.id).endsWith("@sports") && isActive(baseId(x)) && lastPaid(P, baseId(x)) < x.price - 0.5); }
+const needsSign = (P, x) => !x.own && (isActive(x.svc.id) ? !!x.up && needsUpgrade(P, x.pick) : !flexHave(x.svc.id) && !stillPaid(P.rot, x.svc.id) && !waitFor(P, x.svc.id));
+/* they already pay for HBO Max with ads and only add Standard for the games: afterwards they go back, they don't cancel */
+const goesBack = id => { const s = svcById(id); return !!(s && s.sportsPlan && S.ads!=="noads" && S.ownMode!=="flex" && (S.own||[]).includes(id) && !perkServices(S)[id]); };
 function coverSvc(list, tokens){ return list.filter(s=>tokens.some(t=>(s.tokens||[]).includes(t))).sort((a,b)=>(a.id==="antenna"?-1:0)-(b.id==="antenna"?-1:0) || a.price-b.price)[0] || null; }
 /* every upcoming game for your teams in the next `days` days, with what covers it */
 function teamGameRows(P, days){
@@ -4077,6 +4155,7 @@ function teamGameRows(P, days){
         const match = e.home ? `${shortTeam(tm)} vs ${e.opp}` : `${shortTeam(tm)} at ${e.opp}`;
         const nfl = tm.league==="nfl";
         let tokens = nfl ? (anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : teamNeed ? teamNeed.tokens : []) : teamNeed ? teamNeed.tokens : anyNet ? (NET_TOKENS[anyNet]||[anyNet]) : [];
+        if (nfl && !isInMarket(tm,S) && (!anyNet || anyNet==="cbs" || anyNet==="fox")) tokens = [ST];   // v110: an away-market Sunday game is on Sunday Ticket, not the local channel
         if (tm.track && !anyNet) tokens = ((leagueMainNeed(leagueById(tm.league))||{}).tokens) || [];   // v78: no channel listed yet: assume the league's main service
         const localNet = (LOCAL_NETS[(tm.local||"").split("+")[0]]||{}).name;
         /* v76: the feed lists National, then Away, then Home. Take my side's network, never the opponent's
@@ -4099,7 +4178,7 @@ function natMatch(tm, n){ const home = n.game.home===tm.code, oc = home ? n.game
 function gameStatus(P, r){
   const m = new Date(r.t).getMonth()+1, paid = monthPaid(P, m);
   { const tk = r.n ? r.n.tokens : [...r.tokens, ...r.tokens.map(t=>"live:"+t)];   // v103: canceled, but still paid for on game day
-    const s = coverSvc(P.svcs.filter(x=>{ const p = paidThrough(baseId(x)); return p && +p > r.t; }), tk); if (s) return {...r, ok:true, svc:s}; }
+    const s = coverSvc(P.svcs.filter(x=>{ const p = paidThrough(baseId(x)); return p && +p > r.t && !needsUpgrade(P, x); }), tk); if (s) return {...r, ok:true, svc:s}; }
   if (r.n){
     const picked = P.isPicked(r.n);
     if (picked){ const s = coverSvc(paid, r.n.tokens); return {...r, ok:true, svc:s}; }
@@ -4113,6 +4192,7 @@ function gameStatus(P, r){
   const s = coverSvc(paid, toks);
   if (s) return {...r, ok:true, svc:s};
   const cheapest = coverSvc(P.svcs.filter(x=>!x.liveOnly && x.id!=="antenna"), toks);
+  if (toks.includes(ST) && cheapest && (cheapest.id===ST || cheapest.id==="yttv_st")) return {...r, ok:false, svc:svcById(ST), cost: stLate() ? null : stPrice(false)};   // v110: a season, never $60 for one game
   return {...r, ok:false, svc:cheapest, cost: cheapest ? cheapest.price : null};
 }
 const ICON_ANTENNA = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7.5" r="1.6" fill="currentColor"/><path d="M10 9v9M6.5 4.5a4.5 4.5 0 0 0 0 6M13.5 4.5a4.5 4.5 0 0 1 0 6M4 2.5a8 8 0 0 0 0 10M16 2.5a8 8 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
@@ -4651,6 +4731,8 @@ function subCharges(id){
   const add = (from, to, open) => { const f = parseIso(from); for (let k=0, d; k<600 && (d = isoLocal(addMonths(f, k))) && (k===0 || (open ? d<=to : d<to)); k++) out.push(d); };
   h.forEach(x=>{ if (x.status==="active"){ if (!on) on = x.date; } else if (on){ if (x.date>on) add(on, x.date, false); on = null; } });   // on and off the same day is a mis-tap
   if (on && on<=today) add(on, today, true);
+  if (id===ST){ const b = stBought(), l = []; if (!b) return l; l.push(b);   // once a season
+    for (let y = stSeason(b)+1; isActive(ST) && isoLocal(stStart(y))<=today; y++) l.push(isoLocal(stStart(y))); return l; }
   return out;
 }
 /* v106 (daily test, Dec 26): S.subs[id].paid = {"2026-12-26":12.99}: the plan's price when each charge was made, so a later
@@ -4660,6 +4742,7 @@ function planPrice(P, id){   // what the plan pays for it now, else in the first
   return null;
 }
 function paidPrice(P, id, date){
+  if (id===ST) return stCharge(date);
   const log = (subState(id)||{}).paid || {}, days = Object.keys(log).sort(); if (date in log) return log[date];
   const after = days.find(d=>d>date); if (after) return log[after];   // the sign-up date was moved back
   const now = planPrice(P, id); if (now!=null) return now;
@@ -4685,7 +4768,7 @@ function planPage(P){
   if (tab!=="plan") return `<div class="ppdetail fade">${planDetail(P, tab)}</div>`;
   return `<div class="ppage fade">
     <div class="ppcol amwrap">${pgTop(P)}${spentLine(P)}${monthView(P, true)}</div>
-    <div class="ppcol">${planBtns(P)}${zipNudge()}${allYearCard(P)}${(f=>f ? `<section class="card pgcard"><div class="pghead"><h2>Costs you nothing</h2></div><ul class="pgrows">${f}</ul></section>` : "")(freeRows(P))}${pgHave(P)}${skippedNote(P)}
+    <div class="ppcol">${planBtns(P)}${stCard(P)}${zipNudge()}${allYearCard(P)}${(f=>f ? `<section class="card pgcard"><div class="pghead"><h2>Costs you nothing</h2></div><ul class="pgrows">${f}</ul></section>` : "")(freeRows(P))}${pgHave(P)}${skippedNote(P)}
       <details class="card hmanage"><summary><b>All subscriptions and dates</b><span class="small muted">Switches, dates and costs for every service</span></summary>${subsCard(P).replace(/^<section class="card dsubs">/, '<section class="dsubs">')}</details>
       ${priceNote()}</div>
   </div>`;
@@ -4891,7 +4974,7 @@ function zipMissing(){
 /* ---------- Plan (cached per state) ---------- */
 let planCache = {key:null, val:null};
 function curPlan(){
-  const key = JSON.stringify([isoToday(),S.subs,S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
+  const key = JSON.stringify([isoToday(),S.subs,S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.stNew,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
   if (planCache.key!==key) planCache = {key, val:planFor(S)};
   return planCache.val;
 }
@@ -5012,7 +5095,7 @@ function posterHTML(t){
   if (p) return `<img src="${TMDB.img}${p}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pfall',textContent:${JSON.stringify(t.title).replace(/"/g,'&quot;')}}))">`;
   return `<span class="pfall">${esc(t.title)}</span>`;
 }
-const SVC_SHORT = {netflix:"Netflix",hulu:"Hulu",disney:"Disney+",hbomax:"HBO Max",peacock:"Peacock",paramount:"Paramount+",appletv:"Apple TV",prime:"Prime",crunchyroll:"Crunchyroll"};
+const SVC_SHORT = {netflix:"Netflix",hulu:"Hulu",disney:"Disney+",hbomax:"HBO Max","hbomax@sports":"HBO Max Standard",peacock:"Peacock",paramount:"Paramount+",appletv:"Apple TV",prime:"Prime",crunchyroll:"Crunchyroll", sundayticket:"Sunday Ticket"};
 function svcForTitle(rot, needs, id){
   const svcs = pricedServices(S);
   const ci = rot ? catchInfo(rot, id) : null;
@@ -5406,10 +5489,10 @@ function welCtaText(){
    (https://claude.ai/artifact/SvHYuxmQXhRKbRmArJsttA). The Saturday weekly report
    re-checks SO_EXTRA, SO_BUNDLES, SO_BILLS, SO_YEARLY, SO_DISCOUNTS, SO_CARDS.
    ============================================================ */
-const SO_AS_OF = "Dec 16, 2026";
+const SO_AS_OF = "Dec 26, 2026";
 /* services the app doesn't plan with, only used here (music services unlock bundles) */
 const SO_EXTRA = [
-  {id:"starz",      name:"Starz",        ads:10.99, noads:10.99, color:"#111111", url:"https://www.starz.com"},
+  {id:"starz",      name:"Starz",        ads:11.99, noads:11.99, color:"#111111", url:"https://www.starz.com"},
   {id:"spotify",    name:"Spotify Premium", ads:12.99, noads:12.99, color:"#1db954", url:"https://www.spotify.com/us/premium/", music:true},
   {id:"applemusic", name:"Apple Music",  ads:11.99, noads:11.99, color:"#fa2d48", url:"https://www.apple.com/apple-music/", music:true},
 ];
@@ -5451,7 +5534,7 @@ const SO_BILLS = [
   {id:"amazon",   name:"Amazon Prime", kind:"member", offers:[{parts:["prime"], price:0, ads:true}]},
 ];
 /* yearly plans: price per year at each tier (null = none) */
-const SO_YEARLY = {appletv:{ads:119, noads:119}, disney:{ads:null, noads:214.99}, hbomax:{ads:109.99, noads:184.99}, peacock:{ads:129.99, noads:199.99}, paramount:{ads:89.99, noads:139.99}};
+const SO_YEARLY = {appletv:{ads:119, noads:119}, disney:{ads:null, noads:214.99}, hulu:{ads:124.99, noads:null}, hbomax:{ads:109.99, noads:184.99}, peacock:{ads:129.99, noads:199.99}, paramount:{ads:89.99, noads:139.99}};
 /* student / military / teacher prices (monthly). parts>1 = a discounted bundle. Sources differ a little: shown as "about". */
 const SO_DISCOUNTS = {
   student:[{parts:["spotify","hulu"], price:6.99, ads:true, signup:"https://www.spotify.com/us/student/"}, {parts:["disney","hulu"], price:6.49, ads:true, signup:"https://www.hulu.com/student"},
@@ -5466,7 +5549,7 @@ const SO_CARDS = [
   {id:"amexplat", name:"Amex Platinum", cap:25, parts:["disney","hulu","espn","espnselect","paramount","peacock"]},
   {id:"amexbcp",  name:"Amex Blue Cash Preferred", cap:10, parts:["disney","hulu","espn","espnselect"]},
   {id:"amexbce",  name:"Amex Blue Cash Everyday", cap:7, parts:["disney","hulu","espn","espnselect"]},
-  {id:"mcpeacock",name:"Mastercard World Elite", cap:3, parts:["peacock"], noadsOnly:true},
+  {id:"mcpeacock",name:"Mastercard World Elite", cap:3, parts:["peacock"], noadsOnly:true, note:"New Peacock customers only"},
 ];
 BUNDLE_PARTS.b_atpk = ["appletv","peacock"]; BUNDLE_PARTS.yt_ent = ["hbomax","paramount","starz"]; BUNDLE_PARTS.apple_one = ["appletv","applemusic"]; BUNDLE_PARTS.spot_hulu = ["spotify","hulu"];
 
@@ -5523,7 +5606,7 @@ function soMore(st, base){
   if (st.soYear!==true) tryIt({soYear:true}, {key:"year", title:"Pay for a year up front", sub:"Yearly plans", act:"soyear"});
   if (!st.soWho) Object.keys(SO_DISCOUNTS).forEach(w=>tryIt({soWho:w}, {key:"who:"+w, title:`${SO_WHO[w]} prices`, sub:w==="student"?"College students":"With verification", act:"sowho", v:w}));
   SO_BILLS.filter(b=>!(st.soBills||[]).includes(b.id)).forEach(b=>tryIt({soBills:[...(st.soBills||[]), b.id]}, {key:"bill:"+b.id, title:b.name, sub:b.kind==="member"?"Membership":b.kind==="phone"?"Phone plan":"Internet or TV", act:"sobill", v:b.id}));
-  SO_CARDS.filter(c=>!(st.soCards||[]).includes(c.id)).forEach(c=>tryIt({soCards:[...(st.soCards||[]), c.id]}, {key:"card:"+c.id, title:c.name, sub:`Up to ${money0(c.cap)}/mo back. Pay the service directly`, act:"socard", v:c.id}));
+  SO_CARDS.filter(c=>!(st.soCards||[]).includes(c.id)).forEach(c=>tryIt({soCards:[...(st.soCards||[]), c.id]}, {key:"card:"+c.id, title:c.name, sub:`Up to ${money0(c.cap)}/mo back. ${c.note || "Pay the service directly"}`, act:"socard", v:c.id}));
   return out.sort((a,b)=>b.save-a.save);
 }
 
@@ -5726,7 +5809,7 @@ function soResultsHTML(home){
   const nowRows = U.map(id=>{ const s = soSvc(id); return `<div class="sonr">${miniLogo(s)}<span class="num">${money(soList(s)??s.ads)}</span></div>`; }).join("");
   const aftRows = r.chosen.map(o=>{ const l = soOfferLabel(o);
     return `<div class="soar">${soTile(o.parts, 32)}<span class="soan"><b>${esc(l.name)}</b>${l.tag?`<small>${esc(l.tag)}</small>`:""}</span><span class="num">${o.price>0.004 ? money(o.price) : "$0"}</span></div>`; }).join("")
-    + r.credits.map(c=>`<div class="soar cred"><span class="socr">${qIcon("card")}</span><span class="soan"><b>${esc(c.card.name)}</b><small>Card credit</small></span><span class="num">−${money(c.back)}</span></div>`).join("");
+    + r.credits.map(c=>`<div class="soar cred"><span class="socr">${qIcon("card")}</span><span class="soan"><b>${esc(c.card.name)}</b><small>${esc(c.card.note || "Card credit")}</small></span><span class="num">−${money(c.back)}</span></div>`).join("");
   const more = soMore(S, r), mshow = more.slice(0,6);
   const moreList = mshow.map(m=>`<li class="somore">${m.title ? `<span class="soan"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span>` : ""}<span class="sosv">−${money(m.save)}/mo</span>
       <button class="btn small sohave" data-somore="${m.act}" data-v="${esc(m.v||"")}">${m.act==="soyear"?"Use yearly":m.act==="sowho"?"That's me":"I have it"}</button></li>`).join("");
@@ -7097,9 +7180,9 @@ function todoCount(){
     if (S.mode==="svc") return soActs(soSolve(S)).left;
     if (!(S.titles.length || S.leagues.length || Object.keys(S.subs||{}).some(isActive))) return 0;
     const P = curPlan(), now = nowServices(P), up = upcoming(P), today0 = +todayLocal();
-    const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
+    const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id) && !goesBack(id));
     const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
-    const signs = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && !stillPaid(P.rot, x.svc.id) && !waitFor(P, x.svc.id)).length;
+    const signs = now.filter(x=>needsSign(P, x)).length;
     const asks = checkIns(P).map(c=>c.id), stops = stopIds();
     const cuts = Math.min(1, asks.length || renewals(P).length) + [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
     return signs + cuts;
@@ -7197,7 +7280,7 @@ function viewSvcBills(){
     return `<li class="sobl">${soTile(o.parts, 32)}<span class="tdqn"><b>${esc(l.name)}</b><small>${esc(l.tag || "On its own")}</small></span><span class="sobr"><b class="num">${o.price>0.004 ? money(o.price) : "$0"}</b><small class="${started?"":"sopend"}">${status(o)}</small></span></li>`; }).join("")
     + acts.filter(x=>x.o.cancel).map(({o,sv})=>{ const isDone = done.includes(o.id);
       return `<li class="sobl ${isDone?"soold":""}">${soTile(o.parts, 32)}<span class="tdqn"><b>${esc(sv.name)}</b><small>Old plan</small></span><span class="sobr"><b class="num">${money(soList(sv)??sv.ads)}</b><small class="${isDone?"":"sowarn"}">${isDone?"Cancelled":"Cancel it"}</small></span></li>`; }).join("")
-    + r.credits.map(c=>`<li class="sobl"><span class="socr">${qIcon("card")}</span><span class="tdqn"><b>${esc(c.card.name)}</b><small>Card credit</small></span><span class="sobr"><b class="num">−${money(c.back)}</b><small>Every month</small></span></li>`).join("");
+    + r.credits.map(c=>`<li class="sobl"><span class="socr">${qIcon("card")}</span><span class="tdqn"><b>${esc(c.card.name)}</b><small>${esc(c.card.note || "Card credit")}</small></span><span class="sobr"><b class="num">−${money(c.back)}</b><small>Every month</small></span></li>`).join("");
   return `<section class="stack fade"><h1 class="pagetitle">My bills</h1></section>${soMeter(r)}
     <div class="card"><ul class="sobls">${rows || `<li class="small muted">No services yet.</li>`}</ul>
     <div class="sobltot"><span>${soActs(r).left ? "Once you've switched" : "Total"}</span><b class="num">${money(r.net)}/mo</b></div></div>
@@ -7274,7 +7357,7 @@ const fmtDay = d => d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 /* services you should have right now: this month's plan, plus what you already pay for, plus anything switched on */
 function nowServices(P){
   const p0 = P.rot.months[0], out = new Map();
-  [...p0.chosen, ...p0.binge].filter(s=>s.price>0 || s.own).forEach(s=>{ const id = baseId(s); if (!out.has(id)) out.set(id, {svc:svcById(id)||s, price:s.own?s.listPrice:s.price, own:!!s.own, inPlan:true}); });
+  [...p0.chosen, ...p0.binge].filter(s=>s.price>0 || s.own).forEach(s=>{ const id = baseId(s); if (!out.has(id)) out.set(id, {svc:svcById(id)||s, pick:s, price:s.own?s.listPrice:s.price, own:!!s.own, inPlan:true, up:!s.own && (!!s.upgrade || needsUpgrade(P, s))}); });
   ownedSvcs().forEach(s=>{ if (!out.has(s.id)) out.set(s.id, {svc:svcById(s.id)||s, price:s.listPrice, own:true, inPlan:false, pricedSvc:s}); else if (out.get(s.id).own) out.get(s.id).pricedSvc = s; });
   upcoming(P).due.forEach(r=>{ const id = baseId(r.svc); if (!out.has(id) && !isActive(id) && !flexHave(id)) out.set(id, {svc:svcById(id)||r.svc, price:r.svc.price, own:false, inPlan:true}); });   // v103: next month's sign-up is due today
   Object.keys(S.subs||{}).filter(isActive).forEach(id=>{ if (!out.has(id) && svcById(id)) out.set(id, {svc:svcById(id), price:lastPaid(P, id), own:false, inPlan:false, extra:true}); });
@@ -7293,7 +7376,7 @@ function upcoming(P){
 }
 /* v74 (Batch 7 items 2 and 5). Win-back offers seen when people start to cancel. Never promised: "may offer".
    Checked Dec 13, 2026 (SmartTVs.org May/Jun 2026, PCWorld). The Saturday price report keeps these current. */
-const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months (Premium only)", paramount:"may offer $2.99/mo for 2 months", hulu:"may offer $2.99/mo for 3 months (not for bundles)"};
+const SAVE_OFFERS = {peacock:"may offer $2.99/mo for 6 months", hbomax:"may offer half off for 6 months", paramount:"may offer half off a yearly plan", hulu:"may offer $2.99/mo for 3 months (not for bundles)"};
 // services where cancelling keeps access until the paid month ends
 const KEEP_ACCESS = ["netflix","hulu","disney","hbomax","peacock","paramount","appletv"];
 let tdShowAll = false;
@@ -7307,7 +7390,7 @@ function todoCard(P, now, up){
   const days = d => { const n = Math.round((+d - +todayLocal())/864e5); return n===0?"today":n===1?"tomorrow":`in ${n} days`; };
   const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
   const line = (r) => `<li>${svcDot(r.svc,"rdot")}<b>${esc(r.svc.name.replace(/\s*\(with ads\)$/,""))}</b><span>${fmtDay(r.date)} · ${days(r.date)}</span></li>`;
-  const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id));
+  const haveIt = id => isActive(id) || flexHave(id) || (S.ownMode!=="flex" && (S.own||[]).includes(id) && !goesBack(id));
   const asks = checkIns(P).map(c=>c.id), stops = stopIds();
   const cancelsAll = [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)||P.svcs.find(x=>x.id===id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe);
   const cancels = cancelsAll.filter(r=>haveIt(baseId(r.svc))).slice(0,3), hidCancels = cancelsAll.length && !cancels.length;   // no cancel dates for services you don't have yet
@@ -7330,11 +7413,11 @@ function todoCard(P, now, up){
   const dueCut = cancels.filter(r=>+r.date - today0 <= 2*864e5);
   /* v77 (Batch 13 item 5, Chris Dec 14): one line per task = logo with +/− badge, name, price, small colored word,
      then an empty task circle. Nothing ever looks done ahead of time. Tapping the circle removes the row (Undo toast). */
-  const circ = (id, type, svc) => `<button class="tdcirc" data-tdtask="${type}" data-svc="${esc(id)}" aria-label="${esc(svc.name.replace(/\s*\(with ads\)$/,""))}: mark ${type==="sub"?"sign-up":"cancel"} done"></button>`;
-  const signRows = now.filter(x=>!x.own && !isActive(x.svc.id) && !flexHave(x.svc.id) && !stillPaid(P.rot, x.svc.id) && !waitFor(P, x.svc.id)).map(x=>{ const svc = svcById(x.svc.id) || x.svc;
-    return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(svc)}</b><span class="mono muted">${money(x.price)}</span></span><span class="tdact add">Sign up</span>${circ(x.svc.id,"sub",svc)}</li>`; });
+  const circ = (id, type, svc) => `<button class="tdcirc" data-tdtask="${type}" data-svc="${esc(id)}" aria-label="${esc(svc.name.replace(/\s*\(with ads\)$/,""))}: mark ${type==="upgrade"?"upgrade":type==="sub"?"sign-up":"cancel"} done"></button>`;
+  const signRows = now.filter(x=>needsSign(P, x)).map(x=>{ const svc = svcById(x.svc.id) || x.svc;
+    return `<li class="tdq">${ico(svc,"add")}<span class="tdqn"><b>${nm(x.pick||svc)}</b><span class="mono muted">${x.up && x.price<x.pick.listPrice ? "+" : ""}${money(x.price)}</span></span><span class="tdact add">${x.up ? "Upgrade" : "Sign up"}</span>${circ(x.svc.id, x.up && isActive(x.svc.id) ? "upgrade" : "sub", svc)}</li>`; });
   const cutRows = dueCut.map(r=>{ const id = baseId(r.svc), svc = svcById(id) || r.svc, x = now.find(n=>n.svc.id===id);
-    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b>${x?`<span class="mono muted">${money(x.price)}</span>`:""}</span><span class="tdact cut">Cancel</span>${circ(id,"cancel",svc)}</li>`; });
+    return `<li class="tdq">${ico(svc,"cut")}<span class="tdqn"><b>${nm(svc)}</b>${x?`<span class="mono muted">${money(x.price)}</span>`:""}</span><span class="tdact cut">${goesBack(id) ? "Back to Basic" : "Cancel"}</span>${circ(id,"cancel",svc)}</li>`; });
   const nDo = signRows.length + cutRows.length;
   const waits = now.filter(x=>!x.own && !stillPaid(P.rot, x.svc.id)).map(x=>({x, w:waitFor(P, x.svc.id)})).filter(z=>z.w);
   const waitLine = waits.length ? `<p class="tdwait">You have ${esc(svcShort(waits[0].w.svc))} until ${shortDay(waits[0].w.until)}. Start ${esc(andList(waits.map(z=>svcShort(z.x.svc))))} then.</p>` : "";
@@ -7439,6 +7522,7 @@ function homeCombo(P){
 function addMonths(d, n){ const x = new Date(d.getFullYear(), d.getMonth()+n, 1), last = new Date(x.getFullYear(), x.getMonth()+1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; }
 /* next monthly renewal, counted from the day they signed up */
 function nextRenewal(id){ const st = subState(id); if (!isActive(id) || !st.date) return null;
+  if (id===ST){ const y = Math.max(stSeason(st.date), stSeason(isoToday()) - (isoToday() < isoLocal(stStart(stSeason(isoToday()))) ? 1 : 0)) + 1; return {d:stStart(y), after:stStart(y+1), iso:isoLocal(stStart(y))}; }
   const from = parseIso(st.date), today = todayLocal(); let n = 1, d; while (+(d = addMonths(from, n)) < +today && n<600) n++; return {d, after:addMonths(from, n+1), iso:isoLocal(d)}; }
 /* the plan month ("YYYY-MM") a sign-up was for. Signing up the day before a month starts counts for the new month */
 function subMonth(id){ const st = subState(id); return st.ym || (st.date ? isoLocal(plusDays(parseIso(st.date),1)).slice(0,7) : "9999"); }
@@ -7470,7 +7554,7 @@ const stopIds = () => Object.keys(S.subs||{}).filter(id=>isActive(id) && subStat
 function renewals(P){
   const today = todayLocal(), out = [];
   Object.keys(S.subs||{}).filter(isActive).forEach(id=>{
-    const st = subState(id), svc = P.svcs.find(x=>x.id===id) || svcById(id); if (!svc || !st.date || st.stop || (S.own||[]).includes(id)) return;
+    const st = subState(id), svc = P.svcs.find(x=>x.id===id) || svcById(id); if (!svc || !st.date || st.stop || (S.own||[]).includes(id) || id===ST) return;
     const from = parseIso(st.date); let n = 0; while (+addMonths(from, n+1) < +today && n<600) n++;
     if (!n) return; const last = addMonths(from, n), iso = isoLocal(last), next = nextRenewal(id);
     if ((st.asked && st.asked>=iso) || (st.renewed && st.renewed>=iso) || Math.round((+next.d - +today)/864e5)<=3) return;
@@ -7716,7 +7800,7 @@ function subsCard(P){
     const win = wins.find(w=>!w.cancel || +w.cancel.date >= +today) || null;
     let sched = "";
     const left = mine.find(r=>r.left), paid = stillPaid(rot, id);   // v104
-    const cancelTxt = left ? `cancel by ${full(left.date)}` : win ? (win.cancel ? `cancel by ${full(win.cancel.date)}` : "keep it on") : "not needed in your plan";
+    const cancelTxt = id===ST ? (left ? "turn off auto-renew before next season" : "paid by the season") : left ? `cancel by ${full(left.date)}` : win ? (win.cancel ? `cancel by ${full(win.cancel.date)}` : "keep it on") : "not needed in your plan";
     const wait = !on && !paid && win && +win.sub.date<=+plusDays(today,1) ? waitFor(P, id) : null;   // v105
     if (paid) sched = `Canceled. Yours until ${full(paid)}`;
     else if (wait) sched = `Subscribe on ${full(wait.until)} · ${cancelTxt}`;
@@ -7737,7 +7821,7 @@ function subsCard(P){
     return {sortKey, html:`<li class="subrow ${on?"on":""} ${early?"due cancel":soon?`due ${act.type}`:""}">
       ${svcDot(svc,"rdot")}
       <div class="subbody">
-        <span class="subname"><b>${esc(svc.name)}</b><span class="mono small muted">${money(price)}/mo</span>${badge}</span>
+        <span class="subname"><b>${esc((inPlan && SVC_SHORT[inPlan.id]) && inPlan.sportsPlan ? SVC_SHORT[inPlan.id] : svc.name)}</b><span class="mono small muted">${id===ST ? `${money0(price || stPrice(false))} a season` : money(price)+"/mo"}</span>${badge}</span>
         ${sched?`<span class="small subsched">${esc(sched)}</span>`:""}
         ${since?`<span class="small">${since}</span>`:""}
         ${why?`<span class="small muted subwhy">${esc(why)}</span>`:""}
@@ -7753,7 +7837,7 @@ function subsCard(P){
         <p class="small muted">${dueN ? `${dueN} change${dueN>1?"s":""} coming up this week` : "No changes this week"}</p></div>
       <div class="dmnext"><p class="small muted">${esc(MONTH_NAMES[p1.m-1])}</p><p class="mono">${money(p1.total)}</p></div></div>
     ${(()=>{ const ownRows = (S.own||[]).filter(id=>!ids.includes(id)).map(id=>{ const svc = svcById(id); if (!svc) return "";
-        const pr = (S.ads==="noads" ? svc.noads : svc.ads) || 0;
+        const pr = (S.ads==="noads" ? svc.noads : svc.ads) || 0;   // Sunday Ticket: a season spread over the year
         return `<li class="subrow on">${svcDot(svc,"rdot")}<div class="subbody"><span class="subname"><b>${esc(svc.name)}</b><span class="mono small muted">${money(pr)}/mo</span><span class="subflag own">Already paying</span></span>
           <span class="small muted">${S.ownMode==="flex" ? "Okay to cancel when the plan doesn't need it" : "You keep it all year"}</span></div>
           <button class="switch" role="switch" aria-checked="true" data-subtoggle="${esc(id)}" aria-label="${esc(svc.name)}: already paying. Turn off if you've canceled"><span class="knob"></span></button></li>`; }).join("");
@@ -7773,7 +7857,7 @@ function recordAction(id, type, key){
   if (ym) S.subs[id].ym = ym;
   if (type==="cancel" && S.keepOn) S.keepOn = Object.fromEntries(Object.entries(S.keepOn).filter(([,k])=>k.svc!==id));
   const today = isoLocal(todayLocal()), other = type==="sub" ? ":c" : ":s";
-  S.done = S.done.filter(k=>{ const [kid, kd] = k.split(":"); return !((kid===id || kid===id+"@live") && k.endsWith(other) && kd >= today); });
+  S.done = S.done.filter(k=>{ const [kid, kd] = k.split(":"); return !((kid===id || kid===id+"@live" || kid===id+"@sports") && k.endsWith(other) && kd >= today); });
   if (key && !S.done.includes(key)) S.done = [...S.done, key];
 }
 document.addEventListener("click", e=>{
@@ -7798,10 +7882,12 @@ document.addEventListener("click", e=>{
   try { localStorage.setItem("channelmath_tdhint","1"); } catch(err){}
   c.classList.add("ticked"); c.closest(".tdq") && c.closest(".tdq").classList.add("leaving");
   setTimeout(()=>{
-    if (type==="cancel" && !isActive(id) && (S.own||[]).includes(id)) S.own = S.own.filter(x=>x!==id);
+    if (type==="upgrade"){ const st = subState(id), d = subCharges(id).pop() || isoToday(), x = nowServices(curPlan()).find(x=>x.svc.id===id);   // from this charge on they pay the higher price
+      S.subs = {...S.subs, [id]:{...st, paid:{...(st.paid||{}), [d]:x ? x.price : svc.noads}}}; planCache.key = null; }
+    else if (type==="cancel" && !isActive(id) && (S.own||[]).includes(id)) S.own = S.own.filter(x=>x!==id);
     else recordAction(id, type, null);
     save(); keepScrollRender();
-    undoToast(`${nm} ${type==="sub"?"signed up":"canceled"}`, ()=>{ const o = JSON.parse(snap); S.subs = o.subs; S.done = o.done; S.own = o.own; save(); keepScrollRender(); });
+    undoToast(`${nm} ${type==="upgrade"?"upgraded":type==="sub"?"signed up":goesBack(id)?"back to Basic":"canceled"}`, ()=>{ const o = JSON.parse(snap); S.subs = o.subs; S.done = o.done; S.own = o.own; save(); keepScrollRender(); });
   }, 260);
 });
 function undoToast(msg, undo){
@@ -8105,7 +8191,7 @@ document.addEventListener("pointerout", e=>{
    service just for it; one payment can cover several games), or "$0 with <show>"
    (a catch-up show on the same service gets moved to that month so they share a payment).
    ============================================================ */
-const svcShort = s => s ? (SVC_SHORT[baseId(s)] || s.name.replace(/\s*\(with ads\)$/,"")) : "";
+const svcShort = s => s ? (SVC_SHORT[s.id] || SVC_SHORT[baseId(s)] || s.name.replace(/\s*\(with ads\)$/,"")) : "";
 function pairFor(P, n){
   const m = n.months[0], pairs = S.gamePairs || {}, used = new Set(Object.values(pairs));
   const gameSvcs = P.svcs.filter(s=>!s.liveOnly && n.tokens.some(t=>s.tokens.includes(t)));
@@ -8512,7 +8598,19 @@ function viewReveal(){
    the full price is crossed out beside it, savings are a small gold tag, then what to start with and the year.
    Everything else (dates, timing, combos) lives in All months.
    ============================================================ */
-const pgShort = x => SVC_SHORT[baseId(x)] || (x.kind==="local" && x.name.includes(" on ") ? x.name.split(" on ").pop() : x.name.replace(/ \(with ads\)$/,""));
+/* v110: the one question that changes the price, asked right where the price is */
+function stCard(P){
+  if (!stFan() || (S.own||[]).includes(ST) || stBought() || !P.needs.some(n=>n.tokens.includes(ST))) return "";
+  const b = (v, t, p) => `<button class="${!!S.stNew===v?"on":""}" data-stnew="${v?1:""}" aria-pressed="${!!S.stNew===v}"><b>${t}</b><small class="num">${money0(p)} a season</small></button>`;
+  const back = P.rot.months.some(p=>p.chosen.some(x=>x.pass && x.price===ST_PRICE.withYT)) || (S.own||[]).includes("yttv") ? ST_PRICE.withYT : ST_PRICE.back;
+  return `<section class="card pgcard stcard"><h2>Had NFL Sunday Ticket before?</h2>
+    <div class="soseg stseg" role="group" aria-label="Had NFL Sunday Ticket before?">${b(false, "Yes", back)}${b(true, "No, I'm new", ST_PRICE.first)}</div>
+    <p class="small muted">${stLate() ? "This season is almost over, so your plan starts with the next one." : "One price for the whole season. You can't cancel partway."}</p></section>`;
+}
+document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-stnew]"); if (!b) return;
+  S.stNew = !!b.dataset.stnew; planCache.key = null; save(); keepScrollRender();
+  const f = document.querySelector(`[data-stnew="${b.dataset.stnew}"]`); if (f) f.focus({preventScroll:true}); });
+const pgShort = x => SVC_SHORT[x.id] || SVC_SHORT[baseId(x)] || (x.kind==="local" && x.name.includes(" on ") ? x.name.split(" on ").pop() : x.name.replace(/ \(with ads\)$/,""));
 /* ============================================================
    v100 ALL MONTHS, ONE MONTH AT A TIME (Chris picked 1, Dec 22). Tap a bar or an arrow; the card says what to
    start, cancel and keep that month. A cancel shows in the month its date falls in. Tap a poster to change when
@@ -8533,12 +8631,13 @@ function monthsPage(P){
 function monthView(P, member){
   const rot = P.rot, M = rot.months, n = M.length;
   const i = amMonth = Math.max(0, Math.min(n-1, amMonth)), p = M[i], today = todayLocal();
-  const paid = q => q ? [...q.chosen, ...q.binge].filter((x,k,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===k) : [];
+  const paid = q => q ? [...q.chosen, ...q.binge].filter((x,k,a)=>(x.price>0 || x.pass) && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===k) : [];
   const now = paid(p), before = i ? paid(M[i-1]).map(baseId) : (S.ownMode==="flex" ? (S.own||[]).slice() : []);
   const rem = buildReminders("rotate", rot, P.needs, P.svcs).filter(r=>r.svc);
   const from = +monthStart(i), to = i<n-1 ? +monthStart(i+1) : Infinity;
   const asks = member && i===0 ? checkIns(P).map(c=>c.id) : [], stops = member && i===0 ? stopIds() : [];   // Home is asking "Done with X?", or they said yes
   const have0 = id => (i===0 && (flexHave(id) || (!!member && (isActive(id) || !!stillPaid(rot, id))))) || (!!member && needFrom(rot, id)===i);
+  const upNow = x => i===0 && !!member && needsUpgrade(P, x);   // v109: they have the cheaper plan
   const cutIn = id => asks.includes(id) ? null : rem.find(r=>r.type==="cancel" && baseId(r.svc)===id && +r.date>=(i ? from : 0) && +r.date<to);
   const startOf = id => { const w = member && i===0 && waitFor(P, id); if (w) return "Start "+shortDay(w.until); const r = rem.find(r=>r.type==="sub" && baseId(r.svc)===id && +r.date>=from-3*864e5 && +r.date<to-3*864e5); return i===0 && (!r || +r.date<=+today) ? "Start today" : "Start "+shortDay(r ? r.date : monthStart(i)); };
   // sport icons, then posters (each poster opens its timing sheet)
@@ -8554,14 +8653,16 @@ function monthView(P, member){
     return `<li>${icoBadge(svcById(baseId(x))||x, kind)}<span class="pgn"><b>${esc(pgShort(x))}</b><small class="${cls}">${note}</small></span>${a}${price ? `<b class="num pgpr">${money(price)}</b>` : ""}${link||""}${b}</li>`; };
   const tail = id => { const c = cutIn(id); return c ? `<span class="amcut">Cancel by ${shortDay(c.date)}</span>` : ""; };
   const adds = now.filter(x=>!before.includes(baseId(x))), keeps = now.filter(x=>before.includes(baseId(x)));
-  const gone = [...new Set([...before, ...stops, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!asks.includes(id) && !now.some(x=>baseId(x)===id) && !(member && i>0 && stillPaid(rot, id)));
+  const gone = [...new Set([...before, ...stops, ...rem.filter(r=>r.type==="cancel" && +r.date>=(i ? from : 0) && +r.date<to).map(r=>baseId(r.svc))])].filter(id=>!asks.includes(id) && (id!==ST || cutIn(id)) && !now.some(x=>baseId(x)===id) && !(member && i>0 && stillPaid(rot, id)));
   const cuts = gone.map(id=>({id, svc:svcById(id)||P.svcs.find(x=>baseId(x)===id), c:cutIn(id)})).filter(g=>g.svc && (g.c || i===0)   // a cancel dated last month was already shown there
     || g.svc && !rem.some(r=>r.type==="cancel" && baseId(r.svc)===g.id && +r.date<from && i && +r.date>=+monthStart(i-1)));
   const have = [...p.chosen, ...p.binge].filter((x,k,a)=>x.own && a.findIndex(y=>baseId(y)===baseId(x))===k && pics(x)[0]);
   const rows = [
-    ...adds.map(x=>row(x, have0(baseId(x)) ? "keep" : "add", (have0(baseId(x)) ? (!member ? "Keep it" : isActive(baseId(x)) || !stillPaid(rot, baseId(x)) ? "You have it" : `Yours until ${shortDay(stillPaid(rot, baseId(x)))}`) : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price, member && i===0 && !have0(baseId(x)) && !waitFor(P, baseId(x)) ? storeLink(svcById(baseId(x))||x) : "")),
-    ...cuts.map(g=>row(g.svc, "cut", g.c ? (+g.c.date<=+today ? "Cancel today" : "Cancel by "+shortDay(g.c.date)) : i ? "Cancel before it renews" : "Cancel today", "amcut")),
-    ...keeps.map(x=>row(x, "keep", "Keep it"+tail(baseId(x)), "", x.price)),
+    ...adds.filter(x=>x.pass).map(x=>{ const mine = stHave() && i===0 || x.renews;
+      return row(x, mine ? "keep" : "add", x.price ? (mine ? (i ? "Renews for the season" : "You have it") : startOf(ST)+(i ? "" : ", whole season")) : "Paid for the season", mine ? "" : "amadd", x.price, member && i===0 && !mine ? storeLink(svcById(ST)) : ""); }),
+    ...adds.filter(x=>!x.pass).map(x=>row(x, have0(baseId(x)) && !upNow(x) ? "keep" : "add", upNow(x) ? "Upgrade today" : (x.upgrade ? startOf(baseId(x)).replace(/^Start/,"Upgrade") : have0(baseId(x)) ? (!member ? "Keep it" : isActive(baseId(x)) || !stillPaid(rot, baseId(x)) ? "You have it" : `Yours until ${shortDay(stillPaid(rot, baseId(x)))}`) : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price, member && i===0 && !have0(baseId(x)) && !waitFor(P, baseId(x)) ? storeLink(svcById(baseId(x))||x) : "")),
+    ...cuts.map(g=>row(g.svc, "cut", goesBack(g.id) && g.c ? "Back to Basic by "+shortDay(g.c.date) : g.c ? (+g.c.date<=+today ? "Cancel today" : "Cancel by "+shortDay(g.c.date)) : i ? "Cancel before it renews" : "Cancel today", "amcut")),
+    ...keeps.map(x=>row(x, "keep", x.pass ? "Paid for the season" : "Keep it"+tail(baseId(x)), "", x.price)),
     ...have.map(x=>row(x, "keep", x.perk ? "Comes with "+esc(x.perk) : "You already have it", ""))].join("");
   const max = Math.max(1, ...M.map(q=>q.total));
   const bars = `<div class="ambars" role="group" aria-label="Pick a month">${M.map((q,k)=>`<button class="${k===i?"on":""} ${q.total>0?"":"free"}" data-ammonth="${k}" aria-pressed="${k===i}" aria-label="${esc(monthLong(q.m))}, ${money0(q.total)}"><span class="pgst"><b class="num">${money0(q.total)}</b><i style="height:${q.total>0 ? Math.max(6, Math.round(q.total/max*60)) : 3}px"></i></span><span class="pgm">${MONTH_NAMES[q.m-1]}</span></button>`).join("")}</div>`;
@@ -8622,7 +8723,7 @@ function planGlance(P){
   const rot = P.rot, p0 = rot.months[0], acts = monthActions(P), M = rot.months;
   const mon = p => MONTH_NAMES[p.m-1], paid = p => [...p.chosen, ...p.binge].filter((x,i,a)=>x.price>0 && !x.own && a.findIndex(y=>baseId(y)===baseId(x))===i);
   const short = pgShort;
-  const top = pgTop(P);
+  const top = pgTop(P) + stCard(P);
   // what each service is for this month: a sport icon per league, then posters
   const pics = a => {
     const mine = p0.active.filter(n=>n.tokens.some(t=>a.s.tokens.includes(t)));
