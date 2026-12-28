@@ -1957,6 +1957,7 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .socant summary .qsvg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .soseg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 12px}
 .soseg button{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:999px;border:0;background:transparent;font:inherit;font-weight:800;font-size:.92rem;color:var(--muted);cursor:pointer}
+.stcard .btn{margin-top:10px}.ststeps{display:flex;gap:12px;align-items:center;justify-content:space-between}.ckin .ststeps p{margin:0;line-height:1.4}.ststeps b{color:var(--ink)}.ckrow .logo{flex:none}
 .stcard h2{margin-bottom:8px;font-size:1rem}.stseg{margin-bottom:8px}.stseg button{flex-direction:column;gap:0;line-height:1.25}.stseg small{font-weight:600;font-size:.8rem;opacity:.85}.stcard p{margin:0}
 .soseg button.on{background:var(--accent);color:var(--accent-ink)}
 .soseg .msico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2655,7 +2656,7 @@ function buildNeeds(S){
       const team = teamById(tid); if(!team || team.league!==lid) continue;
       const inm = isInMarket(team,S);
       if (lg.teamMode==="nfl"){
-        if (!inm) needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`Every ${team.name} game (you're out of market)`, tokens:["sundayticket"], months:[9,10,11,12,1].filter(m=>!(stLate() && (m===1 || m===NOW_MONTH))), kind:"sport", team:tid});
+        if (!inm) needs.push({key:`team:${tid}`, group:"lg:"+lid, groupLabel:lg.name, label:`Every ${team.name} game (you're out of market)`, tokens:["sundayticket"], months:[9,10,11,12,1].filter(m=>!(stLate() && (m===1 || m===NOW_MONTH)) && !(S.stSkip && stSeason(isoLocal(monthStart((m-NOW_MONTH+12)%12)))===S.stSkip)), kind:"sport", team:tid});
         continue;
       }
       if (lg.teamMode!=="local") continue;
@@ -4201,7 +4202,7 @@ function gameStatus(P, r){
   const s = coverSvc(paid, toks);
   if (s) return {...r, ok:true, svc:s};
   const cheapest = coverSvc(P.svcs.filter(x=>!x.liveOnly && x.id!=="antenna"), toks);
-  if (toks.includes(ST) && cheapest && (cheapest.id===ST || cheapest.id==="yttv_st")) return {...r, ok:false, svc:svcById(ST), cost: stLate() ? null : stPrice(false)};   // v110: a season, never $60 for one game
+  if (toks.includes(ST) && cheapest && (cheapest.id===ST || cheapest.id==="yttv_st")) return {...r, ok:false, svc:svcById(ST), cost: stLate() || S.stSkip===stSeason(isoLocal(new Date(r.t))) ? null : stPrice(false)};   // v110: a season, never $60 for one game
   return {...r, ok:false, svc:cheapest, cost: cheapest ? cheapest.price : null};
 }
 const ICON_ANTENNA = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7.5" r="1.6" fill="currentColor"/><path d="M10 9v9M6.5 4.5a4.5 4.5 0 0 0 0 6M13.5 4.5a4.5 4.5 0 0 1 0 6M4 2.5a8 8 0 0 0 0 10M16 2.5a8 8 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
@@ -4594,7 +4595,7 @@ function viewQuestions(){
 let tapLockUntil = 0;
 /* v108: ticking a row moves the next one under the finger, so a second tap on the same spot is ignored for a moment.
    Taps anywhere else still work. */
-const TAP_ROWS = "[data-tdtask],[data-sodone],[data-ckin],[data-renewed]";
+const TAP_ROWS = "[data-tdtask],[data-sodone],[data-ckin],[data-renewed],[data-strenew]";
 let tapSpot = null;
 document.addEventListener("click", e=>{
   if (tapSpot && e.timeStamp < tapSpot.until && Math.hypot(e.clientX-tapSpot.x, e.clientY-tapSpot.y) < 30){ e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -4982,7 +4983,7 @@ function zipMissing(){
 /* ---------- Plan (cached per state) ---------- */
 let planCache = {key:null, val:null};
 function curPlan(){
-  const key = JSON.stringify([isoToday(),S.subs,S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.stNew,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
+  const key = JSON.stringify([isoToday(),S.subs,S.antenna,S.titles,S.leagues,S.teams,S.zip,S.ads,S.own,S.ownMode,S.stNew,S.stSkip,S.off,S.market,S.watch,S.watchMonth,S.catchMode,S.keepOn,S.follow,S.maxGame,S.keepGames,S.watched,S.watchHours,S.custom.length, typeof TMDB!=="undefined"?Object.keys(TMDB.air||{}).length:0]);
   if (planCache.key!==key) planCache = {key, val:planFor(S)};
   return planCache.val;
 }
@@ -7192,7 +7193,7 @@ function todoCount(){
     const seen = new Set(), dedupe = r => { const k = baseId(r.svc)+r.type; if (seen.has(k)) return false; seen.add(k); return true; };
     const signs = now.filter(x=>needsSign(P, x)).length;
     const asks = checkIns(P).map(c=>c.id), stops = stopIds();
-    const cuts = Math.min(1, asks.length || renewals(P).length) + [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
+    const cuts = Math.min(1, asks.length || renewals(P).length || (stRenew(P) ? 1 : 0)) + [...stops.map(id=>({type:"cancel", date:todayLocal(), svc:svcById(id)})).filter(r=>r.svc), ...up.cancels.filter(r=>!asks.includes(baseId(r.svc)))].filter(dedupe).filter(r=>haveIt(baseId(r.svc))).slice(0,3).filter(r=>+r.date - today0 <= 2*864e5).length;
     return signs + cuts;
   } catch(e){ return 0; }
 }
@@ -7599,8 +7600,39 @@ document.addEventListener("click", e=>{
   save(); keepScrollRender();
   undoToast(msg, ()=>{ Object.assign(S, JSON.parse(snap)); save(); keepScrollRender(); });
 });
+/* v112 (Chris, Dec 28): one reminder before Sunday Ticket renews for the whole season. YouTube doesn't publish the day; it says to
+   look it up under your memberships, and it can't be refunded afterwards. It was Aug 5 in 2024 (NBC Sports) and reported as
+   Aug 3 for 2026, so the reminder starts July 15: waiting for August could be too late. Steps: support.google.com/youtube/answer/18222605
+   and support.google.com/youtubetv/answer/18222202, checked Dec 28, 2026.
+   S.subs.sundayticket.keepSeason = the season they chose to keep. S.stSkip = the season they turned off. */
+function stRenew(P){
+  const day = isoToday(), y = stSeason(day), md = day.slice(5);
+  if (md<"07-15" || md>"08-31" || !isActive(ST) || (S.own||[]).includes(ST) || !P.needs.some(n=>n.tokens.includes(ST))) return null;
+  const last = stPaidFor(); if (last==null || last>=y || subState(ST).keepSeason===y) return null;   // bought this summer, or already answered
+  const next = P.rot.months.flatMap(p=>p.chosen).find(x=>x.pass && x.price>0), tv = !!next && next.price===ST_PRICE.withYT;
+  return {y, tv, price: next ? next.price : ST_PRICE.back, url: tv ? "https://tv.youtube.com/settings/subscriptions" : "https://www.youtube.com/paid_memberships"};
+}
+function stRenewCard(P){
+  const c = stRenew(P); if (!c) return "";
+  return `<section class="card ckin" aria-label="Sunday Ticket renews soon">
+    <div class="ckrow">${logo(svcById(ST))}<div><h2>Sunday Ticket renews soon</h2><p class="muted">${money0(c.price)} for the season, often in early August. No refunds after that.</p></div></div>
+    <div class="ststeps"><p class="muted">To stop it, open YouTube${c.tv ? " TV and tap <b>Remove</b> next to Sunday Ticket" : ", tap <b>Manage membership</b>, then <b>Cancel</b>"}. It shows your date too.</p>
+      <a class="tdgo" href="${c.url}" target="_blank" rel="noopener" aria-label="Open your ${c.tv ? "YouTube TV" : "YouTube"} memberships">↗</a></div>
+    <div class="ckb"><button class="btn primary" data-strenew="keep">Keep it<small>${money0(c.price)} a season</small></button>
+      <button class="btn" data-strenew="stop">I stopped it<small>No charge</small></button></div></section>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-strenew]"); if (!b) return;
+  const snap = JSON.stringify({subs:S.subs, done:S.done||[], stSkip:S.stSkip||0}), c = stRenew(curPlan());
+  if (b.dataset.strenew==="back"){ S.stSkip = 0; planCache.key = null; save(); keepScrollRender(); return; }
+  if (!c) return;
+  if (b.dataset.strenew==="keep") S.subs = {...S.subs, [ST]:{...S.subs[ST], keepSeason:c.y}};
+  else { recordAction(ST, "cancel", null); S.stSkip = c.y; }
+  planCache.key = null; save(); keepScrollRender();
+  undoToast(b.dataset.strenew==="keep" ? "Sunday Ticket stays on" : "Sunday Ticket is off for this season", ()=>{ Object.assign(S, JSON.parse(snap)); planCache.key = null; save(); keepScrollRender(); });
+});
 function checkInCard(P){
-  const c = checkIns(P)[0]; if (!c) return renewedCard(P);
+  const c = checkIns(P)[0]; if (!c) return renewedCard(P) || stRenewCard(P);
   const names = c.shows.map(id=>(titleById(id)||{}).title||"this show"), nm = (SVC_SHORT[c.id]||c.svc.name).replace(/\s*\(with ads\)$/,""), one = names.length===1, next = nextOnService(c), inMonth = Math.max(0, ...c.shows.map(id=>monthsIn(c.id, id) - (c.days<=0 ? 1 : 0)));
   const when = c.days<=0 ? "today" : c.days===1 ? "tomorrow" : `in ${c.days} days`;
   return `<section class="card ckin" aria-label="Check in on ${esc(nm)}">
@@ -8608,6 +8640,8 @@ function viewReveal(){
    ============================================================ */
 /* v110: the one question that changes the price, asked right where the price is */
 function stCard(P){
+  if (stFan() && S.stSkip && S.stSkip===stSeason(isoToday()) && !stHave() && !stLate())
+    return `<section class="card pgcard stcard"><h2>No Sunday Ticket this season</h2><p class="small muted">You stopped the renewal, so it's not in your plan.</p><button class="btn small" data-strenew="back">Add it back</button></section>`;
   if (!stFan() || (S.own||[]).includes(ST) || stBought() || !P.needs.some(n=>n.tokens.includes(ST))) return "";
   const b = (v, t, p) => `<button class="${!!S.stNew===v?"on":""}" data-stnew="${v?1:""}" aria-pressed="${!!S.stNew===v}"><b>${t}</b><small class="num">${money0(p)} a season</small></button>`;
   const back = P.rot.months.some(p=>p.chosen.some(x=>x.pass && x.price===ST_PRICE.withYT)) || (S.own||[]).includes("yttv") ? ST_PRICE.withYT : ST_PRICE.back;
