@@ -2556,15 +2556,24 @@ const stEnd = y => new Date(y+1, 1, 1);
 const stBought = () => { const st = subState(ST); if (!st) return null;   // the last time they signed up, unless it was a mis-tap
   const h = st.history && st.history.length ? st.history : [{status:st.status, date:st.date}], on = h.filter(x=>x.status==="active").pop();
   return on && on.date && !(st.status==="canceled" && on.date===st.date) ? on.date : null; };
+/* v111: every season they were charged for: the day they signed up, then each September while it stayed on.
+   Turning it back on in a season that's already paid costs nothing. */
+const stCharges = () => { const st = subState(ST); if (!st) return [];
+  const h = st.history && st.history.length ? st.history : [{status:st.status, date:st.date}], today = isoToday(), out = [], paid = new Set(); let on = null;
+  const add = (from, to) => { for (let y = stSeason(from), d = from; d<=to; y++, d = isoLocal(stStart(y))) if (!paid.has(y)){ paid.add(y); out.push(d); } };
+  h.forEach(x=>{ if (x.status==="active"){ if (!on) on = x.date; } else if (on){ if (x.date>on) add(on, x.date); on = null; } });   // on and off the same day is a mis-tap
+  if (on && on<=today) add(on, today);
+  return out; };
+/* the last season they paid for. Canceling from February on ends it before the next season */
+const stPaidFor = () => { const l = stCharges(); return l.length ? Math.max(...l.map(stSeason)) : null; };
 /* do they have it for the season that is on now (or coming up, in spring and summer)? */
-const stHave = () => { if ((S.own||[]).includes(ST)) return true; const b = stBought(); if (!b) return false; const y = stSeason(isoToday());
-  return stSeason(b)<=y && (isActive(ST) || stSeason(subState(ST).date)===y); };
+const stHave = () => { if ((S.own||[]).includes(ST)) return true; const y = stPaidFor(); return y!=null && (isActive(ST) || y>=stSeason(isoToday())); };
 const stLate = () => (NOW_MONTH===12 || NOW_MONTH===1) && !stHave();
 /* a new customer pays the lower price for one season only */
 const stPrice = withYT => S.stNew && !stBought() ? ST_PRICE.first : withYT ? ST_PRICE.withYT : ST_PRICE.back;
 const stFan = () => (S.leagues||[]).includes("nfl") && (S.teams||[]).map(teamById).some(t=>t && t.league==="nfl" && !isInMarket(t,S));
 /* what a charge on this day was: the first one can be the new customer price; a December or January start isn't known */
-const stCharge = iso => { const m = +iso.slice(5,7); return m===12 || m===1 ? 0 : S.stNew && iso===stBought() ? ST_PRICE.first : (S.own||[]).includes("yttv") ? ST_PRICE.withYT : ST_PRICE.back; };
+const stCharge = iso => { const m = +iso.slice(5,7); return m===12 || m===1 ? 0 : S.stNew && iso===stCharges()[0] ? ST_PRICE.first : (S.own||[]).includes("yttv") ? ST_PRICE.withYT : ST_PRICE.back; };
 /* put it into the monthly plan: the price in the month a season starts, "paid" in the rest of that season */
 function addSeasonPass(perMonth, needs, services){
   const svc = services.find(s=>s.id===ST); if (!svc) return;
@@ -2573,17 +2582,17 @@ function addSeasonPass(perMonth, needs, services){
   on.forEach((x,a)=>{ if (!x || (a && on[a-1])) return;
     let b = a; while (on[b+1]) b++;
     const run = perMonth.slice(a, b+1), withYT = run.every(p=>[...p.chosen, ...p.binge].some(s=>s.id==="yttv")) || services.some(s=>s.id==="yttv" && s.own);
-    const bought = stBought(), had = a===0 && stHave() && NOW_MONTH!==9 && (!bought || bought.slice(0,7)<isoToday().slice(0,7) || NOW_MONTH===12 || NOW_MONTH===1);
+    const season = stSeason(isoLocal(monthStart(a))), last = stCharges().find(d=>stSeason(d)===season), had = a===0 && stHave() && NOW_MONTH!==9 && (!last || last.slice(0,7)<isoToday().slice(0,7) || NOW_MONTH===12 || NOW_MONTH===1);
     // bought just now: keep showing what they paid
-    const price = had ? 0 : a===0 && bought && stHave() ? stCharge(bought) : buys ? (withYT ? ST_PRICE.withYT : ST_PRICE.back) : stPrice(withYT);
-    const renews = a>0 && (buys || isActive(ST)); if (price>0) buys = true;
-    run.forEach((p,k)=>{ const pr = k ? 0 : price; p.chosen.push({...svc, price:pr, listPrice:pr, pass:true, renews}); p.cost += pr; p.active.push(...needs.filter(n=>n.months.includes(p.m))); });
+    const price = had ? 0 : last ? stCharge(last) : buys ? (withYT ? ST_PRICE.withYT : ST_PRICE.back) : stPrice(withYT);
+    const mine = !!last, renews = a>0 && !mine && (buys || isActive(ST)); if (price>0) buys = true;
+    run.forEach((p,k)=>{ const pr = k ? 0 : price; p.chosen.push({...svc, price:pr, listPrice:pr, pass:true, renews, mine}); p.cost += pr; p.active.push(...needs.filter(n=>n.months.includes(p.m))); });
   });
 }
 /* a canceled service still works until the month that was paid for runs out */
 function paidThrough(id){
   const st = subState(id); if (!st || st.status!=="canceled") return null;
-  if (id===ST) return stBought() ? stEnd(stSeason(st.date)) : null;
+  if (id===ST) return stPaidFor()!=null ? stEnd(stPaidFor()) : null;
   const on = (st.history||[]).filter(h=>h.status==="active").pop(); if (!on) return null;
   const from = parseIso(on.date), off = parseIso(st.date); let n = 1; while (+addMonths(from, n) <= +off && n<600) n++;
   return addMonths(from, n);
@@ -3394,7 +3403,7 @@ function buildReminders0(plan, rot, needs, svcs){
       if (!on[a] || (a>0 && on[a-1])) continue;
       let b = a; while (b+1<12 && on[b+1]) b++;
       if (id===ST){   // v110: paid for the whole season, so there's nothing to cancel in it, and it renews by itself
-        const x = rot.months[a].chosen.find(c=>c.id===ST); if (!(x.price>0) || x.renews || isActive(ST)) continue;
+        const x = rot.months[a].chosen.find(c=>c.id===ST); if (!(x.price>0) || x.renews || x.mine || isActive(ST)) continue;
         const start = a===0 ? today : monthStart(a), date = a===0 ? today : plusDays(start, -1);
         out.push({type:"sub", date, start, svc:{...svc, price:x.price, listPrice:x.price}, why:`${a===0 ? "Needed now" : "The NFL season starts"}. ${money0(x.price)} covers the whole season. It can't be canceled partway`, price:x.price, key:`${id}:${isoLocal(start)}:s`});
         continue;
@@ -4731,8 +4740,7 @@ function subCharges(id){
   const add = (from, to, open) => { const f = parseIso(from); for (let k=0, d; k<600 && (d = isoLocal(addMonths(f, k))) && (k===0 || (open ? d<=to : d<to)); k++) out.push(d); };
   h.forEach(x=>{ if (x.status==="active"){ if (!on) on = x.date; } else if (on){ if (x.date>on) add(on, x.date, false); on = null; } });   // on and off the same day is a mis-tap
   if (on && on<=today) add(on, today, true);
-  if (id===ST){ const b = stBought(), l = []; if (!b) return l; l.push(b);   // once a season
-    for (let y = stSeason(b)+1; isActive(ST) && isoLocal(stStart(y))<=today; y++) l.push(isoLocal(stStart(y))); return l; }
+  if (id===ST) return stCharges();   // once a season
   return out;
 }
 /* v106 (daily test, Dec 26): S.subs[id].paid = {"2026-12-26":12.99}: the plan's price when each charge was made, so a later
@@ -8658,8 +8666,8 @@ function monthView(P, member){
     || g.svc && !rem.some(r=>r.type==="cancel" && baseId(r.svc)===g.id && +r.date<from && i && +r.date>=+monthStart(i-1)));
   const have = [...p.chosen, ...p.binge].filter((x,k,a)=>x.own && a.findIndex(y=>baseId(y)===baseId(x))===k && pics(x)[0]);
   const rows = [
-    ...adds.filter(x=>x.pass).map(x=>{ const mine = stHave() && i===0 || x.renews;
-      return row(x, mine ? "keep" : "add", x.price ? (mine ? (i ? "Renews for the season" : "You have it") : startOf(ST)+(i ? "" : ", whole season")) : "Paid for the season", mine ? "" : "amadd", x.price, member && i===0 && !mine ? storeLink(svcById(ST)) : ""); }),
+    ...adds.filter(x=>x.pass).map(x=>{ const mine = stHave() && i===0 || x.renews || x.mine;
+      return row(x, mine ? "keep" : "add", x.price ? (mine ? (x.renews ? "Renews for the season" : "You have it") : startOf(ST)+(i ? "" : ", whole season")) : "Paid for the season", mine ? "" : "amadd", x.price, member && i===0 && !mine ? storeLink(svcById(ST)) : ""); }),
     ...adds.filter(x=>!x.pass).map(x=>row(x, have0(baseId(x)) && !upNow(x) ? "keep" : "add", upNow(x) ? "Upgrade today" : (x.upgrade ? startOf(baseId(x)).replace(/^Start/,"Upgrade") : have0(baseId(x)) ? (!member ? "Keep it" : isActive(baseId(x)) || !stillPaid(rot, baseId(x)) ? "You have it" : `Yours until ${shortDay(stillPaid(rot, baseId(x)))}`) : startOf(baseId(x)))+tail(baseId(x)), "amadd", x.price, member && i===0 && !have0(baseId(x)) && !waitFor(P, baseId(x)) ? storeLink(svcById(baseId(x))||x) : "")),
     ...cuts.map(g=>row(g.svc, "cut", goesBack(g.id) && g.c ? "Back to Basic by "+shortDay(g.c.date) : g.c ? (+g.c.date<=+today ? "Cancel today" : "Cancel by "+shortDay(g.c.date)) : i ? "Cancel before it renews" : "Cancel today", "amcut")),
     ...keeps.map(x=>row(x, "keep", x.pass ? "Paid for the season" : "Keep it"+tail(baseId(x)), "", x.price)),
