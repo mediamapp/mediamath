@@ -11,7 +11,7 @@
 <meta name="description" content="Pick your shows, movies and teams. Media Math finds the cheapest mix of streaming services to watch them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex,nofollow">
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
@@ -2055,6 +2055,40 @@ main .tdq a.sogo.sogo svg{width:14px;height:14px}
 .tsheet .tsbadge{background:var(--chip);color:var(--ink);box-shadow:none}
 .tsheet .tsrow.on .tsbadge{background:var(--accent-soft);color:var(--accent)}
 .gadd{border-color:transparent;background:var(--chip);color:var(--ink)}
+/* v108: rows keep their buttons on the screen when text is large (body.bigtext, see bigText) or the phone is very narrow */
+.tdqs,.qopts,.subrows{grid-template-columns:minmax(0,1fr)}
+@media (max-width:379px){
+  .seg.hubseg button,.seg.wtype button{white-space:normal;overflow:visible;text-overflow:clip;padding-inline:7px;line-height:1.2}
+}
+@media (max-width:350px){
+  .sotodo .tdq{flex-wrap:wrap;gap:6px 12px}
+  .sotodo .tdqn{flex:1 1 calc(100% - 96px)}.sotodo .tdcirc{order:1}.sotodo .tdq > .socp,.sotodo .tdq > .tdact,.sotodo .tdq > .sogo{order:2}
+  .sotodo .tdqn + :not(.tdcirc){margin-left:42px}
+  .tdq{gap:8px;padding-inline:9px 8px}.tdqn{font-size:.9rem}
+  .wrow2{gap:8px}.wrow2 .wfbtn{padding-inline:9px;gap:5px}
+  .dsubs{grid-template-columns:minmax(0,1fr)}.dmtop{flex-wrap:wrap}.subrow{gap:8px}
+}
+body.bigtext .tdq{flex-wrap:wrap;gap:6px 12px}
+body.bigtext .tdq .tdqn{flex:1 1 calc(100% - 96px);overflow-wrap:anywhere}body.bigtext .tdq .tdcirc{order:1}
+body.bigtext .tdq > .socp,body.bigtext .tdq > .tdact,body.bigtext .tdq > .sogo{order:2}body.bigtext .tdq .tdqn + :not(.tdcirc){margin-left:42px}
+body.bigtext .todo > *,body.bigtext .card > *{min-width:0;max-width:100%}
+body.bigtext .seg{display:flex;flex-wrap:wrap}body.bigtext .seg button{flex:1 1 auto;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+body.bigtext .amhead{flex-wrap:wrap}body.bigtext .amhead h2{flex:1 1 0;min-width:0;text-align:center;font-size:1.1rem;overflow-wrap:anywhere}body.bigtext .amhead .num{order:2;flex:0 0 100%;text-align:center}
+@media (max-width:350px){body.bigtext .amhead h2{font-size:.88rem}}
+body.bigtext .pgrows li{flex-wrap:wrap}body.bigtext .pgrows .pgn{flex:1 1 calc(100% - 60px)}body.bigtext .pgrows .pgpr{margin-left:auto}
+body.bigtext .smtop,body.bigtext .sobl,body.bigtext .somore,body.bigtext .sobltot,body.bigtext .pgzip,body.bigtext .pghead{flex-wrap:wrap}
+body.bigtext .sobl .tdqn{flex:1 1 calc(100% - 60px)}body.bigtext .sobl .sobr{margin-left:auto}
+body.bigtext .qopt{min-width:0;max-width:100%}body.bigtext .qopt > *{min-width:0}
+body.bigtext .soseg button{padding-inline:4px;min-width:0}
+body.bigtext .ambtns{flex-wrap:wrap}body.bigtext .ambtns .btn{border-radius:22px}
+body.bigtext .subrow > *{min-width:0}body.bigtext .subrow{gap:8px;overflow-wrap:anywhere}
+body.bigtext .btn{white-space:normal}
+body.bigtext .mlogo,body.bigtext .logo,body.bigtext .mico i,body.bigtext .avatar,body.bigtext .sobund i,body.bigtext .tbbadge,body.bigtext .pfall,body.bigtext .check,body.bigtext .pgbars,body.bigtext .ambars{-webkit-text-size-adjust:none;text-size-adjust:none}
+body.bigtext .ghead,body.bigtext .footer .in{flex-wrap:wrap}body.bigtext #factions{flex-wrap:wrap;width:100%;min-width:0}body.bigtext #factions .btn{flex:1 1 auto;justify-content:center}body.bigtext #fcount .fnames{white-space:normal;overflow:visible}
+body.bigtext .sobtns{grid-template-columns:minmax(0,1fr)}
+body.bigtext .subwhy{white-space:normal;overflow:visible}body.bigtext .subbody{min-width:0}body.bigtext .smtop b{font-size:1.6rem}body.bigtext .soseg,body.bigtext .lgcard{overflow-wrap:anywhere}
+body.bigtext .dsubs,body.bigtext .dsubs *{min-width:0}body.bigtext .dsubs .row,body.bigtext .dsubs .subname{flex-wrap:wrap}
+body.bigtext .tabbar{-webkit-text-size-adjust:125%;text-size-adjust:125%}
 </style>
 
 <div class="top">
@@ -3394,13 +3428,18 @@ const DEFAULT = ()=>({step:-1, titles:[], leagues:[], teams:[], zip:"", ads:"ads
 let S = DEFAULT();
 
 /* ---------- Accounts (prototype: stored on this device only; passwords are not checked) ---------- */
+/* v108: a browser can refuse to save (blocked or full). Say so instead of pretending it worked. */
+let saveFailed = 0, saveWarned = false;      // when the last save failed (0 = it worked); told them once already
+const SAVE_NO = "This browser isn't letting us save", SAVE_HELP = `${SAVE_NO}. Turn off private browsing or free up some space, then try again.`;
+const saveJustFailed = () => saveFailed>0 && performance.now()-saveFailed < 1500;
+function warnSave(){ if (saveWarned) return; setTimeout(()=>{ if (saveFailed && !saveWarned) toast(`${SAVE_NO}. Your latest changes won't be here next time.`); }, 400); }
 const Accounts = {
   all(){ try { return JSON.parse(localStorage.getItem("channelmath_accounts")||"{}"); } catch(e){ return {}; } },
-  write(a){ try { localStorage.setItem("channelmath_accounts", JSON.stringify(a)); } catch(e){} },
+  write(a){ try { localStorage.setItem("channelmath_accounts", JSON.stringify(a)); saveFailed = 0; return true; } catch(e){ saveFailed = performance.now(); return false; } },
   session(){ try { return localStorage.getItem("channelmath_session"); } catch(e){ return null; } },
   setSession(email){ try { email ? localStorage.setItem("channelmath_session", email) : localStorage.removeItem("channelmath_session"); } catch(e){} },
   get(email){ return this.all()[email] || null; },
-  put(acct){ const a = this.all(); a[acct.email] = acct; this.write(a); },
+  put(acct){ const a = this.all(); a[acct.email] = acct; return this.write(a); },
 };
 let lastSaved = "";       // this account's picks as this tab last saved or loaded them
 let ME = null;            // signed-in account {email, name, created}
@@ -3424,7 +3463,7 @@ function save(){
   }
   const acct = Accounts.get(ME.email) || {email:ME.email, name:ME.name, created:ME.created};
   if (document.hidden && otherTabSaved()){ syncTabs(); return; }   // a tab in the background never overwrites newer picks
-  acct.state = S; acct.updated = Date.now(); Accounts.put(acct); lastSaved = JSON.stringify(S);
+  acct.state = S; acct.updated = Date.now(); if (!Accounts.put(acct)) warnSave(); lastSaved = JSON.stringify(S);
 }
 /* v104 (daily test): two tabs on one account. When another tab saves, this one takes over the new picks and stays on its own screen. */
 const TAB_KEYS = ["step","view","tab","qi","q","filter","hub","sort","openLeague","tmdbOpen","editing","soEdit","firstRun"];
@@ -4464,9 +4503,15 @@ function viewQuestions(){
 }
 /* v102 (user test): a double tap answered the next question too. After a tap that moves on, taps are ignored for about half a second. */
 let tapLockUntil = 0;
+/* v108: ticking a row moves the next one under the finger, so a second tap on the same spot is ignored for a moment.
+   Taps anywhere else still work. */
+const TAP_ROWS = "[data-tdtask],[data-sodone],[data-ckin],[data-renewed]";
+let tapSpot = null;
 document.addEventListener("click", e=>{
+  if (tapSpot && e.timeStamp < tapSpot.until && Math.hypot(e.clientX-tapSpot.x, e.clientY-tapSpot.y) < 30){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  tapSpot = e.target.closest && e.target.closest(TAP_ROWS) ? {x:e.clientX, y:e.clientY, until:e.timeStamp+1000} : null;
   if (e.timeStamp < tapLockUntil){ e.preventDefault(); e.stopImmediatePropagation(); return; }
-  if (e.target.closest && e.target.closest("[data-qans],[data-soans],[data-qown],[data-qnext],[data-qskip],[data-qback],[data-perkdone],[data-sobilldone],[data-rwdone],#factions [data-go]")) tapLockUntil = e.timeStamp + 550;
+  if (e.target.closest && e.target.closest("[data-qans],[data-soans],[data-qown],[data-qnext],[data-qskip],[data-qback],[data-perkdone],[data-sobilldone],[data-rwdone],#factions [data-go],[data-act=start]")) tapLockUntil = e.timeStamp + 550;
 }, true);
 let qDir = 0;
 function qGo(delta){
@@ -6007,7 +6052,8 @@ function altsTab(main, alts, needs){
 }
 
 /* ---------- Render + events ---------- */
-function render(){
+function render(){ const m = markFocus(); drawAll(); backToFocus(m); }
+function drawAll(){
   if (S.step<0 && inSvcEdit()){ leaveSvcEdit(); save(); }
   planCache.key = null;
   if (dayShown !== isoToday()){ dayShown = isoToday(); NOW_MONTH = new Date().getMonth()+1; qCostMemo.clear(); altPlanMemo.clear(); }
@@ -6035,16 +6081,59 @@ function render(){
   if (shell && ($("#wgrid") || $("#wteaser"))) wtwPaint();
   { const q = document.querySelector(".qscreen"); if (q){ const top = q.getBoundingClientRect().top + window.scrollY, below = Math.max(0, document.documentElement.scrollHeight - (top + q.offsetHeight)); document.documentElement.style.setProperty("--qoff", (top + below) + "px"); } }
   const key = (ME?1:0)+"|"+(shell?S.view:S.step)+"|"+(AUTH||"");
-  if (render.last===key) app.querySelectorAll(".fade").forEach(e=>e.classList.remove("fade"));
-  render.last = key;
+  if (drawAll.last===key) app.querySelectorAll(".fade").forEach(e=>e.classList.remove("fade"));
+  drawAll.last = key;
   navSync();
 }
+/* v108: a redraw replaces the button that was just pressed, which sent keyboard users back to the top. Remember it by
+   what it does (its data and label), and go back to it, or to the next thing after it if it's gone. Keyboard and screen reader use only. */
+let byKeys = false;
+document.addEventListener("keydown", ()=>{ byKeys = true; }, true);
+document.addEventListener("pointerdown", ()=>{ byKeys = false; }, true);
+document.addEventListener("click", e=>{ if (e.isTrusted && e.detail===0) byKeys = true; }, true);
+const FOCUSABLE = "button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex='-1'])";
+const canFocus = e => !e.disabled && e.tabIndex>=0 && e.getClientRects().length>0 && getComputedStyle(e).visibility!=="hidden";
+const focusSig = e => e.tagName+"|"+e.id+"|"+Object.keys(e.dataset).filter(k=>k!=="key").sort().map(k=>k+"="+e.dataset[k]).join("&")+"|"+(e.id || Object.keys(e.dataset).length ? "" : (e.getAttribute("aria-label")||e.textContent||"").trim());
+const screenKey = () => (S.step===2 ? "q"+(S.qi||0) : "")+"|"+(ME&&S.onboarded ? S.view : S.step)+"|"+(AUTH||"");
+function markFocus(){
+  const el = document.activeElement; if (!byKeys || !el || el===document.body || !el.matches(FOCUSABLE)) return null;
+  const root = el.closest("#modal,#sheet,#app,#tabbar,#steps,#acct,#factions") || document.body;
+  const all = [...root.querySelectorAll(FOCUSABLE)].filter(canFocus), sigs = all.map(focusSig), i = all.indexOf(el);
+  if (i<0) return null;
+  const nth = j => sigs.slice(0,j).filter(x=>x===sigs[j]).length;
+  return {el, root:root.id, sig:sigs[i], nth:nth(i), after:sigs.slice(i+1, i+12).map((x,k)=>[x, nth(i+1+k)]), screen:screenKey()};
+}
+function backToFocus(m){
+  if (!m || !byKeys || m.el.isConnected) return;
+  if (m.root==="app" && m.screen!==screenKey()) return;      // a new screen starts at its top
+  const root = (m.root && document.getElementById(m.root)) || document.body, all = [...root.querySelectorAll(FOCUSABLE)].filter(canFocus);
+  let to = null; for (const [x,n] of [[m.sig, m.nth], ...m.after]){ const l = all.filter(e=>focusSig(e)===x); to = l[n] || l[l.length-1]; if (to) break; }
+  if (to) to.focus({preventScroll:true});
+}
+/* Tab stays inside an open sheet */
+document.addEventListener("keydown", e=>{
+  if (e.key!=="Tab") return;
+  const box = MOD.el || document.getElementById("sheet"); if (!box) return;
+  const all = [...box.querySelectorAll(FOCUSABLE)].filter(canFocus); if (!all.length) return;
+  const at = all.indexOf(document.activeElement), to = !box.contains(document.activeElement) ? 0 : e.shiftKey && at<=0 ? all.length-1 : !e.shiftKey && at===all.length-1 ? 0 : -1;
+  if (to>=0){ e.preventDefault(); all[to].focus(); }
+}, true);
+/* v108: is text shown clearly larger than designed (phone or browser text size)? Compares a hidden word with its designed width. */
+(function bigText(){
+  const el = document.createElement("div"); el.setAttribute("aria-hidden","true"); el.textContent = "mmmmmmmmmm";
+  el.style.cssText = "position:absolute;left:-999px;top:0;visibility:hidden;white-space:nowrap;font:400 1rem monospace";
+  document.body.appendChild(el);
+  const cx = document.createElement("canvas").getContext("2d"); if (!cx) return; cx.font = "400 16px monospace";
+  const base = cx.measureText(el.textContent).width, check = () => { if (base) document.body.classList.toggle("bigtext", el.offsetWidth/base > 1.2); };
+  check(); if ("ResizeObserver" in window) new ResizeObserver(check).observe(el); else window.addEventListener("resize", check);
+})();
 let pointerDown = false, gridPending = false, renderPending = false;
 document.addEventListener("pointerdown", ()=>{ pointerDown = true; }, true);
 document.addEventListener("pointerup", ()=>{ pointerDown = false;
   setTimeout(()=>{ if (renderPending){ renderPending=false; keepScrollRender(); } else if (gridPending) rerenderTitleGrid(); }, 0); }, true);
 document.addEventListener("pointercancel", ()=>{ pointerDown = false; }, true);
-function rerenderTitleGrid(){
+function rerenderTitleGrid(){ const m = markFocus(); drawTitleGrid(); backToFocus(m); }
+function drawTitleGrid(){
   renderRails();
   const g = $("#titlegrid"), f = $("#gridfoot"); if (!g) return;
   if (pointerDown){ gridPending = true; return; }   // don't swap buttons out from under a click
@@ -6251,6 +6340,7 @@ function closeDetail(){
   detail = null; const el = $("#sheet"); if (el) el.remove();
   unlockPage(); navSync();
   if (closeDetail.returnFocus) { try { closeDetail.returnFocus.focus(); } catch(e){} }
+  backToFocus(closeDetail.mark); closeDetail.mark = null;
 }
 
 function certification(d, media){
@@ -6280,11 +6370,12 @@ function scoresHTML(item, ref){
   return `<div class="scores">${cells.join("") || `<p class="small muted">No scores yet.</p>`}</div>${note}`;
 }
 
-function renderDetail(){
+function renderDetail(){ const m = markFocus(); drawDetail(); if (m && m.root==="sheet") backToFocus(m); }
+function drawDetail(){
   let el = $("#sheet");
   if (!detail){ if (el) el.remove(); unlockPage(); return; }
   if (!el){
-    closeDetail.returnFocus = document.activeElement;
+    closeDetail.returnFocus = document.activeElement; closeDetail.mark = markFocus();
     el = document.createElement("div"); el.id = "sheet"; el.className = "sheet-wrap";
     document.body.appendChild(el); lockPage();
   }
@@ -6385,7 +6476,7 @@ function showModal(html){
   if (detail) closeDetail();
   const tt = document.getElementById("toast"); if (tt) tt.hidden = true;   // never cover the dialog
   if (!MOD.el){
-    MOD.returnFocus = document.activeElement;
+    MOD.returnFocus = document.activeElement; MOD.mark = markFocus();
     MOD.el = document.createElement("div"); MOD.el.id = "modal"; MOD.el.className = "sheet-wrap";
     document.body.appendChild(MOD.el); lockPage(); navSync();
   }
@@ -6395,6 +6486,7 @@ function showModal(html){
 function closeModal(){
   if (!MOD.el) return; MOD.el.remove(); MOD.el = null; unlockPage(); navSync();
   try { MOD.returnFocus && MOD.returnFocus.focus(); } catch(e){}
+  backToFocus(MOD.mark); MOD.mark = null;
 }
 
 /* US release dates for a movie: theatrical (types 2/3), digital (4), physical (5) */
@@ -6499,6 +6591,7 @@ function notify(title, body){
 
 /* Toasts */
 function toast(msg, withView){
+  if (saveJustFailed()){ msg = `${SAVE_NO}. Your latest changes won't be here next time.`; withView = false; saveWarned = true; }
   let t = $("#toast"); if (!t){ t = document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
   t.innerHTML = `<span>${esc(msg)}</span>${withView?`<button class="btn small" data-act="alerts">View</button>`:""}<button class="tclose" data-act="toastclose" aria-label="Dismiss">✕</button>`;
   t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(()=>{ t.hidden = true; }, 9000);
@@ -6894,7 +6987,7 @@ function submitAuth(){
     // picks made before accounts existed come along into the first account
     let legacy = null; try { legacy = JSON.parse(localStorage.getItem("channelmath")||"null"); } catch(e){}
     const state = legacy && (legacy.titles||[]).length+(legacy.leagues||[]).length+(legacy.soSvcs||[]).length ? {...DEFAULT(), ...legacy, step:0, onboarded:false, view:"home"} : {...DEFAULT(), step:0};
-    Accounts.put({email, name, created:Date.now(), state});
+    if (!Accounts.put({email, name, created:Date.now(), state})) return fail(SAVE_HELP);
     if (legacy) try { localStorage.removeItem("channelmath"); } catch(e){}
     loadAccount(email); AUTH = null; authMsg = ""; authEmail = "";
     render(); window.scrollTo({top:0});
@@ -7712,6 +7805,7 @@ document.addEventListener("click", e=>{
   }, 260);
 });
 function undoToast(msg, undo){
+  if (saveJustFailed()){ msg = `${msg}, but this browser isn't letting us save it`; saveWarned = true; }
   let t = $("#toast"); if (!t){ t = document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
   t.innerHTML = `<span>${esc(msg)}</span><button class="btn small" data-act="toastundo">Undo</button><button class="tclose" data-act="toastclose" aria-label="Dismiss">✕</button>`;
   t._undo = undo; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(()=>{ t.hidden = true; t._undo = null; }, 7000);
@@ -8312,7 +8406,8 @@ function collegeRowsHTML(lid, q){
 }
 function collegeRows(lid, q){ const box = document.querySelector(".tsheet .tslist"); if (box) box.innerHTML = collegeRowsHTML(lid, q); }
 function openTeamSheet(lid){ if (!TEAM_LIST[lid]) return; if (COLLEGE.includes(lid)) loadCollege(lid); teamSheet = lid; showModal(teamSheetHTML(lid)); const i = $("#tsq"); if (i && window.matchMedia("(pointer:fine)").matches) i.focus(); }
-function refreshTeamSheet(){
+function refreshTeamSheet(){ const m = markFocus(); drawTeamSheet(); backToFocus(m); }
+function drawTeamSheet(){
   if (!teamSheet || !MOD.el || !MOD.el.querySelector("[data-teamsheet]")) { if (!MOD.el) teamSheet = null; return; }
   const box = MOD.el.querySelector(".tslist"), sc = box ? box.scrollTop : 0, q = ($("#tsq")||{}).value || "";
   MOD.el.querySelector(".sheet").innerHTML = teamSheetHTML(teamSheet);
@@ -8723,7 +8818,7 @@ function submitSave(){
   if (pass.length<6) return fail("Use a password with at least 6 characters.");
   if (Accounts.get(email)) return fail("There's already an account with that email on this device. Sign in instead.");
   const state = {...S, onboarded:true, view:"home", step:3, firstRun:true};
-  Accounts.put({email, name, created:Date.now(), state});
+  if (!Accounts.put({email, name, created:Date.now(), state})) return fail(SAVE_HELP);
   try { localStorage.removeItem("channelmath"); } catch(e){}
   closeModal(); loadAccount(email); AUTH = null; setView("home"); render(); window.scrollTo({top:0});
 }
